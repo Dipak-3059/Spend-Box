@@ -4333,7 +4333,54 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<!-- ===== SPEND BOX FIREBASE LIVE SYNC BRIDGE ===== -->
+<!-- ===== SPEND BOX FIREBASE LIVE SYNC BRIDGE & LOGIN MODAL ===== -->
+<div id="cloudLoginModal" class="modal-backdrop hidden" style="z-index: 2500;">
+  <div class="modal" style="max-width: 390px;">
+    <div class="modal-head">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--primary);display:inline-block;"></span>
+        Firebase Cloud Sync
+      </h3>
+      <button type="button" id="closeCloudModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+
+    <!-- Signed-Out View -->
+    <div id="cloudSignedOutView">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+        Apne Firebase account se sign in karke <strong>Spend Box</strong> ko PC aur mobile dono par real-time live sync karo.
+      </p>
+      <div id="cloudAuthMsg"></div>
+      <form id="cloudAuthForm">
+        <div class="form-group">
+          <label for="cloudEmail">Email Address</label>
+          <input id="cloudEmail" type="email" class="input" placeholder="e.g., dipaksutradhar37@gmail.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="cloudPass">Password</label>
+          <input id="cloudPass" type="password" class="input" placeholder="Enter Firebase Password" required autocomplete="current-password">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="submit" id="btnCloudSignIn" class="btn btn-primary" style="flex:1;">Sign In</button>
+          <button type="button" id="btnCloudSignUp" class="btn btn-secondary" style="flex:1;">Create Account</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Signed-In View -->
+    <div id="cloudSignedInView" class="hidden">
+      <div class="transport-box" style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;color:var(--success);text-transform:uppercase;margin-bottom:4px;">● Live Sync Active</div>
+        <div id="cloudUserEmailView" style="font-weight:700;font-size:14px;word-break:break-all;"></div>
+        <div id="cloudRoleView" style="margin-top:6px;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnCloudPushNow" class="btn btn-primary btn-block">Push Local Data to Cloud Now</button>
+        <button type="button" id="btnCloudSignOut" class="btn btn-danger btn-block">Sign Out from Cloud</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -4367,18 +4414,50 @@ document.addEventListener("DOMContentLoaded", function () {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // Sync Status Badge in Topbar
-  const syncBadge = document.createElement("div");
+  // Sync Status Badge in Topbar (Clickable!)
+  const syncBadge = document.createElement("button");
+  syncBadge.type = "button";
   syncBadge.id = "cloudSyncBadge";
-  syncBadge.style.cssText = "padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.14);color:#10b981;border:1px solid rgba(16,185,129,0.3);white-space:nowrap;cursor:pointer;";
+  syncBadge.style.cssText = "padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.14);color:#f59e0b;border:1px solid rgba(245,158,11,0.35);white-space:nowrap;cursor:pointer;transition:0.15s;";
   syncBadge.textContent = "Cloud: Connecting...";
-  syncBadge.title = "Firebase Live Sync Status";
+  syncBadge.title = "Click to Sign In / Manage Cloud Sync";
   const topActions = document.querySelector(".topbar-actions");
   if (topActions) topActions.prepend(syncBadge);
+
+  const cloudModal = document.getElementById("cloudLoginModal");
+  const closeCloudModal = document.getElementById("closeCloudModal");
+  const signedOutView = document.getElementById("cloudSignedOutView");
+  const signedInView = document.getElementById("cloudSignedInView");
+  const cloudAuthMsg = document.getElementById("cloudAuthMsg");
+  const cloudAuthForm = document.getElementById("cloudAuthForm");
+  const btnCloudSignUp = document.getElementById("btnCloudSignUp");
+  const btnCloudSignOut = document.getElementById("btnCloudSignOut");
+  const btnCloudPushNow = document.getElementById("btnCloudPushNow");
+
+  function showCloudMsg(msg, type) {
+    cloudAuthMsg.innerHTML = '<div class="alert alert-' + type + '">' + msg + '</div>';
+  }
+
+  function openCloudModal() {
+    cloudAuthMsg.innerHTML = "";
+    cloudModal.classList.remove("hidden");
+  }
+  function closeCloud() {
+    cloudModal.classList.add("hidden");
+  }
+
+  syncBadge.addEventListener("click", openCloudModal);
+  closeCloudModal.addEventListener("click", closeCloud);
+  cloudModal.addEventListener("click", (e) => { if (e.target === cloudModal) closeCloud(); });
 
   let unsubWorkspace = null;
   let unsubGlobal = null;
   let isRemoteUpdate = false;
+
+  function getActiveLocalKey() {
+    const sess = localStorage.getItem("finlab_session_v3") || "admin";
+    return "finlab_data_" + sess;
+  }
 
   window.SpendBoxCloud = {
     auth,
@@ -4388,6 +4467,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!auth.currentUser || isRemoteUpdate) return;
       try {
         syncBadge.textContent = "Cloud: Saving...";
+        syncBadge.style.color = "#0ea5e9";
         await setDoc(doc(db, "workspaces", auth.currentUser.uid), {
           ...data,
           _updatedAt: new Date().toISOString(),
@@ -4395,9 +4475,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }, { merge: true });
         syncBadge.textContent = "Cloud: Synced ✓";
         syncBadge.style.color = "#10b981";
+        syncBadge.style.background = "rgba(16,185,129,0.14)";
+        syncBadge.style.borderColor = "rgba(16,185,129,0.35)";
       } catch (err) {
         console.error("Cloud push error:", err);
-        syncBadge.textContent = "Cloud: Offline";
+        syncBadge.textContent = "Cloud: Sync Error";
         syncBadge.style.color = "#ef4444";
       }
     },
@@ -4424,6 +4506,54 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   };
 
+  cloudAuthForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("cloudEmail").value.trim();
+    const pass = document.getElementById("cloudPass").value;
+    try {
+      showCloudMsg("Signing in...", "success");
+      await signInWithEmailAndPassword(auth, email, pass);
+      cloudAuthForm.reset();
+      showCloudMsg("Signed in! Live sync is active.", "success");
+    } catch (err) {
+      showCloudMsg(err.message.replace("Firebase:", "").trim(), "error");
+    }
+  });
+
+  btnCloudSignUp.addEventListener("click", async () => {
+    const email = document.getElementById("cloudEmail").value.trim();
+    const pass = document.getElementById("cloudPass").value;
+    if (!email || pass.length < 6) {
+      showCloudMsg("Valid email aur min 6 character password daalo.", "error");
+      return;
+    }
+    try {
+      showCloudMsg("Creating account...", "success");
+      await createUserWithEmailAndPassword(auth, email, pass);
+      cloudAuthForm.reset();
+      showCloudMsg("Account created & signed in!", "success");
+    } catch (err) {
+      showCloudMsg(err.message.replace("Firebase:", "").trim(), "error");
+    }
+  });
+
+  btnCloudSignOut.addEventListener("click", async () => {
+    await signOut(auth);
+    closeCloud();
+  });
+
+  btnCloudPushNow.addEventListener("click", async () => {
+    const localKey = getActiveLocalKey();
+    const raw = localStorage.getItem(localKey);
+    if (!raw) return;
+    try {
+      await window.SpendBoxCloud.pushWorkspace(JSON.parse(raw));
+      alert("Data successfully pushed to Firebase Cloud!");
+    } catch (e) {
+      alert("Push failed: " + e.message);
+    }
+  });
+
   // Auto-sync whenever localStorage workspace updates
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, val) {
@@ -4441,13 +4571,27 @@ document.addEventListener("DOMContentLoaded", function () {
     if (unsubGlobal) { unsubGlobal(); unsubGlobal = null; }
 
     if (!user) {
-      syncBadge.textContent = "Cloud: Not Signed In";
+      syncBadge.textContent = "Cloud: Sign In";
       syncBadge.style.color = "#f59e0b";
+      syncBadge.style.background = "rgba(245,158,11,0.14)";
+      syncBadge.style.borderColor = "rgba(245,158,11,0.35)";
+      signedOutView.classList.remove("hidden");
+      signedInView.classList.add("hidden");
       return;
     }
 
-    syncBadge.textContent = "Cloud: Live ✓";
+    const isAdm = user.uid === ADMIN_UID;
+    syncBadge.textContent = isAdm ? "Cloud: Admin Live ✓" : "Cloud: Live ✓";
     syncBadge.style.color = "#10b981";
+    syncBadge.style.background = "rgba(16,185,129,0.14)";
+    syncBadge.style.borderColor = "rgba(16,185,129,0.35)";
+
+    signedOutView.classList.add("hidden");
+    signedInView.classList.remove("hidden");
+    document.getElementById("cloudUserEmailView").textContent = user.email || user.uid;
+    document.getElementById("cloudRoleView").innerHTML = isAdm
+      ? '<span class="badge badge-primary">ADMIN (Full Control)</span>'
+      : '<span class="badge badge-info">USER (Private Sync)</span>';
 
     unsubGlobal = onSnapshot(doc(db, "appSettings", "global"), (snap) => {
       if (!snap.exists()) return;
@@ -4463,25 +4607,22 @@ document.addEventListener("DOMContentLoaded", function () {
     const wsRef = doc(db, "workspaces", user.uid);
     unsubWorkspace = onSnapshot(wsRef, (snap) => {
       if (!snap.exists()) {
-        const localKey = Object.keys(localStorage).find(k => k.startsWith("finlab_data_"));
-        if (localKey) {
-          try {
-            window.SpendBoxCloud.pushWorkspace(JSON.parse(localStorage.getItem(localKey)));
-          } catch (e) {}
+        const localKey = getActiveLocalKey();
+        const raw = localStorage.getItem(localKey);
+        if (raw) {
+          try { window.SpendBoxCloud.pushWorkspace(JSON.parse(raw)); } catch (e) {}
         }
         return;
       }
       const cloudData = snap.data();
       isRemoteUpdate = true;
-      const ownerKey = "finlab_data_" + (localStorage.getItem("finlab_session_v3") || "admin");
-      origSetItem(ownerKey, JSON.stringify(cloudData));
+      origSetItem(getActiveLocalKey(), JSON.stringify(cloudData));
       isRemoteUpdate = false;
-      syncBadge.textContent = "Cloud: Synced ✓";
+      syncBadge.textContent = isAdm ? "Cloud: Admin Synced ✓" : "Cloud: Synced ✓";
     });
   });
 
   console.log("Spend Box Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
 </script>
-
 </body>
 </html>
