@@ -619,7 +619,7 @@
     <form id="signInForm">
       <div class="form-group">
         <label for="loginId">User ID</label>
-        <input id="loginId" class="input" type="text" placeholder="Enter User ID" required autocomplete="username">
+        <input id="loginId" class="input" type="text" placeholder="Enter User ID or Email" required autocomplete="username">
       </div>
       <div class="form-group">
         <label for="loginPass">Password</label>
@@ -4586,7 +4586,39 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Auto-sync whenever localStorage workspace updates
+  // Auto-sync global users list (Dipak, etc.) so mobile always gets PC users automatically
+  const USERS_KEY = "finlab_users_v3";
+  let isRemoteUsersUpdate = false;
+
+  async function pushUsersToCloud(usersArr) {
+    if (!auth.currentUser || isRemoteUsersUpdate) return;
+    try {
+      await setDoc(doc(db, "appSettings", "usersList"), {
+        users: usersArr,
+        _updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (e) { console.error("Users sync error:", e); }
+  }
+
+  // Listen to remote users list even before workspace update
+  let unsubUsers = null;
+  function startUsersSync() {
+    if (unsubUsers) return;
+    try {
+      unsubUsers = onSnapshot(doc(db, "appSettings", "usersList"), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (Array.isArray(data.users) && data.users.length > 0) {
+          isRemoteUsersUpdate = true;
+          origSetItem(USERS_KEY, JSON.stringify(data.users));
+          isRemoteUsersUpdate = false;
+        }
+      });
+    } catch (e) {}
+  }
+  startUsersSync();
+
+  // Auto-sync whenever localStorage workspace OR users list updates
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, val) {
     origSetItem(key, val);
@@ -4594,6 +4626,12 @@ document.addEventListener("DOMContentLoaded", function () {
       try {
         const parsed = JSON.parse(val);
         window.SpendBoxCloud.pushWorkspace(parsed);
+      } catch (e) {}
+    }
+    if (key === USERS_KEY && auth.currentUser && !isRemoteUsersUpdate) {
+      try {
+        const parsedUsers = JSON.parse(val);
+        if (Array.isArray(parsedUsers)) pushUsersToCloud(parsedUsers);
       } catch (e) {}
     }
   };
@@ -4624,6 +4662,12 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("cloudRoleView").innerHTML = isAdm
       ? '<span class="badge badge-primary">ADMIN (Full Control)</span>'
       : '<span class="badge badge-info">USER (Private Sync)</span>';
+    if (isAdm) {
+      try {
+        const curUsers = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+        if (Array.isArray(curUsers) && curUsers.length > 0) pushUsersToCloud(curUsers);
+      } catch (e) {}
+    }
 
     unsubGlobal = onSnapshot(doc(db, "appSettings", "global"), (snap) => {
       if (!snap.exists()) return;
