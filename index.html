@@ -1990,6 +1990,12 @@ document.addEventListener("DOMContentLoaded", function () {
     loadUsers();
     if (currentUser && currentUser.role === "admin") renderUsers();
   };
+  window.refreshSpendBoxWorkspace = function () {
+    if (currentUser) {
+      loadWorkspace();
+      renderAll();
+    }
+  };
 
   function defaultWorkspace(isDemo) {
     return { budget: 20000, expenses: [], trips: [], udhar: [], memos: [], bills: [], heads: [] };
@@ -4705,6 +4711,9 @@ document.addEventListener("DOMContentLoaded", function () {
       isRemoteUpdate = true;
       origSetItem(getActiveLocalKey(), JSON.stringify(cloudData));
       isRemoteUpdate = false;
+      if (typeof window.refreshSpendBoxWorkspace === "function") {
+        window.refreshSpendBoxWorkspace();
+      }
       syncBadge.textContent = isAdm ? "Cloud: Admin Synced ✓" : "Cloud: Synced ✓";
     });
   });
