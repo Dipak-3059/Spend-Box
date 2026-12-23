@@ -923,7 +923,7 @@
               <input id="expFilterTo" type="date" class="input" style="width:auto;padding:4px 8px;font-size:12px;" title="To Date">
               <button type="button" id="btnClearExpFilters" class="btn btn-secondary btn-sm">Clear Filter</button>
               <input id="expSearch" type="text" class="input" placeholder="Search..." style="width:140px;padding:5px 9px;font-size:12px;">
-              <button type="button" id="btnLoadSampleExps" class="btn btn-secondary btn-sm edit-only">Load Sample</button>
+              
               <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Export CSV</button>
               <button type="button" class="btn btn-secondary btn-sm print-report-btn" data-scope="expenses" data-label="Personal Expenses Report">Print Report</button>
               <button type="button" id="btnClearAllPersonalExps" class="btn btn-danger btn-sm edit-only">Clear All</button>
@@ -1007,7 +1007,7 @@
           <p style="color:var(--text-muted);margin-bottom:16px;">Create a new trip to track travelers, shared expenses, and instant settlements.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" id="btnEmptyNewTrip" class="btn btn-primary edit-only">+ Create First Trip</button>
-            <button type="button" id="btnLoadSampleTrip" class="btn btn-secondary edit-only">Load Sample Trip</button>
+            
           </div>
         </div>
 
@@ -1348,6 +1348,26 @@
               <div class="form-group"><label>Confirm Password</label><input id="cpConf" type="password" class="input" minlength="4" required></div>
               <button type="submit" class="btn btn-primary">Update Password</button>
             </form>
+          </div>
+        </div>
+        <!-- CLOUD USERS & DATA VIEWER (ADMIN ONLY) -->
+        <div class="card" style="margin-top:18px;border:1.5px solid rgba(14,165,233,0.55);background:linear-gradient(135deg,rgba(14,165,233,0.08),var(--surface) 55%);">
+          <div class="card-title">
+            <span>Cloud Registered Users (Firebase Workspaces)</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="cloudWsCountBadge" class="badge badge-info">0 user(s)</span>
+              <button type="button" id="btnSyncCloudUsers" class="btn btn-primary btn-sm">Sync Cloud Users</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name / User ID</th><th>Email / Phone</th><th>Role</th><th>Data Summary</th><th>Action</th></tr>
+              </thead>
+              <tbody id="cloudUsersTableBody">
+                <tr><td colspan="5" style="color:var(--text-muted);text-align:center;">Click "Sync Cloud Users" to load all registered users from Firebase.</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -1745,6 +1765,24 @@
   </div>
 </div>
 
+<!-- MODAL: ADMIN VIEW USER WORKSPACE DATA -->
+<div id="cloudUserDataModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-head">
+      <h3 id="cudTitle">User Workspace Data</h3>
+      <button type="button" id="closeCudModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <div id="cudMeta" style="font-size:12px;color:var(--text-muted);margin-bottom:12px;"></div>
+    <div class="trip-selector" style="margin-bottom:12px;">
+      <button type="button" class="trip-pill active cud-tab" data-cud="expenses">Expenses</button>
+      <button type="button" class="trip-pill cud-tab" data-cud="trips">Trips</button>
+      <button type="button" class="trip-pill cud-tab" data-cud="udhar">Udhar</button>
+      <button type="button" class="trip-pill cud-tab" data-cud="memos">Memos</button>
+    </div>
+    <div id="cudBody" class="table-wrap" style="max-height:55vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
 <!-- UPGRADED TOAST -->
 <div id="toast" class="toast toast-info hidden">
   <span id="toastIco" class="toast-ico"></span>
@@ -1954,42 +1992,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   function defaultWorkspace(isDemo) {
-    if (isDemo) {
-      return {
-        budget: 25000,
-        expenses: [
-          { id: "e1", date: "2026-12-05", cat: "Groceries/Ration", desc: "Monthly ration", amt: 2850 },
-          { id: "e2", date: "2026-12-08", cat: "Bills & Recharge", desc: "Electricity & mobile", amt: 2179 },
-          { id: "e3", date: "2026-12-12", cat: "Food & Tea", desc: "Office tea & lunch", amt: 700 },
-          { id: "e4", date: "2026-12-15", cat: "Transport", desc: "Auto & bus", amt: 420 }
-        ],
-        trips: [
-          {
-            id: "trip_digha",
-            name: "Digha Trip (Feb 2027)",
-            from: "NJP / Siliguri",
-            to: "Digha",
-            startDate: "2027-02-20",
-            endDate: "2027-02-23",
-            goMode: "Train",
-            goVehicle: "",
-            goPnr: "",
-            goNotes: "Side Upper / Side Lower preferred",
-            retMode: "Train",
-            retVehicle: "",
-            retPnr: "",
-            retNotes: "Return ticket pending",
-            members: ["Dipak", "Rahul", "Amit"],
-            expenses: [
-              { id: "te1", date: "2026-12-18", cat: "Ticket / Travel", desc: "Advance train booking", amt: 1650, paidBy: "Dipak" }
-            ],
-            payments: [],
-            documents: []
-          }
-        ]
-      };
-    }
-    return { budget: 20000, expenses: [], trips: [] };
+    return { budget: 20000, expenses: [], trips: [], udhar: [], memos: [], bills: [], heads: [] };
   }
 
   function getWorkspaceOwnerId() {
@@ -2590,7 +2593,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  function loadSamplePersonalExpenses() {
+  function loadSamplePersonalExpenses() { return; // disabled
+
     if (isReadOnly()) return;
     var m = $("monthPicker").value || monthStr();
     var stamp = Date.now();
@@ -2606,7 +2610,8 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast("4 sample expenses added for " + m + "!");
   }
 
-  function loadSampleTripData() {
+  function loadSampleTripData() { return; // disabled
+
     if (isReadOnly()) return;
     var sample = defaultWorkspace(true).trips[0];
     if (!sample) return;
@@ -4702,6 +4707,99 @@ document.addEventListener("DOMContentLoaded", function () {
       isRemoteUpdate = false;
       syncBadge.textContent = isAdm ? "Cloud: Admin Synced ✓" : "Cloud: Synced ✓";
     });
+  });
+
+  // ===== ADMIN: Sync & View All Cloud Users Workspace Data =====
+  let cachedCloudWorkspaces = [];
+  let activeCloudUserDoc = null;
+
+  function renderCudTab(tabName) {
+    const body = document.getElementById("cudBody");
+    if (!body || !activeCloudUserDoc) return;
+    const d = activeCloudUserDoc;
+    const fmtRs = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+
+    if (tabName === "expenses") {
+      const list = Array.isArray(d.expenses) ? d.expenses : [];
+      body.innerHTML = list.length ? `<table><thead><tr><th>Date</th><th>Category</th><th>Mode</th><th>Description</th><th>Amount</th></tr></thead><tbody>` +
+        list.map(e => `<tr><td>${e.date || "-"}</td><td>${e.cat || "-"}</td><td>${e.mode || "UPI"}</td><td>${e.desc || "-"}</td><td><strong>${fmtRs(e.amt)}</strong></td></tr>`).join("") +
+        `</tbody></table>` : `<p style="color:var(--text-muted);padding:12px;">No expenses recorded.</p>`;
+    } else if (tabName === "trips") {
+      const list = Array.isArray(d.trips) ? d.trips : [];
+      body.innerHTML = list.length ? `<table><thead><tr><th>Trip Name</th><th>Route</th><th>Dates</th><th>Members</th><th>Expenses</th></tr></thead><tbody>` +
+        list.map(t => {
+          const sum = (t.expenses || []).reduce((s, x) => s + (Number(x.amt) || 0), 0);
+          return `<tr><td><strong>${t.name || "-"}</strong></td><td>${t.from || "?"} ↔ ${t.to || "?"}</td><td>${t.startDate || "-"} to ${t.endDate || "-"}</td><td>${(t.members || []).length}</td><td><strong>${fmtRs(sum)}</strong></td></tr>`;
+        }).join("") + `</tbody></table>` : `<p style="color:var(--text-muted);padding:12px;">No trips created.</p>`;
+    } else if (tabName === "udhar") {
+      const list = Array.isArray(d.udhar) ? d.udhar : [];
+      body.innerHTML = list.length ? `<table><thead><tr><th>Date</th><th>Person</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody>` +
+        list.map(u => `<tr><td>${u.date || "-"}</td><td><strong>${u.person || "-"}</strong></td><td>${u.type === "lent" ? "Lena Hai" : "Dena Hai"}</td><td><strong>${fmtRs(u.amt)}</strong></td><td>${u.status || "pending"}</td><td>${u.note || "-"}</td></tr>`).join("") +
+        `</tbody></table>` : `<p style="color:var(--text-muted);padding:12px;">No udhar entries.</p>`;
+    } else if (tabName === "memos") {
+      const list = Array.isArray(d.memos) ? d.memos : [];
+      body.innerHTML = list.length ? `<table><thead><tr><th>Date</th><th>Note</th><th>Amount</th></tr></thead><tbody>` +
+        list.map(m => `<tr><td>${m.date || "-"}</td><td>${m.text || "-"}</td><td><strong>${fmtRs(m.amt)}</strong></td></tr>`).join("") +
+        `</tbody></table>` : `<p style="color:var(--text-muted);padding:12px;">No memorandum notes.</p>`;
+    }
+  }
+
+  document.getElementById("btnSyncCloudUsers")?.addEventListener("click", async () => {
+    const tbody = document.getElementById("cloudUsersTableBody");
+    const badge = document.getElementById("cloudWsCountBadge");
+    if (!window.SpendBoxCloud || !window.SpendBoxCloud.isAdmin()) {
+      alert("Sirf Admin account (Dipak) hi sabke workspaces dekh sakta hai.");
+      return;
+    }
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading from Firebase...</td></tr>`;
+    try {
+      cachedCloudWorkspaces = await window.SpendBoxCloud.listAllWorkspaces();
+      if (badge) badge.textContent = cachedCloudWorkspaces.length + " user(s)";
+      tbody.innerHTML = cachedCloudWorkspaces.length ? cachedCloudWorkspaces.map((w, idx) => {
+        const p = w._profile || {};
+        const name = p.name || (w.uid === ADMIN_UID ? "Dipak (Admin)" : "User");
+        const uidLbl = p.userId || w.uid.slice(0, 8) + "...";
+        const email = p.email || w._email || "-";
+        const phone = p.phone || "-";
+        const role = (p.role || (w.uid === ADMIN_UID ? "admin" : "user")).toUpperCase();
+        const counts = `${(w.expenses || []).length} Exp • ${(w.trips || []).length} Trips • ${(w.udhar || []).length} Udhar`;
+        return `<tr>
+          <td><strong>${name}</strong><br><span style="font-size:11px;color:var(--text-muted);">ID: ${uidLbl}</span></td>
+          <td>${email}<br><span style="font-size:11px;color:var(--text-muted);">${phone}</span></td>
+          <td><span class="badge ${role === "ADMIN" ? "badge-primary" : "badge-info"}">${role}</span></td>
+          <td style="font-size:12px;">${counts}</td>
+          <td><button type="button" class="btn btn-primary btn-sm view-cud-btn" data-idx="${idx}">View Data</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="5" style="text-align:center;">No cloud users found.</td></tr>`;
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--danger);text-align:center;">Error: ${err.message}</td></tr>`;
+    }
+  });
+
+  document.getElementById("cloudUsersTableBody")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".view-cud-btn");
+    if (!btn) return;
+    const w = cachedCloudWorkspaces[Number(btn.dataset.idx)];
+    if (!w) return;
+    activeCloudUserDoc = w;
+    const p = w._profile || {};
+    document.getElementById("cudTitle").textContent = (p.name || "User") + " — Workspace Data";
+    document.getElementById("cudMeta").textContent = `UID: ${w.uid} • Email: ${p.email || w._email || "-"} • Phone: ${p.phone || "-"}`;
+    document.querySelectorAll(".cud-tab").forEach(t => t.classList.toggle("active", t.dataset.cud === "expenses"));
+    renderCudTab("expenses");
+    document.getElementById("cloudUserDataModal").classList.remove("hidden");
+  });
+
+  document.querySelectorAll(".cud-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cud-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderCudTab(btn.dataset.cud);
+    });
+  });
+
+  document.getElementById("closeCudModal")?.addEventListener("click", () => {
+    document.getElementById("cloudUserDataModal").classList.add("hidden");
   });
 
   console.log("Spend Box Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
