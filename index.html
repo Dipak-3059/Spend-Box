@@ -662,7 +662,7 @@
       <div class="form-group">
         <label for="regPass">Password</label>
         <div class="input-wrap">
-          <input id="regPass" class="input" type="password" placeholder="Min 4 characters" required minlength="4">
+          <input id="regPass" class="input" type="password" placeholder="Min 6 characters (Cloud Sync)" required minlength="6">
           <button type="button" class="eye-btn" data-toggle="regPass">Show</button>
         </div>
       </div>
@@ -2128,7 +2128,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   $("btnRefreshCaptcha").addEventListener("click", generateCaptcha);
 
-  $("signUpForm").addEventListener("submit", function (e) {
+  $("signUpForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var name = $("regName").value.trim();
     var id = $("regId").value.trim();
@@ -2140,16 +2140,48 @@ document.addEventListener("DOMContentLoaded", function () {
       showAuthMsg("Please fill all required fields (Name, User ID, Mobile, Email, Password).", "error");
       return;
     }
+    if (pass.length < 6) {
+      showAuthMsg("Password must be at least 6 characters for Cloud Sync.", "error");
+      return;
+    }
     if (users.some(function (x) { return x.id.toLowerCase() === id.toLowerCase(); })) {
       showAuthMsg("User ID already exists! Choose a different one.", "error");
       return;
     }
-    var newUser = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
-    users.push(newUser);
-    saveUsers();
-    $("signUpForm").reset();
-    showToast("Account created! Logging you in...", "success");
-    enterApp(newUser);
+
+    var submitBtn = $("signUpForm").querySelector('button[type="submit"]');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Creating Account & Syncing..."; }
+
+    try {
+      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.register === "function") {
+        await window.SpendBoxCloud.register(email, pass);
+        var newUser = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
+        users.push(newUser);
+        saveUsers();
+        $("signUpForm").reset();
+        enterApp(newUser);
+        // Save user profile metadata into their private Firestore workspace
+        await window.SpendBoxCloud.pushWorkspace({
+          _profile: { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() }
+        });
+        showToast("Account created & Cloud Sync enabled!", "success");
+      } else {
+        var newUserLocal = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
+        users.push(newUserLocal);
+        saveUsers();
+        $("signUpForm").reset();
+        showToast("Account created locally!", "success");
+        enterApp(newUserLocal);
+      }
+    } catch (err) {
+      var errMsg = (err && err.message) ? err.message.replace("Firebase:", "").trim() : "Registration failed.";
+      if (errMsg.indexOf("email-already-in-use") !== -1) {
+        errMsg = "Yeh Email pehle se Firebase Cloud mein registered hai! Sign In use karo.";
+      }
+      showAuthMsg(errMsg, "error");
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Create Account & Login"; }
+    }
   });
 
   function enterApp(u) {
