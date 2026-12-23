@@ -2035,22 +2035,8 @@ document.addEventListener("DOMContentLoaded", function () {
       try { workspaceData = JSON.parse(raw); } catch (e) { workspaceData = null; }
     }
     if (!workspaceData) {
-      var migrated = (currentUser.role === "admin") ? findLegacyWorkspaceWithTrips(ownerId) : null;
-      if (migrated) {
-        workspaceData = migrated;
-      } else {
-        workspaceData = defaultWorkspace(ownerId === "admin" || currentUser.role === "admin");
-      }
+      workspaceData = defaultWorkspace(false);
       if (currentUser.role !== "viewer") saveWorkspace();
-    } else if (currentUser.role === "admin" && (!Array.isArray(workspaceData.trips) || workspaceData.trips.length === 0)) {
-      var legacy = findLegacyWorkspaceWithTrips(ownerId);
-      if (legacy) {
-        workspaceData.trips = legacy.trips;
-        if ((!Array.isArray(workspaceData.expenses) || workspaceData.expenses.length === 0) && Array.isArray(legacy.expenses) && legacy.expenses.length > 0) {
-          workspaceData.expenses = legacy.expenses;
-        }
-        saveWorkspace();
-      }
     }
     if (!Array.isArray(workspaceData.expenses)) workspaceData.expenses = [];
     if (!Array.isArray(workspaceData.trips)) workspaceData.trips = [];
