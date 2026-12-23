@@ -1948,6 +1948,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
   function saveUsers() { storeSet(USERS_KEY, JSON.stringify(users)); }
+  window.refreshSpendBoxUsers = function () {
+    loadUsers();
+    if (currentUser && currentUser.role === "admin") renderUsers();
+  };
 
   function defaultWorkspace(isDemo) {
     if (isDemo) {
@@ -2108,7 +2112,8 @@ document.addEventListener("DOMContentLoaded", function () {
       generateCaptcha();
       return;
     }
-    var u = users.find(function (x) { return x.id.toLowerCase() === id.toLowerCase() && x.pass === pass; });
+    loadUsers();
+    var u = users.find(function (x) { return (x.id.toLowerCase() === id.toLowerCase() || (x.email && x.email.toLowerCase() === id.toLowerCase())) && x.pass === pass; });
     if (!u) {
       showAuthMsg("Invalid User ID or Password.", "error");
       generateCaptcha();
@@ -4612,6 +4617,7 @@ document.addEventListener("DOMContentLoaded", function () {
           isRemoteUsersUpdate = true;
           origSetItem(USERS_KEY, JSON.stringify(data.users));
           isRemoteUsersUpdate = false;
+          if (typeof window.refreshSpendBoxUsers === "function") window.refreshSpendBoxUsers();
         }
       });
     } catch (e) {}
