@@ -2623,7 +2623,7 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast("Sample Digha trip loaded!");
   }
 
-  $("btnLoadSampleExps").addEventListener("click", loadSamplePersonalExpenses);
+  if ($("btnLoadSampleExps")) $("btnLoadSampleExps").addEventListener("click", loadSamplePersonalExpenses);
 
   // ===== Expense Heads (Categories) & Filters =====
   function getExpenseHeads() {
@@ -3045,7 +3045,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $("btnNewTrip").addEventListener("click", function () { openTripModal(null); });
   $("btnEditTrip").addEventListener("click", function () { openTripModal(getActiveTrip()); });
   $("btnEmptyNewTrip").addEventListener("click", function () { openTripModal(null); });
-  $("btnLoadSampleTrip").addEventListener("click", loadSampleTripData);
+  if ($("btnLoadSampleTrip")) $("btnLoadSampleTrip").addEventListener("click", loadSampleTripData);
   $("closeTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
   $("cancelTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
 
