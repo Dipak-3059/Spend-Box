@@ -1991,13 +1991,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function dedupeAdminUsers(list) {
     if (!Array.isArray(list)) return [];
-    var hasDipakAdmin = list.some(function (u) {
+    var dipak = list.find(function (u) {
       return u && u.id && String(u.id).toLowerCase() === "dipak" && u.role === "admin";
     });
-    if (!hasDipakAdmin) return list;
+    var legacyAdmins = list.filter(function (u) {
+      return u && u.id && String(u.id).toLowerCase() === "admin" && u.role === "admin";
+    });
+    if (dipak && legacyAdmins.length) {
+      var la = legacyAdmins[0];
+      if (!dipak.photo && la.photo) dipak.photo = la.photo;
+      if (!dipak.phone && la.phone) dipak.phone = la.phone;
+      if (!dipak.designation && la.designation) dipak.designation = la.designation;
+      if (!dipak.email && la.email) dipak.email = la.email;
+    }
     return list.filter(function (u) {
       if (!u || !u.id) return false;
-      return !(String(u.id).toLowerCase() === "admin" && u.role === "admin");
+      if (dipak && String(u.id).toLowerCase() === "admin" && u.role === "admin") return false;
+      return true;
     });
   }
 
@@ -2294,7 +2304,13 @@ document.addEventListener("DOMContentLoaded", function () {
   function enterApp(u) {
     if (u && u.id && String(u.id).toLowerCase() === "admin" && u.role === "admin") {
       var dipakAdmin = users.find(function (x) { return x && x.id && String(x.id).toLowerCase() === "dipak" && x.role === "admin"; });
-      if (dipakAdmin) u = dipakAdmin;
+      if (dipakAdmin) {
+        var oldWs = storeGet("finlab_data_admin");
+        if (oldWs && !storeGet("finlab_data_" + dipakAdmin.id)) {
+          storeSet("finlab_data_" + dipakAdmin.id, oldWs);
+        }
+        u = dipakAdmin;
+      }
     }
     currentUser = u;
     storeSet(SESSION_KEY, u.id);
@@ -4485,6 +4501,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var savedId = storeGet(SESSION_KEY);
   if (savedId) {
     var found = users.find(function (u) { return u.id === savedId; });
+    if (!found && String(savedId).toLowerCase() === "admin") {
+      found = users.find(function (u) { return u && u.id && String(u.id).toLowerCase() === "dipak" && u.role === "admin"; });
+    }
     if (found) enterApp(found);
   }
 });
@@ -4914,8 +4933,21 @@ document.addEventListener("DOMContentLoaded", function () {
       : '<span class="badge badge-info">USER (Private Sync)</span>';
     if (isAdm) {
       try {
-        const curUsers = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-        if (Array.isArray(curUsers) && curUsers.length > 0) pushUsersToCloud(curUsers);
+        let curUsers = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+        if (Array.isArray(curUsers) && curUsers.length > 0) {
+          const hasDipak = curUsers.some(x => x && x.id && String(x.id).toLowerCase() === "dipak" && x.role === "admin");
+          if (hasDipak) {
+            const beforeLen = curUsers.length;
+            curUsers = curUsers.filter(x => !(x && x.id && String(x.id).toLowerCase() === "admin" && x.role === "admin"));
+            if (curUsers.length !== beforeLen) {
+              isRemoteUsersUpdate = true;
+              origSetItem(USERS_KEY, JSON.stringify(curUsers));
+              isRemoteUsersUpdate = false;
+              if (typeof window.refreshSpendBoxUsers === "function") window.refreshSpendBoxUsers();
+            }
+          }
+          pushUsersToCloud(curUsers);
+        }
       } catch (e) {}
     }
 
