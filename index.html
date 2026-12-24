@@ -618,8 +618,8 @@
     <!-- Sign In Form -->
     <form id="signInForm">
       <div class="form-group">
-        <label for="loginId">User ID</label>
-        <input id="loginId" class="input" type="text" placeholder="Enter User ID or Email" required autocomplete="username">
+        <label for="loginId">Email Address</label>
+        <input id="loginId" class="input" type="text" placeholder="Enter Email Address" required autocomplete="username">
       </div>
       <div class="form-group">
         <label for="loginPass">Password</label>
@@ -648,10 +648,6 @@
         <input id="regName" class="input" type="text" placeholder="e.g., Dipak" required>
       </div>
       <div class="form-group">
-        <label for="regId">User ID</label>
-        <input id="regId" class="input" type="text" placeholder="e.g., dipak2026" required>
-      </div>
-      <div class="form-group">
         <label for="regPhone">Mobile Number</label>
         <input id="regPhone" class="input" type="tel" placeholder="e.g., +91 98765 43210" required maxlength="15">
       </div>
@@ -672,7 +668,7 @@
     <div class="auth-note">
       <strong>Quick Guide / Login Info</strong>
       <ul>
-        <li>Sign in with your <strong>User ID &amp; Password</strong>.</li>
+        <li>Sign in with your <strong>Email &amp; Password</strong>.</li>
         <li>Use <strong>Create Account</strong> to register a normal account with your own private workspace.</li>
         <li><strong>Admin</strong> account is exclusively for the owner to manage users and edit <em>About / Contact Us</em>.</li>
         <li>All data is stored <strong>locally and offline</strong> in this browser.</li>
@@ -2099,7 +2095,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $("signInForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    var id = $("loginId").value.trim();
+    var email = $("loginId").value.trim().toLowerCase();
     var pass = $("loginPass").value;
     var capVal = ($("loginCaptchaInput").value || "").trim().toUpperCase();
     if (capVal !== currentCaptcha) {
@@ -2107,66 +2103,60 @@ document.addEventListener("DOMContentLoaded", function () {
       generateCaptcha();
       return;
     }
-    loadUsers();
-    var u = users.find(function (x) { return (x.id.toLowerCase() === id.toLowerCase() || (x.email && x.email.toLowerCase() === id.toLowerCase())) && x.pass === pass; });
-    if (u) {
-      enterApp(u);
+    if (!email || email.indexOf("@") === -1) {
+      showAuthMsg("Please enter a valid Email Address.", "error");
+      generateCaptcha();
       return;
     }
 
-    // Fallback: Check Firebase Auth directly (supports both Email & Username/User ID)
-    if (window.SpendBoxCloud && typeof window.SpendBoxCloud.login === "function") {
-      var btn = $("signInForm").querySelector('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.textContent = "Checking Cloud..."; }
-      try {
-        var loginEmail = id;
-        if (loginEmail.indexOf("@") === -1 && typeof window.SpendBoxCloud.lookupEmailByUsername === "function") {
-          var resolved = await window.SpendBoxCloud.lookupEmailByUsername(id);
-          if (!resolved) {
-            showAuthMsg("User ID '" + id + "' cloud mein nahi mila. Pehle apna Email ID daal kar login karein (ek baar Email se login karte hi User ID link ho jayegi).", "error");
-            generateCaptcha();
-            return;
-          }
-          loginEmail = resolved;
-        }
-        var cred = await window.SpendBoxCloud.login(loginEmail, pass);
+    var btn = $("signInForm").querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = "Checking Cloud..."; }
+    try {
+      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.login === "function") {
+        var cred = await window.SpendBoxCloud.login(email, pass);
         var uid = cred.user.uid;
         var profile = {};
         if (typeof window.SpendBoxCloud.getWorkspaceData === "function") {
           var ws = await window.SpendBoxCloud.getWorkspaceData(uid);
           if (ws && ws._profile) profile = ws._profile;
         }
+        loadUsers();
+        var isAdminAccount = (uid === "QhnlwFzHhAbU2U14gHaArzfaWE93") || (email === "dipaksutradhar37@gmail.com");
         var cloudUser = {
-          id: profile.userId || (id.indexOf("@") === -1 ? id : uid),
-          name: profile.name || loginEmail.split("@")[0],
+          id: isAdminAccount ? "admin" : (profile.userId || email),
+          name: profile.name || (isAdminAccount ? "Dipak Sutradhar" : email.split("@")[0]),
           phone: profile.phone || "",
-          email: loginEmail,
-          role: profile.role || "user",
+          email: email,
+          role: isAdminAccount ? "admin" : (profile.role || "user"),
           pass: pass,
           ownerId: null
         };
-        // Auto-save username -> email mapping on login so User ID always works next time!
-        if (profile.userId && typeof window.SpendBoxCloud.saveUsernameMapping === "function") {
-          try { await window.SpendBoxCloud.saveUsernameMapping(profile.userId, loginEmail); } catch (e) {}
-        }
-        if (!users.some(function (x) { return x.id.toLowerCase() === cloudUser.id.toLowerCase(); })) {
+        var existingIdx = users.findIndex(function (x) { return (x.email && x.email.toLowerCase() === email) || x.id.toLowerCase() === cloudUser.id.toLowerCase(); });
+        if (existingIdx !== -1) {
+          users[existingIdx] = Object.assign({}, users[existingIdx], cloudUser);
+        } else {
           users.push(cloudUser);
-          saveUsers();
         }
+        saveUsers();
         enterApp(cloudUser);
-        showToast("Signed in via Firebase Cloud!", "success");
+        showToast("Signed in with Email & Password!", "success");
         return;
-      } catch (err) {
-        showAuthMsg("Invalid User ID / Email or Password.", "error");
+      }
+
+      loadUsers();
+      var u = users.find(function (x) { return x.email && x.email.toLowerCase() === email && x.pass === pass; });
+      if (!u) {
+        showAuthMsg("Invalid Email or Password.", "error");
         generateCaptcha();
         return;
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
       }
+      enterApp(u);
+    } catch (err) {
+      showAuthMsg("Invalid Email or Password.", "error");
+      generateCaptcha();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
     }
-
-    showAuthMsg("Invalid User ID or Password.", "error");
-    generateCaptcha();
   });
 
   var currentCaptcha = "";
@@ -2183,13 +2173,13 @@ document.addEventListener("DOMContentLoaded", function () {
   $("signUpForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var name = $("regName").value.trim();
-    var id = $("regId").value.trim();
     var phone = $("regPhone").value.trim();
-    var email = $("regEmail").value.trim();
+    var email = $("regEmail").value.trim().toLowerCase();
+    var id = email;
     var role = "user";
     var pass = $("regPass").value;
-    if (!name || !id || !phone || !email || !pass) {
-      showAuthMsg("Please fill all required fields (Name, User ID, Mobile, Email, Password).", "error");
+    if (!name || !phone || !email || !pass) {
+      showAuthMsg("Please fill all required fields (Name, Mobile, Email, Password).", "error");
       return;
     }
     if (pass.length < 6) {
@@ -4630,7 +4620,7 @@ document.addEventListener("DOMContentLoaded", function () {
             heads: []
           }, { merge: true });
         }
-        if (username) {
+        if (username && username.indexOf("@") === -1) {
           const key = username.trim().toLowerCase();
           await setDoc(doc(secDb, "usernames", key), {
             email: email.trim().toLowerCase(),
