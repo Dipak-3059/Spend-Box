@@ -1989,10 +1989,27 @@ document.addEventListener("DOMContentLoaded", function () {
   var workspaceData = null;
   var activeTripId = null;
 
+  function dedupeAdminUsers(list) {
+    if (!Array.isArray(list)) return [];
+    var hasDipakAdmin = list.some(function (u) {
+      return u && u.id && String(u.id).toLowerCase() === "dipak" && u.role === "admin";
+    });
+    if (!hasDipakAdmin) return list;
+    return list.filter(function (u) {
+      if (!u || !u.id) return false;
+      return !(String(u.id).toLowerCase() === "admin" && u.role === "admin");
+    });
+  }
+
   function loadUsers() {
     var raw = storeGet(USERS_KEY);
     if (raw) {
       try { users = JSON.parse(raw) || []; } catch (e) { users = []; }
+    }
+    var cleaned = dedupeAdminUsers(users);
+    if (cleaned.length !== users.length) {
+      users = cleaned;
+      saveUsers();
     }
     if (!users.length) {
       users = [
@@ -2275,6 +2292,10 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   function enterApp(u) {
+    if (u && u.id && String(u.id).toLowerCase() === "admin" && u.role === "admin") {
+      var dipakAdmin = users.find(function (x) { return x && x.id && String(x.id).toLowerCase() === "dipak" && x.role === "admin"; });
+      if (dipakAdmin) u = dipakAdmin;
+    }
     currentUser = u;
     storeSet(SESSION_KEY, u.id);
     // If a normal user enters locally while Firebase Auth is still on Admin, sign out Firebase Auth so Admin data never leaks
@@ -4233,7 +4254,9 @@ document.addEventListener("DOMContentLoaded", function () {
         ? '<span class="badge badge-primary">ADMIN</span>'
         : (u.role === "viewer" ? '<span class="badge badge-warning">VIEWER</span>' : '<span class="badge badge-info">' + esc((u.role || "user").toUpperCase()) + '</span>');
       var ws = u.role === "viewer" ? ("View: " + (u.ownerId || "admin")) : "Own Workspace";
-      var isSelf = currentUser && u.id === currentUser.id;
+      var hasDipak = users.some(function (x) { return x && x.id && String(x.id).toLowerCase() === "dipak" && x.role === "admin"; });
+      var isLegacyAdminDup = hasDipak && u.id && String(u.id).toLowerCase() === "admin" && u.role === "admin";
+      var isSelf = !isLegacyAdminDup && currentUser && u.id === currentUser.id;
       return '<tr>' +
         '<td><strong>' + esc(u.id) + '</strong></td>' +
         '<td><span class="open-user-profile" data-uid="' + esc(u.id) + '" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;" title="Click to view / edit profile">' +
@@ -4824,8 +4847,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!snap.exists()) return;
         const data = snap.data();
         if (Array.isArray(data.users) && data.users.length > 0) {
+          var list = data.users;
+          var hasDipak = list.some(function (u) { return u && u.id && String(u.id).toLowerCase() === "dipak" && u.role === "admin"; });
+          if (hasDipak) {
+            list = list.filter(function (u) { return !(u && u.id && String(u.id).toLowerCase() === "admin" && u.role === "admin"); });
+          }
           isRemoteUsersUpdate = true;
-          origSetItem(USERS_KEY, JSON.stringify(data.users));
+          origSetItem(USERS_KEY, JSON.stringify(list));
           isRemoteUsersUpdate = false;
           if (typeof window.refreshSpendBoxUsers === "function") window.refreshSpendBoxUsers();
         }
