@@ -209,6 +209,7 @@
   .nav-btn[data-tab="trips"].active { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35); }
   .nav-btn[data-tab="udhar"].active { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35); }
   .nav-btn[data-tab="memo"].active { background: linear-gradient(135deg, #14b8a6, #0d9488); box-shadow: 0 6px 16px rgba(20, 184, 166, 0.35); }
+  .nav-btn[data-tab="receipts"].active { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35); }
   .nav-btn[data-tab="profile"].active { background: linear-gradient(135deg, #ec4899, #8b5cf6); box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35); }
   .nav-btn.danger { color: var(--danger); }
   .nav-btn.danger:hover { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.3); color: var(--danger); }
@@ -702,6 +703,7 @@
       <button type="button" class="nav-btn" data-tab="trips"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><span>Trip Planner</span></button>
       <button type="button" class="nav-btn" data-tab="udhar"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span><span>Udhar / Lent &amp; Borrowed</span></button>
       <button type="button" class="nav-btn" data-tab="memo"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span><span>Memorandum</span> <span id="memoPendingBadge" class="badge badge-warning hidden" style="margin-left:auto;font-size:10px;">0</span></button>
+      <button type="button" class="nav-btn" data-tab="receipts"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M12 7v10"/><path d="m9 10 3-3 3 3"/></svg></span><span>Receipts / Inflow</span> <span id="receiptCountBadge" class="badge badge-success hidden" style="margin-left:auto;font-size:10px;">0</span></button>
       <button type="button" class="nav-btn" data-tab="profile"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></button>
       <button type="button" id="navUsers" class="nav-btn" data-tab="users"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Manage Users</span></button>
       <button type="button" class="nav-btn" data-tab="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span>About / Contact</span></button>
@@ -1323,6 +1325,89 @@
         </div>
       </section>
 
+      <!-- TAB: RECEIPTS / MONEY INFLOW -->
+      <section id="sec-receipts" class="hidden">
+        <div class="grid-4" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div class="card kpi-accent-emerald" style="margin:0;">
+            <div class="stat-label">Total Receipts</div>
+            <div id="recTotalAll" class="stat-value">₹0</div>
+            <div id="recCountSub" class="stat-sub">0 entries</div>
+          </div>
+          <div class="card kpi-accent-indigo" style="margin:0;">
+            <div class="stat-label">UPI / Bank Inflow</div>
+            <div id="recBankUpiTotal" class="stat-value">₹0</div>
+            <div class="stat-sub">Digital receipts</div>
+          </div>
+          <div class="card kpi-accent-amber" style="margin:0;">
+            <div class="stat-label">Cash Inflow</div>
+            <div id="recCashTotal" class="stat-value">₹0</div>
+            <div class="stat-sub">Cash in hand</div>
+          </div>
+          <div class="card kpi-accent-sky" style="margin:0;">
+            <div class="stat-label">This Month Inflow</div>
+            <div id="recMonthTotal" class="stat-value">₹0</div>
+            <div id="recMonthSub" class="stat-sub">Selected month</div>
+          </div>
+        </div>
+
+        <div class="card edit-only" style="border:1.5px solid rgba(16,185,129,0.55);background:linear-gradient(135deg,rgba(16,185,129,0.08),var(--surface) 55%);">
+          <div class="card-title">
+            <span>Add Receipt / Money Received</span>
+            <form id="addReceiptHeadForm" style="display:flex;gap:6px;align-items:center;margin:0;">
+              <input id="newReceiptHeadInput" type="text" class="input" placeholder="New Head (e.g., Salary, Refund, Bonus)" style="width:230px;padding:5px 9px;font-size:12px;" required>
+              <button type="submit" class="btn btn-secondary btn-sm">+ Add Head</button>
+            </form>
+          </div>
+          <form id="receiptForm">
+            <div class="form-row">
+              <input id="recDate" type="date" class="input" required>
+              <select id="recHead" class="select" required></select>
+              <select id="recMode" class="select">
+                <option value="Bank">Bank Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+              <input id="recFrom" type="text" class="input" placeholder="Received From (Kisse aaya)" required>
+              <input id="recAmt" type="number" step="0.01" min="0.01" class="input" placeholder="Amount (₹)" required>
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <input id="recNote" type="text" class="input" placeholder="Note / Reference (e.g., Dec salary, UPI ref)">
+              <button type="submit" class="btn btn-primary">+ Save Receipt</button>
+            </div>
+          </form>
+          <div id="receiptHeadChips" class="chip-list" style="margin-bottom:0;margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Receipt History (Kisse Kitna Aaya)</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="recFilterHead" class="select" style="width:auto;padding:5px 9px;font-size:12px;">
+                <option value="">All Heads</option>
+              </select>
+              <select id="recFilterMode" class="select" style="width:auto;padding:5px 9px;font-size:12px;">
+                <option value="">All Modes</option>
+                <option value="Bank">Bank Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+              <input id="recSearch" type="text" class="input" placeholder="Search source / note..." style="width:160px;padding:5px 9px;font-size:12px;">
+              <button type="button" id="btnClearReceipts" class="btn btn-danger btn-sm edit-only">Clear All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Head</th><th>Mode</th><th>Received From</th><th>Note</th><th>Amount</th><th class="edit-only">Action</th></tr>
+              </thead>
+              <tbody id="receiptTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: MANAGE USERS -->
       <section id="sec-users" class="hidden">
         <div class="card">
@@ -1629,6 +1714,27 @@
     <div style="text-align:center;">
       <img id="epmImg" alt="Expense photo" style="max-width:100%;max-height:65vh;border-radius:10px;border:1px solid var(--border);">
     </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT RECEIPT HEAD -->
+<div id="editReceiptHeadModal" class="modal-backdrop hidden" style="z-index:2450;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3>Edit Receipt Head</h3>
+      <button type="button" id="closeErhModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <form id="erhForm">
+      <input type="hidden" id="erhOldName">
+      <div class="form-group">
+        <label for="erhNewName">Head Name</label>
+        <input id="erhNewName" type="text" class="input" required>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="cancelErhModal" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Head</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -2149,6 +2255,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!Array.isArray(workspaceData.memos)) workspaceData.memos = [];
     if (!Array.isArray(workspaceData.bills)) workspaceData.bills = [];
     if (!Array.isArray(workspaceData.heads)) workspaceData.heads = [];
+    if (!Array.isArray(workspaceData.receipts)) workspaceData.receipts = [];
+    if (!Array.isArray(workspaceData.receiptHeads)) workspaceData.receiptHeads = ["Salary", "Refund", "Gift / Inflow"];
     workspaceData.trips.forEach(function (t) {
       if (t.goMode === undefined && t.mode !== undefined) t.goMode = t.mode;
       if (t.goVehicle === undefined && t.vehicle !== undefined) t.goVehicle = t.vehicle;
@@ -2396,6 +2504,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("tExpDate").value = todayStr();
     $("tPayDate").value = todayStr();
     $("uDate").value = todayStr();
+    if ($("recDate")) $("recDate").value = todayStr();
     switchTab("dashboard");
   }
 
@@ -2422,6 +2531,7 @@ document.addEventListener("DOMContentLoaded", function () {
     trips: ["Group Trips", "Itineraries, shared expenses & instant settlements"],
     udhar: ["Udhar / Lent & Borrowed", "Track money lent or borrowed with due dates & status"],
     memo: ["Memorandum (Quick Notes)", "Jot down quick rough entries now & move to main entry later"],
+    receipts: ["Receipts / Money Inflow", "Track salary, cash, bank transfers & who paid you"],
     users: ["Manage Users", "Create Viewer (Read-Only), Guest, or Admin accounts"],
     profile: ["My Profile", "Update your name and profile photo"],
     about: ["About / Contact Us", "Owner profile, photo, email, phone & location"]
@@ -2430,7 +2540,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".nav-btn[data-tab]").forEach(function (b) {
       b.classList.toggle("active", b.dataset.tab === tab);
     });
-    ["dashboard", "expenses", "trips", "udhar", "memo", "users", "profile", "about"].forEach(function (t) {
+    ["dashboard", "expenses", "trips", "udhar", "memo", "receipts", "users", "profile", "about"].forEach(function (t) {
       var sec = $("sec-" + t);
       if (t === tab) {
         sec.classList.remove("hidden");
@@ -2471,6 +2581,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderTrips();
     renderUdhar();
     renderMemos();
+    renderReceipts();
     renderAbout();
     updateBackupBadge();
     if (currentUser && currentUser.role === "admin") renderUsers();
@@ -4716,6 +4827,196 @@ document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll("section").forEach(function (sec) { sec.classList.remove("print-target"); });
     }, 500);
   });
+
+
+  // ===== Receipts / Money Inflow =====
+  function getReceiptHeads() {
+    if (!Array.isArray(workspaceData.receiptHeads)) workspaceData.receiptHeads = ["Salary", "Refund", "Gift / Inflow"];
+    return workspaceData.receiptHeads;
+  }
+
+  function openEditReceiptHeadModal(headName) {
+    if (isReadOnly() || !headName) return;
+    $("erhOldName").value = headName;
+    $("erhNewName").value = headName;
+    $("editReceiptHeadModal").classList.remove("hidden");
+    setTimeout(function () { $("erhNewName").focus(); $("erhNewName").select(); }, 40);
+  }
+  function closeEditReceiptHeadModal() {
+    $("editReceiptHeadModal").classList.add("hidden");
+    $("erhOldName").value = "";
+    $("erhNewName").value = "";
+  }
+  $("closeErhModal")?.addEventListener("click", closeEditReceiptHeadModal);
+  $("cancelErhModal")?.addEventListener("click", closeEditReceiptHeadModal);
+  $("editReceiptHeadModal")?.addEventListener("click", function (e) { if (e.target === $("editReceiptHeadModal")) closeEditReceiptHeadModal(); });
+
+  $("erhForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    var oldN = String($("erhOldName").value || "").trim();
+    var newN = String($("erhNewName").value || "").trim();
+    if (!oldN || !newN) return;
+    var heads = getReceiptHeads();
+    if (heads.some(function (h) { return h.toLowerCase() === newN.toLowerCase() && h.toLowerCase() !== oldN.toLowerCase(); })) {
+      showToast("Receipt head pehle se exist karta hai!", "error");
+      return;
+    }
+    workspaceData.receiptHeads = heads.map(function (h) { return h.toLowerCase() === oldN.toLowerCase() ? newN : h; });
+    (workspaceData.receipts || []).forEach(function (r) {
+      if (r && String(r.head || "").toLowerCase() === oldN.toLowerCase()) r.head = newN;
+    });
+    saveWorkspace();
+    renderReceipts();
+    closeEditReceiptHeadModal();
+    showToast('Receipt head updated to "' + newN + '"!', "success");
+  });
+
+  function renderReceipts() {
+    if (!Array.isArray(workspaceData.receipts)) workspaceData.receipts = [];
+    var heads = getReceiptHeads();
+    var curHead = $("recHead") ? $("recHead").value : "";
+    if ($("recHead")) {
+      $("recHead").innerHTML = heads.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join("");
+      if (curHead && heads.indexOf(curHead) !== -1) $("recHead").value = curHead;
+    }
+    var curFilterHead = $("recFilterHead") ? $("recFilterHead").value : "";
+    if ($("recFilterHead")) {
+      $("recFilterHead").innerHTML = '<option value="">All Heads</option>' + heads.map(function (h) { return '<option value="' + esc(h) + '">' + esc(h) + '</option>'; }).join("");
+      if (curFilterHead && heads.indexOf(curFilterHead) !== -1) $("recFilterHead").value = curFilterHead;
+    }
+    if ($("receiptHeadChips")) {
+      $("receiptHeadChips").innerHTML = heads.map(function (h) {
+        return '<span class="badge badge-success" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;">' +
+          '<span>' + esc(h) + '</span>' +
+          (isReadOnly() ? '' :
+            '<button type="button" class="edit-rec-head" data-head="' + esc(h) + '" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:12px;line-height:1;padding:0 2px;" title="Edit Head">✎</button>' +
+            '<button type="button" class="del-rec-head" data-head="' + esc(h) + '" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:13px;line-height:1;padding:0 2px;" title="Remove Head">×</button>'
+          ) +
+        '</span>';
+      }).join("");
+    }
+
+    var allRec = workspaceData.receipts || [];
+    var totalAll = allRec.reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var bankUpi = allRec.filter(function (r) { return r.mode === "Bank" || r.mode === "UPI"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var cashRec = allRec.filter(function (r) { return r.mode === "Cash"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var m = $("monthPicker") ? ($("monthPicker").value || monthStr()) : monthStr();
+    var monthRec = allRec.filter(function (r) { return (r.date || "").slice(0, 7) === m; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+
+    if ($("recTotalAll")) $("recTotalAll").textContent = fmt(totalAll);
+    if ($("recCountSub")) $("recCountSub").textContent = allRec.length + " entry(s)";
+    if ($("recBankUpiTotal")) $("recBankUpiTotal").textContent = fmt(bankUpi);
+    if ($("recCashTotal")) $("recCashTotal").textContent = fmt(cashRec);
+    if ($("recMonthTotal")) $("recMonthTotal").textContent = fmt(monthRec);
+    if ($("recMonthSub")) $("recMonthSub").textContent = m;
+    if ($("receiptCountBadge")) {
+      $("receiptCountBadge").textContent = allRec.length;
+      $("receiptCountBadge").classList.toggle("hidden", allRec.length === 0);
+    }
+
+    var fH = $("recFilterHead") ? $("recFilterHead").value : "";
+    var fM = $("recFilterMode") ? $("recFilterMode").value : "";
+    var q = ($("recSearch") ? $("recSearch").value : "").trim().toLowerCase();
+    var list = allRec.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    if (fH) list = list.filter(function (r) { return r.head === fH; });
+    if (fM) list = list.filter(function (r) { return (r.mode || "Bank") === fM; });
+    if (q) list = list.filter(function (r) { return ((r.from || "") + " " + (r.note || "") + " " + (r.head || "")).toLowerCase().includes(q); });
+
+    if ($("receiptTableBody")) {
+      $("receiptTableBody").innerHTML = list.length ? list.map(function (r) {
+        return '<tr><td>' + esc(r.date || "-") + '</td>' +
+          '<td><span class="badge badge-success">' + esc(r.head || "Inflow") + '</span></td>' +
+          '<td><span class="badge badge-info">' + esc(r.mode || "Bank") + '</span></td>' +
+          '<td><strong>' + esc(r.from || "-") + '</strong></td>' +
+          '<td>' + esc(r.note || "-") + '</td>' +
+          '<td><strong style="color:var(--success);">+ ' + fmt(r.amt) + '</strong></td>' +
+          (isReadOnly() ? '' : '<td><button type="button" class="btn btn-danger btn-sm del-rec" data-id="' + esc(r.id) + '">×</button></td>') +
+        '</tr>';
+      }).join("") : '<tr><td colspan="7" style="color:var(--text-muted);text-align:center;">No receipts recorded yet.</td></tr>';
+    }
+  }
+
+  $("addReceiptHeadForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    var name = $("newReceiptHeadInput").value.trim();
+    if (!name) return;
+    var heads = getReceiptHeads();
+    if (heads.some(function (h) { return h.toLowerCase() === name.toLowerCase(); })) {
+      showToast("Head pehle se exist karta hai!", "info");
+      return;
+    }
+    heads.push(name);
+    $("newReceiptHeadInput").value = "";
+    saveWorkspace();
+    renderReceipts();
+    if ($("recHead")) $("recHead").value = name;
+    showToast('Receipt head "' + name + '" added!', "success");
+  });
+
+  $("receiptHeadChips")?.addEventListener("click", function (e) {
+    if (isReadOnly()) return;
+    var eb = e.target.closest(".edit-rec-head");
+    if (eb) { openEditReceiptHeadModal(eb.dataset.head); return; }
+    var dbBtn = e.target.closest(".del-rec-head");
+    if (!dbBtn) return;
+    var hName = dbBtn.dataset.head;
+    showConfirm("Remove Receipt Head?", 'Kya aap "' + hName + '" ko remove karna chahte hain?', "Yes, Remove", function () {
+      workspaceData.receiptHeads = getReceiptHeads().filter(function (h) { return h !== hName; });
+      saveWorkspace();
+      renderReceipts();
+      showToast("Receipt head removed!");
+    });
+  });
+
+  $("receiptForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    if (!Array.isArray(workspaceData.receipts)) workspaceData.receipts = [];
+    workspaceData.receipts.push({
+      id: "rec_" + Date.now(),
+      date: $("recDate").value || todayStr(),
+      head: $("recHead").value || "Inflow",
+      mode: $("recMode").value || "Bank",
+      from: $("recFrom").value.trim(),
+      note: $("recNote").value.trim(),
+      amt: Number($("recAmt").value)
+    });
+    $("recFrom").value = "";
+    $("recNote").value = "";
+    $("recAmt").value = "";
+    saveWorkspace();
+    renderReceipts();
+    showToast("Receipt saved!", "success");
+  });
+
+  $("receiptTableBody")?.addEventListener("click", function (e) {
+    if (isReadOnly()) return;
+    var dbBtn = e.target.closest(".del-rec");
+    if (!dbBtn) return;
+    var id = dbBtn.dataset.id;
+    showConfirm("Delete Receipt?", "Kya aap yeh receipt delete karna chahte hain?", "Yes, Delete", function () {
+      workspaceData.receipts = (workspaceData.receipts || []).filter(function (x) { return x.id !== id; });
+      saveWorkspace();
+      renderReceipts();
+      showToast("Receipt deleted!");
+    });
+  });
+
+  $("btnClearReceipts")?.addEventListener("click", function () {
+    if (isReadOnly() || !(workspaceData.receipts || []).length) { showToast("No receipts to clear!", "info"); return; }
+    showConfirm("Clear All Receipts?", "Kya aap saare receipts delete karna chahte hain?", "Yes, Clear", function () {
+      workspaceData.receipts = [];
+      saveWorkspace();
+      renderReceipts();
+      showToast("All receipts cleared!");
+    });
+  });
+
+  $("recFilterHead")?.addEventListener("change", renderReceipts);
+  $("recFilterMode")?.addEventListener("change", renderReceipts);
+  $("recSearch")?.addEventListener("input", renderReceipts);
 
   // ===== Boot =====
   function updateLiveDateTime() {
