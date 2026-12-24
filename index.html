@@ -1761,6 +1761,28 @@
   </div>
 </div>
 
+<!-- MODAL: ADMIN CONFIRM DELETE CLOUD USER (PASSWORD REQUIRED) -->
+<div id="deleteCloudUserModal" class="modal-backdrop hidden" style="z-index:2600;">
+  <div class="modal" style="max-width:410px;">
+    <div class="modal-head">
+      <h3>Confirm Cloud User Delete</h3>
+      <button type="button" id="closeDcuModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <p id="dcuInfoText" style="font-size:12px;color:var(--text-muted);margin-bottom:12px;"></p>
+    <div id="dcuMsg"></div>
+    <form id="deleteCloudUserForm">
+      <div class="form-group">
+        <label for="dcuAdminPass">Admin Login Password (Required)</label>
+        <input id="dcuAdminPass" type="password" class="input" placeholder="Enter your login password" required autocomplete="current-password">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="cancelDcuBtn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="confirmDcuBtn" class="btn btn-danger" style="background:var(--danger);color:#fff;">Verify &amp; Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- MODAL: ADMIN VIEW USER WORKSPACE DATA -->
 <div id="cloudUserDataModal" class="modal-backdrop hidden">
   <div class="modal" style="max-width:760px;">
@@ -4488,13 +4510,17 @@ document.addEventListener("DOMContentLoaded", function () {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     signOut,
-    onAuthStateChanged
+    onAuthStateChanged,
+    EmailAuthProvider,
+    reauthenticateWithCredential
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore,
     doc,
     setDoc,
     getDoc,
+    deleteDoc,
+    deleteField,
     onSnapshot,
     collection,
     getDocs
@@ -4664,6 +4690,41 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!this.isAdmin()) throw new Error("Admin only");
       const snap = await getDocs(collection(db, "workspaces"));
       return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    },
+    async verifyAdminPassword(password) {
+      const u = auth.currentUser;
+      if (!u || !u.email) throw new Error("Admin cloud session not active.");
+      const cred = EmailAuthProvider.credential(u.email, password);
+      await reauthenticateWithCredential(u, cred);
+      return true;
+    },
+    async deleteCloudWorkspace(targetUid, usernameToRemove, emailToRemove) {
+      if (!this.isAdmin()) throw new Error("Admin only");
+      if (!targetUid || targetUid === ADMIN_UID) throw new Error("Admin workspace cannot be deleted.");
+      await deleteDoc(doc(db, "workspaces", targetUid));
+      if (usernameToRemove) {
+        try { await deleteDoc(doc(db, "usernames", String(usernameToRemove).trim().toLowerCase())); } catch (_) {}
+      }
+      // Also clean up from appSettings/usersList if present
+      try {
+        const usersSnap = await getDoc(doc(db, "appSettings", "usersList"));
+        if (usersSnap.exists()) {
+          const cur = Array.isArray(usersSnap.data().users) ? usersSnap.data().users : [];
+          const filtered = cur.filter(x => {
+            const sameId = x && x.id && usernameToRemove && String(x.id).toLowerCase() === String(usernameToRemove).toLowerCase();
+            const sameEmail = x && x.email && emailToRemove && String(x.email).toLowerCase() === String(emailToRemove).toLowerCase();
+            return !(sameId || sameEmail);
+          });
+          isRemoteUsersUpdate = true;
+          localStorage.setItem(USERS_KEY, JSON.stringify(filtered));
+          isRemoteUsersUpdate = false;
+          await setDoc(doc(db, "appSettings", "usersList"), {
+            users: filtered,
+            _updatedAt: new Date().toISOString()
+          });
+          if (typeof window.refreshSpendBoxUsers === "function") window.refreshSpendBoxUsers();
+        }
+      } catch (_) {}
     }
   };
 
@@ -4910,12 +4971,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const phone = p.phone || "-";
         const role = (p.role || (w.uid === ADMIN_UID ? "admin" : "user")).toUpperCase();
         const counts = `${(w.expenses || []).length} Exp • ${(w.trips || []).length} Trips • ${(w.udhar || []).length} Udhar`;
+        const isAdmRow = w.uid === ADMIN_UID;
+        const delBtn = isAdmRow
+          ? `<span class="badge badge-success">Protected</span>`
+          : `<button type="button" class="btn btn-danger btn-sm del-cud-btn" data-idx="${idx}" style="margin-left:6px;">Delete</button>`;
         return `<tr>
           <td><strong>${name}</strong><br><span style="font-size:11px;color:var(--text-muted);">ID: ${uidLbl}</span></td>
           <td>${email}<br><span style="font-size:11px;color:var(--text-muted);">${phone}</span></td>
           <td><span class="badge ${role === "ADMIN" ? "badge-primary" : "badge-info"}">${role}</span></td>
           <td style="font-size:12px;">${counts}</td>
-          <td><button type="button" class="btn btn-primary btn-sm view-cud-btn" data-idx="${idx}">View Data</button></td>
+          <td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm view-cud-btn" data-idx="${idx}">View Data</button>${delBtn}</td>
         </tr>`;
       }).join("") : `<tr><td colspan="5" style="text-align:center;">No cloud users found.</td></tr>`;
     } catch (err) {
@@ -4947,6 +5012,67 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.getElementById("closeCudModal")?.addEventListener("click", () => {
     document.getElementById("cloudUserDataModal").classList.add("hidden");
+  });
+
+  let pendingDeleteCloudUser = null;
+  const dcuModal = document.getElementById("deleteCloudUserModal");
+  const dcuForm = document.getElementById("deleteCloudUserForm");
+  const dcuMsg = document.getElementById("dcuMsg");
+
+  function closeDcuModal() {
+    pendingDeleteCloudUser = null;
+    if (dcuMsg) dcuMsg.innerHTML = "";
+    if (dcuForm) dcuForm.reset();
+    if (dcuModal) dcuModal.classList.add("hidden");
+  }
+
+  document.getElementById("closeDcuModal")?.addEventListener("click", closeDcuModal);
+  document.getElementById("cancelDcuBtn")?.addEventListener("click", closeDcuModal);
+  dcuModal?.addEventListener("click", (e) => { if (e.target === dcuModal) closeDcuModal(); });
+
+  document.getElementById("cloudUsersTableBody")?.addEventListener("click", (e) => {
+    const delBtn = e.target.closest(".del-cud-btn");
+    if (!delBtn) return;
+    const w = cachedCloudWorkspaces[Number(delBtn.dataset.idx)];
+    if (!w || w.uid === ADMIN_UID) return;
+    const p = w._profile || {};
+    pendingDeleteCloudUser = {
+      uid: w.uid,
+      name: p.name || "User",
+      userId: p.userId || "",
+      email: p.email || w._email || ""
+    };
+    document.getElementById("dcuInfoText").textContent =
+      `Delete "${pendingDeleteCloudUser.name}" (${pendingDeleteCloudUser.email || pendingDeleteCloudUser.uid})? Enter your Admin login password to confirm.`;
+    dcuMsg.innerHTML = "";
+    document.getElementById("dcuAdminPass").value = "";
+    dcuModal.classList.remove("hidden");
+    setTimeout(() => document.getElementById("dcuAdminPass")?.focus(), 50);
+  });
+
+  dcuForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!pendingDeleteCloudUser) return;
+    const pass = document.getElementById("dcuAdminPass").value;
+    const btn = document.getElementById("confirmDcuBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
+    dcuMsg.innerHTML = "";
+    try {
+      await window.SpendBoxCloud.verifyAdminPassword(pass);
+      await window.SpendBoxCloud.deleteCloudWorkspace(
+        pendingDeleteCloudUser.uid,
+        pendingDeleteCloudUser.userId,
+        pendingDeleteCloudUser.email
+      );
+      cachedCloudWorkspaces = cachedCloudWorkspaces.filter(x => x.uid !== pendingDeleteCloudUser.uid);
+      document.getElementById("btnSyncCloudUsers")?.click();
+      closeDcuModal();
+    } catch (err) {
+      const m = (err && err.message) ? err.message.replace("Firebase:", "").trim() : "Password verification failed.";
+      dcuMsg.innerHTML = `<div class="alert alert-error">${m}</div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Verify & Delete"; }
+    }
   });
 
   console.log("Spend Box Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
