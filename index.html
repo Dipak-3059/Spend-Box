@@ -2205,7 +2205,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Creating Account & Syncing..."; }
 
     try {
-      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.registerWithoutSwitch === "function" && window.SpendBoxCloud.isAdmin()) {
+      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.registerWithoutSwitch === "function" && (window.SpendBoxCloud.isAdmin() || (currentUser && currentUser.role === "admin"))) {
         // Admin is already signed in: create new user WITHOUT changing Admin's cloud session!
         var profileData = { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() };
         await window.SpendBoxCloud.registerWithoutSwitch(email, pass, profileData, id);
@@ -4492,7 +4492,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getAuth,
     signInWithEmailAndPassword,
@@ -4643,6 +4643,8 @@ document.addEventListener("DOMContentLoaded", function () {
         return cred;
       } catch (e) {
         throw e;
+      } finally {
+        try { await deleteApp(secApp); } catch (_) {}
       }
     },
     async logout() {
@@ -4697,10 +4699,22 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     try {
-      showCloudMsg("Creating account...", "success");
-      await createUserWithEmailAndPassword(auth, email, pass);
-      cloudAuthForm.reset();
-      showCloudMsg("Account created & signed in!", "success");
+      if (window.SpendBoxCloud && window.SpendBoxCloud.isAdmin()) {
+        showCloudMsg("Creating user without switching Admin session...", "success");
+        await window.SpendBoxCloud.registerWithoutSwitch(
+          email,
+          pass,
+          { name: email.split("@")[0], email: email, role: "user", createdAt: new Date().toISOString() },
+          null
+        );
+        cloudAuthForm.reset();
+        showCloudMsg("User created! Admin Cloud Gmail is still signed in.", "success");
+      } else {
+        showCloudMsg("Creating account...", "success");
+        await createUserWithEmailAndPassword(auth, email, pass);
+        cloudAuthForm.reset();
+        showCloudMsg("Account created & signed in!", "success");
+      }
     } catch (err) {
       showCloudMsg(err.message.replace("Firebase:", "").trim(), "error");
     }
