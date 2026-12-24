@@ -2144,16 +2144,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         loadUsers();
         var isAdminAccount = (uid === "QhnlwFzHhAbU2U14gHaArzfaWE93") || (email === "dipaksutradhar37@gmail.com");
+        var existingAdmin = isAdminAccount
+          ? users.find(function (x) { return x.id && x.id.toLowerCase() === "dipak"; })
+          : null;
         var cloudUser = {
-          id: isAdminAccount ? "admin" : (profile.userId || email),
-          name: profile.name || (isAdminAccount ? "Dipak Sutradhar" : email.split("@")[0]),
-          phone: profile.phone || "",
+          id: isAdminAccount ? (existingAdmin ? existingAdmin.id : "Dipak") : (profile.userId || email),
+          name: isAdminAccount ? ((existingAdmin && existingAdmin.name) || profile.name || "Dipak Sutradhar") : (profile.name || email.split("@")[0]),
+          phone: isAdminAccount ? ((existingAdmin && existingAdmin.phone) || profile.phone || "") : (profile.phone || ""),
+          designation: isAdminAccount ? ((existingAdmin && existingAdmin.designation) || profile.designation || "Owner & Creator") : (profile.designation || ""),
+          photo: isAdminAccount ? ((existingAdmin && existingAdmin.photo) || profile.photo || "") : (profile.photo || ""),
           email: email,
           role: isAdminAccount ? "admin" : (profile.role || "user"),
           pass: pass,
           ownerId: null
         };
-        var existingIdx = users.findIndex(function (x) { return (x.email && x.email.toLowerCase() === email) || x.id.toLowerCase() === cloudUser.id.toLowerCase(); });
+        if (isAdminAccount) {
+          users = users.filter(function (x) {
+            return !(x.id && x.id.toLowerCase() === "admin" && x.id !== cloudUser.id);
+          });
+        }
+        var existingIdx = users.findIndex(function (x) {
+          return (x.email && x.email.toLowerCase() === email) || (x.id && x.id.toLowerCase() === cloudUser.id.toLowerCase());
+        });
         if (existingIdx !== -1) {
           users[existingIdx] = Object.assign({}, users[existingIdx], cloudUser);
         } else {
