@@ -888,10 +888,24 @@
               </select>
               <input id="expDesc" type="text" class="input" placeholder="Description" required>
               <input id="expAmt" type="number" step="0.01" min="0.01" class="input" placeholder="Amount (₹)" required>
+              <label class="btn btn-secondary" style="white-space:nowrap;cursor:pointer;" title="Attach Receipt / Photo">
+                Photo
+                <input id="expPhotoInput" type="file" accept="image/*" class="hidden">
+              </label>
               <button type="submit" class="btn btn-primary">+ Add Expense</button>
             </div>
           </form>
           <div id="customHeadChips" class="chip-list" style="margin-bottom:0;margin-top:6px;"></div>
+          <div id="expReceiptPreviewWrap" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="expReceiptPreviewImg" alt="Receipt preview" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+              <div>
+                <div style="font-size:12px;font-weight:700;">Receipt / Bill Photo Preview</div>
+                <div id="expReceiptName" style="font-size:11px;color:var(--text-muted);">Attached for this expense</div>
+              </div>
+            </div>
+            <button type="button" id="btnRemoveExpReceipt" class="btn btn-danger btn-sm">Remove Photo</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1594,6 +1608,19 @@
         <button type="submit" id="savePpBtn" class="btn btn-primary edit-only">Save Changes</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- MODAL: EXPENSE PHOTO PREVIEW -->
+<div id="expPhotoModal" class="modal-backdrop hidden" style="z-index:2500;">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3 id="epmTitle">Expense Photo</h3>
+      <button type="button" id="closeEpmModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <div style="text-align:center;">
+      <img id="epmImg" alt="Expense photo" style="max-width:100%;max-height:65vh;border-radius:10px;border:1px solid var(--border);">
+    </div>
   </div>
 </div>
 
@@ -2959,7 +2986,9 @@ document.addEventListener("DOMContentLoaded", function () {
       return '<tr><td>' + esc(e.date || "-") + '</td><td><span class="badge badge-primary">' + esc(catName) + '</span>' + rowEditHead + '</td>' +
              '<td><span class="badge badge-info">' + esc(modeName) + '</span></td><td>' + esc(descText) + '</td>' +
              '<td><strong>' + fmt(amtVal) + '</strong></td>' +
-             (isReadOnly() ? '' : '<td style="white-space:nowrap;display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm edit-exp" data-id="' + esc(e.id) + '" title="Edit">✎</button><button type="button" class="btn btn-danger btn-sm del-exp" data-id="' + esc(e.id) + '">Delete</button></td>') + '</tr>';
+             (isReadOnly() ? '' : '<td style="white-space:nowrap;display:flex;gap:6px;align-items:center;">' +
+               (e.photo ? '<button type="button" class="btn btn-secondary btn-sm view-exp-photo" data-id="' + esc(e.id) + '" title="View Photo"><img src="' + e.photo + '" alt="Bill" style="width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:middle;"></button>' : '') +
+               '<button type="button" class="btn btn-secondary btn-sm edit-exp" data-id="' + esc(e.id) + '" title="Edit">✎</button><button type="button" class="btn btn-danger btn-sm del-exp" data-id="' + esc(e.id) + '">Delete</button></td>') + '</tr>';
     }).join("") : '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">No expenses found.</td></tr>';
   }
   $("expSearch").addEventListener("input", renderExpenses);
@@ -2976,6 +3005,45 @@ document.addEventListener("DOMContentLoaded", function () {
     renderExpenses();
   });
 
+  var pendingExpPhoto = null;
+  var pendingExpPhotoName = "";
+
+  function clearPendingExpPhoto() {
+    pendingExpPhoto = null;
+    pendingExpPhotoName = "";
+    if ($("expPhotoInput")) $("expPhotoInput").value = "";
+    if ($("expReceiptPreviewWrap")) $("expReceiptPreviewWrap").classList.add("hidden");
+    if ($("expReceiptPreviewImg")) $("expReceiptPreviewImg").removeAttribute("src");
+  }
+
+  if ($("expPhotoInput")) {
+    $("expPhotoInput").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      pendingExpPhotoName = f.name;
+      readPhoto(f, function (photo) {
+        if (!photo) return;
+        pendingExpPhoto = photo;
+        $("expReceiptPreviewImg").src = photo;
+        $("expReceiptName").textContent = pendingExpPhotoName || "Attached photo";
+        $("expReceiptPreviewWrap").classList.remove("hidden");
+      });
+    });
+  }
+
+  if ($("btnRemoveExpReceipt")) {
+    $("btnRemoveExpReceipt").addEventListener("click", clearPendingExpPhoto);
+  }
+
+  function openExpPhotoModal(photo, title) {
+    if (!photo) return;
+    $("epmTitle").textContent = title || "Expense Photo";
+    $("epmImg").src = photo;
+    $("expPhotoModal").classList.remove("hidden");
+  }
+  $("closeEpmModal")?.addEventListener("click", function () { $("expPhotoModal").classList.add("hidden"); });
+  $("expPhotoModal")?.addEventListener("click", function (e) { if (e.target === $("expPhotoModal")) $("expPhotoModal").classList.add("hidden"); });
+
   $("expenseForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (isReadOnly()) return;
@@ -2985,16 +3053,24 @@ document.addEventListener("DOMContentLoaded", function () {
       cat: $("expCat").value,
       mode: $("expMode").value || "UPI",
       desc: $("expDesc").value.trim(),
-      amt: Number($("expAmt").value)
+      amt: Number($("expAmt").value),
+      photo: pendingExpPhoto || ""
     });
     saveWorkspace();
     $("expDesc").value = "";
     $("expAmt").value = "";
+    clearPendingExpPhoto();
     renderAll();
     showToast("Expense added!");
   });
 
   $("expTableBody").addEventListener("click", function (e) {
+    var pBtn = e.target.closest(".view-exp-photo");
+    if (pBtn) {
+      var pItem = workspaceData.expenses.find(function (x) { return x.id === pBtn.dataset.id; });
+      if (pItem && pItem.photo) openExpPhotoModal(pItem.photo, (pItem.desc || pItem.cat || "Expense") + " — Photo");
+      return;
+    }
     if (e.target.classList.contains("edit-exp") && !isReadOnly()) {
       openEditExpense("personal", e.target.dataset.id);
       return;
