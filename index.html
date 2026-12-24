@@ -2253,6 +2253,10 @@ document.addEventListener("DOMContentLoaded", function () {
   function enterApp(u) {
     currentUser = u;
     storeSet(SESSION_KEY, u.id);
+    // If a normal user enters locally while Firebase Auth is still on Admin, sign out Firebase Auth so Admin data never leaks
+    if (u.role !== "admin" && window.SpendBoxCloud && window.SpendBoxCloud.isAdmin && window.SpendBoxCloud.isAdmin()) {
+      try { window.SpendBoxCloud.logout(); } catch (e) {}
+    }
     activeTripId = null;
     loadWorkspace();
     $("authView").classList.add("hidden");
@@ -4758,10 +4762,16 @@ document.addEventListener("DOMContentLoaded", function () {
   localStorage.setItem = function (key, val) {
     origSetItem(key, val);
     if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate) {
-      try {
-        const parsed = JSON.parse(val);
-        window.SpendBoxCloud.pushWorkspace(parsed);
-      } catch (e) {}
+      const sess = localStorage.getItem("finlab_session_v3") || "";
+      const isAdm = auth.currentUser.uid === ADMIN_UID;
+      // Only push when the active app session matches the Firebase Auth role
+      if ((isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) ||
+          (!isAdm && sess && sess !== "admin" && sess.toLowerCase() !== "dipak")) {
+        try {
+          const parsed = JSON.parse(val);
+          window.SpendBoxCloud.pushWorkspace(parsed);
+        } catch (e) {}
+      }
     }
     if (key === USERS_KEY && auth.currentUser && !isRemoteUsersUpdate) {
       try {
@@ -4819,11 +4829,16 @@ document.addEventListener("DOMContentLoaded", function () {
     unsubWorkspace = onSnapshot(wsRef, (snap) => {
       const localKey = getActiveLocalKey();
       if (!localKey) return;
+      const sess = localStorage.getItem("finlab_session_v3") || "";
+      // Strict isolation: NEVER copy Admin cloud data into a non-admin local workspace key
+      if (isAdm && sess !== "admin" && sess.toLowerCase() !== "dipak") {
+        return;
+      }
+      // Strict isolation: NEVER overwrite a different user's local workspace key
+      if (!isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) {
+        return;
+      }
       if (!snap.exists()) {
-        const raw = localStorage.getItem(localKey);
-        if (raw) {
-          try { window.SpendBoxCloud.pushWorkspace(JSON.parse(raw)); } catch (e) {}
-        }
         return;
       }
       const cloudData = snap.data();
