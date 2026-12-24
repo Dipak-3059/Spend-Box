@@ -2114,12 +2114,20 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    // Fallback: Check Firebase Auth directly if user logged in with Email & Password
-    if (id.indexOf("@") !== -1 && window.SpendBoxCloud && typeof window.SpendBoxCloud.login === "function") {
+    // Fallback: Check Firebase Auth directly (supports both Email & Username/User ID)
+    if (window.SpendBoxCloud && typeof window.SpendBoxCloud.login === "function") {
       var btn = $("signInForm").querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = "Checking Cloud..."; }
       try {
-        var cred = await window.SpendBoxCloud.login(id, pass);
+        var loginEmail = id;
+        if (loginEmail.indexOf("@") === -1 && typeof window.SpendBoxCloud.lookupEmailByUsername === "function") {
+          var resolved = await window.SpendBoxCloud.lookupEmailByUsername(id);
+          if (!resolved) {
+            throw new Error("Username not found");
+          }
+          loginEmail = resolved;
+        }
+        var cred = await window.SpendBoxCloud.login(loginEmail, pass);
         var uid = cred.user.uid;
         var profile = {};
         if (typeof window.SpendBoxCloud.getWorkspaceData === "function") {
@@ -2127,10 +2135,10 @@ document.addEventListener("DOMContentLoaded", function () {
           if (ws && ws._profile) profile = ws._profile;
         }
         var cloudUser = {
-          id: profile.userId || uid,
-          name: profile.name || id.split("@")[0],
+          id: profile.userId || id || uid,
+          name: profile.name || loginEmail.split("@")[0],
           phone: profile.phone || "",
-          email: id,
+          email: loginEmail,
           role: profile.role || "user",
           pass: pass,
           ownerId: null
@@ -2143,7 +2151,7 @@ document.addEventListener("DOMContentLoaded", function () {
         showToast("Signed in via Firebase Cloud!", "success");
         return;
       } catch (err) {
-        showAuthMsg("Invalid Email/User ID or Password.", "error");
+        showAuthMsg("Invalid User ID / Email or Password.", "error");
         generateCaptcha();
         return;
       } finally {
@@ -2191,7 +2199,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Creating Account & Syncing..."; }
 
     try {
-      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.register === "function") {
+      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.registerWithoutSwitch === "function" && window.SpendBoxCloud.isAdmin()) {
+        // Admin is already signed in: create new user WITHOUT changing Admin's cloud session!
+        var profileData = { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() };
+        await window.SpendBoxCloud.registerWithoutSwitch(email, pass, profileData, id);
+        var newUser = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
+        users.push(newUser);
+        saveUsers();
+        $("signUpForm").reset();
+        showAuthMsg("User '" + id + "' created! Admin Cloud Gmail is still signed in.", "success");
+        showToast("New user created! Admin stays logged in.", "success");
+      } else if (window.SpendBoxCloud && typeof window.SpendBoxCloud.register === "function") {
         await window.SpendBoxCloud.register(email, pass);
         var newUser = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
         users.push(newUser);
@@ -2202,6 +2220,10 @@ document.addEventListener("DOMContentLoaded", function () {
         await window.SpendBoxCloud.pushWorkspace({
           _profile: { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() }
         });
+        // Save username -> email lookup so user can login with Username + Password from any device
+        if (typeof window.SpendBoxCloud.saveUsernameMapping === "function") {
+          await window.SpendBoxCloud.saveUsernameMapping(id, email);
+        }
         showToast("Account created & Cloud Sync enabled!", "success");
       } else {
         var newUserLocal = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
@@ -4568,12 +4590,66 @@ document.addEventListener("DOMContentLoaded", function () {
     async register(email, pass) {
       return createUserWithEmailAndPassword(auth, email, pass);
     },
+    async registerWithoutSwitch(email, pass, profile, username) {
+      // Secondary Firebase App instance so creating a new user does NOT log out the Admin!
+      const secName = "secReg_" + Date.now();
+      const secApp = initializeApp(firebaseConfig, secName);
+      const secAuth = getAuth(secApp);
+      const secDb = getFirestore(secApp);
+      try {
+        const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
+        const newUid = cred.user.uid;
+        if (profile) {
+          await setDoc(doc(secDb, "workspaces", newUid), {
+            _profile: profile,
+            _updatedAt: new Date().toISOString(),
+            _email: email,
+            budget: 20000,
+            expenses: [],
+            trips: [],
+            udhar: [],
+            memos: [],
+            bills: [],
+            heads: []
+          }, { merge: true });
+        }
+        if (username) {
+          const key = username.trim().toLowerCase();
+          await setDoc(doc(secDb, "usernames", key), {
+            email: email.trim().toLowerCase(),
+            uid: newUid,
+            username: username.trim(),
+            _updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+        await signOut(secAuth);
+        return cred;
+      } catch (e) {
+        throw e;
+      }
+    },
     async logout() {
       return signOut(auth);
     },
     async getWorkspaceData(uid) {
       const snap = await getDoc(doc(db, "workspaces", uid));
       return snap.exists() ? snap.data() : null;
+    },
+    async saveUsernameMapping(username, email) {
+      if (!auth.currentUser || !username || !email) return;
+      const key = username.trim().toLowerCase();
+      await setDoc(doc(db, "usernames", key), {
+        email: email.trim().toLowerCase(),
+        uid: auth.currentUser.uid,
+        username: username.trim(),
+        _updatedAt: new Date().toISOString()
+      }, { merge: true });
+    },
+    async lookupEmailByUsername(username) {
+      if (!username) return null;
+      const key = username.trim().toLowerCase();
+      const snap = await getDoc(doc(db, "usernames", key));
+      return snap.exists() ? (snap.data().email || null) : null;
     },
     async listAllWorkspaces() {
       if (!this.isAdmin()) throw new Error("Admin only");
