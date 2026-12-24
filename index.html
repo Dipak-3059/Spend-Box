@@ -908,6 +908,14 @@
           </div>
         </div>
 
+        <div class="card" style="border:1.5px solid rgba(245,158,11,0.55);background:linear-gradient(135deg,rgba(245,158,11,0.08),var(--surface) 55%);">
+          <div class="card-title">
+            <span>Payment Mode Summary (UPI / Cash / Card / Bank)</span>
+            <span id="expModeFilterBadge" class="badge badge-warning">Filtered Total: ₹0</span>
+          </div>
+          <div id="expModeSummaryCards" class="grid-4" style="margin-bottom:0;"></div>
+        </div>
+
         <div class="card">
           <div class="card-title">
             <span>Head-wise Summary</span>
@@ -2962,6 +2970,38 @@ document.addEventListener("DOMContentLoaded", function () {
     if (q) list = list.filter(function (e) { return ((e.desc || "") + (e.cat || "") + (e.mode || "") + (e.date || "")).toLowerCase().includes(q); });
     var totalFiltered = list.reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
     $("expFilteredTotalBadge").textContent = "Total: " + fmt(totalFiltered) + " (" + list.length + ")";
+    if ($("expModeFilterBadge")) $("expModeFilterBadge").textContent = "Filtered Total: " + fmt(totalFiltered);
+
+    var modeTotals = { UPI: 0, Cash: 0, Card: 0, Bank: 0 };
+    var modeCounts = { UPI: 0, Cash: 0, Card: 0, Bank: 0 };
+    list.forEach(function (e) {
+      var md = e.mode || "UPI";
+      if (modeTotals[md] === undefined) { modeTotals[md] = 0; modeCounts[md] = 0; }
+      modeTotals[md] += (Number(e.amt) || 0);
+      modeCounts[md] += 1;
+    });
+    if ($("expModeSummaryCards")) {
+      var modeSpecs = [
+        { k: "UPI", label: "UPI", cls: "badge-primary" },
+        { k: "Cash", label: "Cash", cls: "badge-success" },
+        { k: "Card", label: "Card", cls: "badge-warning" },
+        { k: "Bank", label: "Bank Transfer", cls: "badge-info" }
+      ];
+      $("expModeSummaryCards").innerHTML = modeSpecs.map(function (ms) {
+        var val = modeTotals[ms.k] || 0;
+        var cnt = modeCounts[ms.k] || 0;
+        var pct = totalFiltered > 0 ? Math.round((val / totalFiltered) * 100) : 0;
+        var activeBorder = (fMode === ms.k) ? "border-color:var(--primary);box-shadow:0 0 0 2px rgba(99,102,241,0.22);" : "";
+        return '<div class="transport-box dash-clickable exp-mode-card" data-mode="' + ms.k + '" title="Click to filter by ' + ms.label + '" style="display:flex;flex-direction:column;gap:4px;' + activeBorder + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="badge ' + ms.cls + '">' + ms.label + '</span>' +
+            '<span style="font-size:11px;color:var(--text-muted);font-weight:700;">' + pct + '%</span>' +
+          '</div>' +
+          '<div style="font-size:18px;font-weight:800;margin-top:4px;">' + fmt(val) + '</div>' +
+          '<div style="font-size:11px;color:var(--text-muted);">' + cnt + ' txn(s)</div>' +
+        '</div>';
+      }).join("");
+    }
 
     var byHead = {};
     list.forEach(function (e) {
@@ -2994,6 +3034,15 @@ document.addEventListener("DOMContentLoaded", function () {
   $("expSearch").addEventListener("input", renderExpenses);
   $("expFilterHead").addEventListener("change", renderExpenses);
   $("expFilterMode").addEventListener("change", renderExpenses);
+  if ($("expModeSummaryCards")) {
+    $("expModeSummaryCards").addEventListener("click", function (e) {
+      var card = e.target.closest(".exp-mode-card");
+      if (!card || !$("expFilterMode")) return;
+      var md = card.dataset.mode;
+      $("expFilterMode").value = ($("expFilterMode").value === md) ? "" : md;
+      renderExpenses();
+    });
+  }
   $("expFilterFrom").addEventListener("change", renderExpenses);
   $("expFilterTo").addEventListener("change", renderExpenses);
   $("btnClearExpFilters").addEventListener("click", function () {
