@@ -2097,7 +2097,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  $("signInForm").addEventListener("submit", function (e) {
+  $("signInForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var id = $("loginId").value.trim();
     var pass = $("loginPass").value;
@@ -2109,12 +2109,50 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     loadUsers();
     var u = users.find(function (x) { return (x.id.toLowerCase() === id.toLowerCase() || (x.email && x.email.toLowerCase() === id.toLowerCase())) && x.pass === pass; });
-    if (!u) {
-      showAuthMsg("Invalid User ID or Password.", "error");
-      generateCaptcha();
+    if (u) {
+      enterApp(u);
       return;
     }
-    enterApp(u);
+
+    // Fallback: Check Firebase Auth directly if user logged in with Email & Password
+    if (id.indexOf("@") !== -1 && window.SpendBoxCloud && typeof window.SpendBoxCloud.login === "function") {
+      var btn = $("signInForm").querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = "Checking Cloud..."; }
+      try {
+        var cred = await window.SpendBoxCloud.login(id, pass);
+        var uid = cred.user.uid;
+        var profile = {};
+        if (typeof window.SpendBoxCloud.getWorkspaceData === "function") {
+          var ws = await window.SpendBoxCloud.getWorkspaceData(uid);
+          if (ws && ws._profile) profile = ws._profile;
+        }
+        var cloudUser = {
+          id: profile.userId || uid,
+          name: profile.name || id.split("@")[0],
+          phone: profile.phone || "",
+          email: id,
+          role: profile.role || "user",
+          pass: pass,
+          ownerId: null
+        };
+        if (!users.some(function (x) { return x.id.toLowerCase() === cloudUser.id.toLowerCase(); })) {
+          users.push(cloudUser);
+          saveUsers();
+        }
+        enterApp(cloudUser);
+        showToast("Signed in via Firebase Cloud!", "success");
+        return;
+      } catch (err) {
+        showAuthMsg("Invalid Email/User ID or Password.", "error");
+        generateCaptcha();
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
+      }
+    }
+
+    showAuthMsg("Invalid User ID or Password.", "error");
+    generateCaptcha();
   });
 
   var currentCaptcha = "";
@@ -4532,6 +4570,10 @@ document.addEventListener("DOMContentLoaded", function () {
     },
     async logout() {
       return signOut(auth);
+    },
+    async getWorkspaceData(uid) {
+      const snap = await getDoc(doc(db, "workspaces", uid));
+      return snap.exists() ? snap.data() : null;
     },
     async listAllWorkspaces() {
       if (!this.isAdmin()) throw new Error("Admin only");
