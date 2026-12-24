@@ -2123,7 +2123,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (loginEmail.indexOf("@") === -1 && typeof window.SpendBoxCloud.lookupEmailByUsername === "function") {
           var resolved = await window.SpendBoxCloud.lookupEmailByUsername(id);
           if (!resolved) {
-            throw new Error("Username not found");
+            showAuthMsg("User ID '" + id + "' cloud mein nahi mila. Pehle apna Email ID daal kar login karein (ek baar Email se login karte hi User ID link ho jayegi).", "error");
+            generateCaptcha();
+            return;
           }
           loginEmail = resolved;
         }
@@ -2135,7 +2137,7 @@ document.addEventListener("DOMContentLoaded", function () {
           if (ws && ws._profile) profile = ws._profile;
         }
         var cloudUser = {
-          id: profile.userId || id || uid,
+          id: profile.userId || (id.indexOf("@") === -1 ? id : uid),
           name: profile.name || loginEmail.split("@")[0],
           phone: profile.phone || "",
           email: loginEmail,
@@ -2143,6 +2145,10 @@ document.addEventListener("DOMContentLoaded", function () {
           pass: pass,
           ownerId: null
         };
+        // Auto-save username -> email mapping on login so User ID always works next time!
+        if (profile.userId && typeof window.SpendBoxCloud.saveUsernameMapping === "function") {
+          try { await window.SpendBoxCloud.saveUsernameMapping(profile.userId, loginEmail); } catch (e) {}
+        }
         if (!users.some(function (x) { return x.id.toLowerCase() === cloudUser.id.toLowerCase(); })) {
           users.push(cloudUser);
           saveUsers();
@@ -2268,9 +2274,15 @@ document.addEventListener("DOMContentLoaded", function () {
     switchTab("dashboard");
   }
 
-  $("btnLogout").addEventListener("click", function () {
+  $("btnLogout").addEventListener("click", async function () {
     storeSet(SESSION_KEY, "");
     currentUser = null;
+    activeTripId = null;
+    try {
+      if (window.SpendBoxCloud && typeof window.SpendBoxCloud.logout === "function") {
+        await window.SpendBoxCloud.logout();
+      }
+    } catch (e) {}
     $("appView").classList.add("hidden");
     $("authView").classList.remove("hidden");
     $("loginPass").value = "";
@@ -2500,7 +2512,7 @@ document.addEventListener("DOMContentLoaded", function () {
           '<p style="margin:0;">Abhi tak koi trip ya tour add nahi hua hai.</p>' +
           '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">' +
             '<button type="button" class="btn btn-primary btn-sm" id="dashEmptyNewTripBtn">+ Create First Trip</button>' +
-            (isReadOnly() ? '' : '<button type="button" class="btn btn-secondary btn-sm" id="dashLoadSampleTripBtn">Load Sample Trip</button>') +
+            
           '</div>' +
         '</div>';
     } else if (!filteredTrips.length) {
@@ -2675,7 +2687,7 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast("Sample Digha trip loaded!");
   }
 
-  if ($("btnLoadSampleExps")) $("btnLoadSampleExps").addEventListener("click", loadSamplePersonalExpenses);
+  
 
   // ===== Expense Heads (Categories) & Filters =====
   function getExpenseHeads() {
@@ -2904,7 +2916,7 @@ document.addEventListener("DOMContentLoaded", function () {
       '</span>';
     }).join("") : '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-muted);font-size:12px;">' +
       '<span>Add travelers below to calculate splits.</span>' +
-      (isReadOnly() ? '' : '<button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleMembers">+ Load Sample Members</button>') +
+      
       '</div>';
 
     var memOpts = trip.members.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join("");
@@ -2922,7 +2934,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<td><strong>' + fmt(x.amt) + '</strong></td>' +
         (isReadOnly() ? '' : '<td style="white-space:nowrap;"><button type="button" class="btn btn-secondary btn-sm edit-texp" data-id="' + esc(x.id) + '" title="Edit" style="margin-right:4px;">✎</button><button type="button" class="btn btn-danger btn-sm del-texp" data-id="' + esc(x.id) + '">×</button></td>') + '</tr>';
     }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No trip expenses yet.' +
-      (isReadOnly() ? '' : ' <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleTripExps" style="margin-left:8px;">Load Sample</button>') + '</td></tr>';
+       '</td></tr>';
 
     var docList = trip.documents.slice().sort(function (a, b) { return b.uploaded.localeCompare(a.uploaded); });
     $("docTableBody").innerHTML = docList.length ? docList.map(function (d) {
@@ -2939,7 +2951,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<td>' + esc(p.note || "-") + '</td>' +
         (isReadOnly() ? '' : '<td><button type="button" class="btn btn-danger btn-sm del-tpay" data-id="' + esc(p.id) + '">×</button></td>') + '</tr>';
     }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No direct transfers recorded.' +
-      (isReadOnly() ? '' : ' <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleTripPays" style="margin-left:8px;">Load Sample</button>') + '</td></tr>';
+       '</td></tr>';
 
     var mCount = trip.members.length;
     var avg = mCount > 0 ? totalExp / mCount : 0;
@@ -3097,7 +3109,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $("btnNewTrip").addEventListener("click", function () { openTripModal(null); });
   $("btnEditTrip").addEventListener("click", function () { openTripModal(getActiveTrip()); });
   $("btnEmptyNewTrip").addEventListener("click", function () { openTripModal(null); });
-  if ($("btnLoadSampleTrip")) $("btnLoadSampleTrip").addEventListener("click", loadSampleTripData);
+  
   $("closeTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
   $("cancelTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
 
@@ -4549,7 +4561,8 @@ document.addEventListener("DOMContentLoaded", function () {
   let isRemoteUpdate = false;
 
   function getActiveLocalKey() {
-    const sess = localStorage.getItem("finlab_session_v3") || "admin";
+    const sess = localStorage.getItem("finlab_session_v3");
+    if (!sess) return null;
     return "finlab_data_" + sess;
   }
 
@@ -4696,6 +4709,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   btnCloudPushNow.addEventListener("click", async () => {
     const localKey = getActiveLocalKey();
+    if (!localKey) { alert("Please sign in first."); return; }
     const raw = localStorage.getItem(localKey);
     if (!raw) return;
     try {
@@ -4803,8 +4817,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const wsRef = doc(db, "workspaces", user.uid);
     unsubWorkspace = onSnapshot(wsRef, (snap) => {
+      const localKey = getActiveLocalKey();
+      if (!localKey) return;
       if (!snap.exists()) {
-        const localKey = getActiveLocalKey();
         const raw = localStorage.getItem(localKey);
         if (raw) {
           try { window.SpendBoxCloud.pushWorkspace(JSON.parse(raw)); } catch (e) {}
@@ -4813,7 +4828,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       const cloudData = snap.data();
       isRemoteUpdate = true;
-      origSetItem(getActiveLocalKey(), JSON.stringify(cloudData));
+      origSetItem(localKey, JSON.stringify(cloudData));
       isRemoteUpdate = false;
       if (typeof window.refreshSpendBoxWorkspace === "function") {
         window.refreshSpendBoxWorkspace();
