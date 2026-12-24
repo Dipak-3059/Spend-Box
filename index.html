@@ -1597,6 +1597,30 @@
   </div>
 </div>
 
+<!-- MODAL: EDIT EXPENSE HEAD -->
+<div id="editHeadModal" class="modal-backdrop hidden" style="z-index:2400;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3>Edit Expense Head</h3>
+      <button type="button" id="closeEhModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <form id="ehForm">
+      <input type="hidden" id="ehOldName">
+      <div class="form-group">
+        <label for="ehNewName">Head Name</label>
+        <input id="ehNewName" type="text" class="input" required>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">
+        Sabhi purane expenses, dropdowns, filters aur dashboard charts mein yeh head rename ho jayega.
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="cancelEhModal" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Head</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- MODAL: EDIT PERSONAL / TRIP EXPENSE -->
 <div id="editExpModal" class="modal-backdrop hidden">
   <div class="modal" style="max-width:440px;">
@@ -2777,9 +2801,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (curFilter && heads.indexOf(curFilter) !== -1) $("expFilterHead").value = curFilter;
 
     $("customHeadChips").innerHTML = heads.length ? heads.map(function (h) {
-      return '<span class="badge badge-primary" style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;font-size:12px;">' +
-        esc(h) +
-        (isReadOnly() ? '' : ' <button type="button" class="del-head" data-head="' + esc(h) + '" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:13px;line-height:1;" title="Remove Head">×</button>') +
+      return '<span class="badge badge-primary" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;">' +
+        '<span>' + esc(h) + '</span>' +
+        (isReadOnly() ? '' :
+          '<button type="button" class="edit-head" data-head="' + esc(h) + '" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:12px;line-height:1;padding:0 2px;" title="Edit Head">✎</button>' +
+          '<button type="button" class="del-head" data-head="' + esc(h) + '" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:800;font-size:13px;line-height:1;padding:0 2px;" title="Remove Head">×</button>'
+        ) +
       '</span>';
     }).join("") : '<span style="font-size:12px;color:var(--text-muted);">No heads added yet. Upar se naya head add karein.</span>';
   }
@@ -2802,15 +2829,94 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast("New head '" + name + "' added!");
   });
 
+  function openEditHeadModal(headName) {
+    if (isReadOnly() || !headName) return;
+    $("ehOldName").value = headName;
+    $("ehNewName").value = headName;
+    $("editHeadModal").classList.remove("hidden");
+    setTimeout(function () { $("ehNewName").focus(); $("ehNewName").select(); }, 40);
+  }
+  function closeEditHeadModal() {
+    $("editHeadModal").classList.add("hidden");
+    $("ehOldName").value = "";
+    $("ehNewName").value = "";
+  }
+  $("closeEhModal").addEventListener("click", closeEditHeadModal);
+  $("cancelEhModal").addEventListener("click", closeEditHeadModal);
+  $("editHeadModal").addEventListener("click", function (e) { if (e.target === $("editHeadModal")) closeEditHeadModal(); });
+
+  function renameExpenseHead(oldName, newName) {
+    var cleanOld = String(oldName || "").trim();
+    var cleanNew = String(newName || "").trim();
+    if (!cleanOld || !cleanNew) return;
+    var heads = getExpenseHeads();
+    var duplicate = heads.some(function (h) {
+      return h.toLowerCase() === cleanNew.toLowerCase() && h.toLowerCase() !== cleanOld.toLowerCase();
+    });
+    if (duplicate) {
+      showToast("Yeh head naam pehle se exist karta hai!", "error");
+      return;
+    }
+    var prevCat = $("expCat").value;
+    var prevFilter = $("expFilterHead").value;
+    workspaceData.heads = heads.map(function (h) {
+      return h.toLowerCase() === cleanOld.toLowerCase() ? cleanNew : h;
+    });
+    if (!workspaceData.heads.some(function (h) { return h.toLowerCase() === cleanNew.toLowerCase(); })) {
+      workspaceData.heads.push(cleanNew);
+    }
+    (workspaceData.expenses || []).forEach(function (e) {
+      if (e && String(e.cat || "").toLowerCase() === cleanOld.toLowerCase()) {
+        e.cat = cleanNew;
+      }
+    });
+    saveWorkspace();
+    renderAll();
+    if (prevCat && prevCat.toLowerCase() === cleanOld.toLowerCase()) $("expCat").value = cleanNew;
+    if (prevFilter && prevFilter.toLowerCase() === cleanOld.toLowerCase()) {
+      $("expFilterHead").value = cleanNew;
+      renderExpenses();
+    }
+    showToast('Head updated to "' + cleanNew + '"!', "success");
+  }
+
+  $("ehForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    renameExpenseHead($("ehOldName").value, $("ehNewName").value);
+    closeEditHeadModal();
+  });
+
   $("customHeadChips").addEventListener("click", function (e) {
-    if (!e.target.classList.contains("del-head") || isReadOnly()) return;
-    var head = e.target.dataset.head;
+    if (isReadOnly()) return;
+    var editBtn = e.target.closest(".edit-head");
+    if (editBtn) {
+      openEditHeadModal(editBtn.dataset.head);
+      return;
+    }
+    var delBtn = e.target.closest(".del-head");
+    if (!delBtn) return;
+    var head = delBtn.dataset.head;
     showConfirm("Remove Head?", 'Kya aap head "' + head + '" ko list se remove karna chahte hain?', "Yes, Remove", function () {
       workspaceData.heads = getExpenseHeads().filter(function (h) { return h !== head; });
       saveWorkspace();
       renderExpenseHeads();
       showToast("Head removed!");
     });
+  });
+
+  $("expHeadSummary").addEventListener("click", function (e) {
+    var btn = e.target.closest(".edit-head-summary");
+    if (!btn || isReadOnly()) return;
+    e.stopPropagation();
+    openEditHeadModal(btn.dataset.head);
+  });
+
+  $("expTableBody").addEventListener("click", function (e) {
+    var btn = e.target.closest(".edit-head-row");
+    if (!btn || isReadOnly()) return;
+    e.stopPropagation();
+    openEditHeadModal(btn.dataset.head);
   });
 
   function renderExpenses() {
@@ -2839,7 +2945,8 @@ document.addEventListener("DOMContentLoaded", function () {
     var hColors = ["#6366f1", "#10b981", "#0ea5e9", "#f59e0b", "#ec4899", "#ef4444"];
     $("expHeadSummary").innerHTML = hKeys.length ? hKeys.map(function (h, i) {
       var pct = totalFiltered > 0 ? Math.round((byHead[h] / totalFiltered) * 100) : 0;
-      return '<div class="bar-row"><div class="bar-meta"><span>' + esc(h) + '</span><span>' + fmt(byHead[h]) + ' (' + pct + '%)</span></div>' +
+      var editSummaryBtn = isReadOnly() ? '' : ' <button type="button" class="btn btn-secondary btn-sm edit-head-summary" data-head="' + esc(h) + '" style="padding:1px 6px;font-size:11px;margin-left:6px;" title="Edit Head">✎</button>';
+      return '<div class="bar-row"><div class="bar-meta"><span>' + esc(h) + editSummaryBtn + '</span><span>' + fmt(byHead[h]) + ' (' + pct + '%)</span></div>' +
              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + hColors[i % hColors.length] + ';"></div></div></div>';
     }).join("") : '<div class="empty-state"><div class="empty-state-ico">' + ICONS.chart + '</div><span>Is filter mein koi expense nahi mila.</span></div>';
 
@@ -2848,7 +2955,8 @@ document.addEventListener("DOMContentLoaded", function () {
       var modeName = e.mode || "UPI";
       var descText = e.desc || "-";
       var amtVal = Number(e.amt) || 0;
-      return '<tr><td>' + esc(e.date || "-") + '</td><td><span class="badge badge-primary">' + esc(catName) + '</span></td>' +
+      var rowEditHead = isReadOnly() ? '' : ' <button type="button" class="edit-head-row" data-head="' + esc(catName) + '" style="border:none;background:none;color:var(--primary);cursor:pointer;font-weight:800;font-size:11px;padding:0 2px;" title="Edit Head">✎</button>';
+      return '<tr><td>' + esc(e.date || "-") + '</td><td><span class="badge badge-primary">' + esc(catName) + '</span>' + rowEditHead + '</td>' +
              '<td><span class="badge badge-info">' + esc(modeName) + '</span></td><td>' + esc(descText) + '</td>' +
              '<td><strong>' + fmt(amtVal) + '</strong></td>' +
              (isReadOnly() ? '' : '<td style="white-space:nowrap;display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm edit-exp" data-id="' + esc(e.id) + '" title="Edit">✎</button><button type="button" class="btn btn-danger btn-sm del-exp" data-id="' + esc(e.id) + '">Delete</button></td>') + '</tr>';
