@@ -46,8 +46,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - working-directory: mobile
-        run: npm install && npx cap add android || true
+      - name: Setup Capacitor & Android project
+        working-directory: mobile
+        run: |
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
       - name: Build Debug APK
         working-directory: mobile/android
         run: chmod +x gradlew && ./gradlew assembleDebug
