@@ -82,6 +82,34 @@
     background-size: 24px 24px, 160% 160%, 160% 160%, 160% 160%, 160% 160%;
     animation: ambientShift 18s ease-in-out infinite;
   }
+  @keyframes badgePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  .sync-saving { animation: badgePulse 1.1s ease-in-out infinite; }
+  .trip-budget-wrap {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .trip-budget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .template-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
   @media (prefers-reduced-motion: reduce) {
     body, [data-theme="dark"] body { animation: none; }
     .tab-enter { animation: none !important; }
@@ -590,6 +618,9 @@
     .content { overflow-y: visible; }
   }
 </style>
+<meta name="application-name" content="Spend Box">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spend Box">
 </head>
 <body>
 
@@ -897,6 +928,13 @@
               <button type="submit" class="btn btn-primary">+ Add Expense</button>
             </div>
           </form>
+          <div class="template-row edit-only" aria-label="Quick Templates">
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted);align-self:center;">Quick Add:</span>
+            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Room Rent" data-cat="Rent" data-amt="5000">Rent</button>
+            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Electricity Bill" data-cat="Bills &amp; Recharge" data-amt="1200">Electricity</button>
+            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Mobile Recharge" data-cat="Bills &amp; Recharge" data-amt="299">Recharge</button>
+            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Tea &amp; Snacks" data-cat="Food &amp; Tea" data-amt="60">Tea/Snacks</button>
+          </div>
           <div id="customHeadChips" class="chip-list" style="margin-bottom:0;margin-top:6px;"></div>
           <div id="expReceiptPreviewWrap" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -1050,6 +1088,16 @@
               </div>
             </div>
             <div id="tripTransportView" class="transport-grid"></div>
+            <div id="tripBudgetBarWrap" class="trip-budget-wrap">
+              <div class="trip-budget-head">
+                <span id="tripBudgetLabel">Trip Budget: Not Set</span>
+                <div class="edit-only" style="display:flex;gap:6px;align-items:center;">
+                  <input id="tripBudgetInput" type="number" min="0" step="100" class="input" placeholder="Set Budget ₹" style="width:130px;padding:4px 8px;font-size:12px;">
+                  <button type="button" id="btnSaveTripBudget" class="btn btn-secondary btn-sm">Save</button>
+                </div>
+              </div>
+              <div class="bar-track"><div id="tripBudgetFill" class="bar-fill" style="width:0%;background:var(--success);"></div></div>
+            </div>
           </div>
 
           <div class="grid-4">
@@ -1091,7 +1139,8 @@
               <div class="card-title">
                 <span>Final Settlement (Hisab)</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" id="btnCopyWhatsapp" class="btn btn-secondary btn-sm">Copy for WhatsApp</button>
+                  <button type="button" id="btnCopyItinWhatsapp" class="btn btn-secondary btn-sm">Copy Itinerary WA</button>
+                <button type="button" id="btnCopyWhatsapp" class="btn btn-secondary btn-sm">Copy for WhatsApp</button>
                   <button type="button" class="btn btn-secondary btn-sm print-report-btn" data-scope="trips" data-label="Trip Settlement Hisab">Print Hisab</button>
                 </div>
               </div>
@@ -1598,6 +1647,30 @@
       <button type="button" id="btnSyncItinToNotes" class="btn btn-secondary btn-sm edit-only">Sync to Notes Box</button>
       <button type="button" id="closeItinModalBtn" class="btn btn-primary btn-sm">Done</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT ITINERARY STOP -->
+<div id="editItinStopModal" class="modal-backdrop hidden" style="z-index:2550;">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h3>Edit Itinerary Stop</h3>
+      <button type="button" id="closeEditItinModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <form id="editItinStopForm">
+      <input type="hidden" id="eisId">
+      <div class="form-row">
+        <div class="form-group"><label for="eisDay">Day</label><input id="eisDay" type="text" class="input" required></div>
+        <div class="form-group"><label for="eisTime">Time</label><input id="eisTime" type="text" class="input"></div>
+        <div class="form-group"><label for="eisCost">Est. Cost (₹)</label><input id="eisCost" type="number" min="0" step="1" class="input"></div>
+      </div>
+      <div class="form-group"><label for="eisPlace">Place / Stop</label><input id="eisPlace" type="text" class="input" required></div>
+      <div class="form-group"><label for="eisActivity">Activity / Notes</label><input id="eisActivity" type="text" class="input"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" id="cancelEditItinModal" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Stop</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -5192,6 +5265,181 @@ document.addEventListener("DOMContentLoaded", function () {
     _origRenderTrips();
     renderItineraryBuilder();
   };
+
+  // ===== Upgrades: Itinerary Edit/Reorder, WA Copy, Budget Bar, Quick Templates, Offline Queue =====
+  function renderTripBudgetBar() {
+    var trip = getActiveTrip();
+    if (!trip || !$("tripBudgetLabel") || !$("tripBudgetFill")) return;
+    var budget = Number(trip.budget) || 0;
+    var spend = (trip.expenses || []).reduce(function (s, x) { return s + (Number(x.amt) || 0); }, 0);
+    if ($("tripBudgetInput") && document.activeElement !== $("tripBudgetInput")) {
+      $("tripBudgetInput").value = budget > 0 ? budget : "";
+    }
+    if (budget <= 0) {
+      $("tripBudgetLabel").textContent = "Trip Budget: Not Set (Spent: " + fmt(spend) + ")";
+      $("tripBudgetFill").style.width = "0%";
+      return;
+    }
+    var pct = Math.min(100, Math.round((spend / budget) * 100));
+    var over = spend > budget;
+    $("tripBudgetLabel").textContent =
+      "Budget: " + fmt(budget) + " • Spent: " + fmt(spend) + " (" + pct + "%)" + (over ? " — Over Budget!" : "");
+    $("tripBudgetFill").style.width = pct + "%";
+    $("tripBudgetFill").style.background = over ? "var(--danger)" : (pct >= 80 ? "var(--warning)" : "var(--success)");
+  }
+
+  $("btnSaveTripBudget")?.addEventListener("click", function () {
+    var trip = getActiveTrip();
+    if (!trip || isReadOnly()) return;
+    trip.budget = Math.max(0, Number($("tripBudgetInput").value) || 0);
+    saveWorkspace();
+    renderTripBudgetBar();
+    showToast("Trip budget saved!", "success");
+  });
+
+  $("btnCopyItinWhatsapp")?.addEventListener("click", function () {
+    var trip = getActiveTrip();
+    if (!trip) { showToast("No active trip selected!", "info"); return; }
+    ensureTripItinerary(trip);
+    var txt = formatItineraryText(trip) || (trip.itinerary || "No itinerary added yet.");
+    var payload = "*" + trip.name + " — Itinerary*\n" + (trip.from || "?") + " ↔ " + (trip.to || "?") + "\n----------------------\n" + txt;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () { showToast("Itinerary copied for WhatsApp!", "success"); }).catch(function () { fallbackCopyText(payload); });
+    } else {
+      fallbackCopyText(payload);
+    }
+  });
+
+  // Enhance itinerary list with Move Up / Move Down / Edit buttons
+  var _origRenderItin = renderItineraryBuilder;
+  renderItineraryBuilder = function () {
+    _origRenderItin();
+    var trip = getActiveTrip();
+    if (!trip) return;
+    ensureTripItinerary(trip);
+    var items = trip.itineraryItems;
+    var box = $("itinItemsList");
+    if (!box || !items.length) return;
+    var ro = isReadOnly();
+    box.innerHTML = items.map(function (it, idx) {
+      return '<div class="transport-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+        '<div>' +
+          '<span class="badge badge-primary" style="margin-right:6px;">' + esc(it.day || "Day 1") + '</span>' +
+          (it.time ? '<span class="badge badge-info" style="margin-right:6px;">' + esc(it.time) + '</span>' : '') +
+          '<strong>' + esc(it.place || "Stop") + '</strong>' +
+          (Number(it.cost) > 0 ? ' <span class="badge badge-success">' + fmt(it.cost) + '</span>' : '') +
+          (it.activity ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + esc(it.activity) + '</div>' : '') +
+        '</div>' +
+        (ro ? '' : '<div style="display:flex;gap:4px;flex-shrink:0;">' +
+          (idx > 0 ? '<button type="button" class="btn btn-secondary btn-sm move-itin-up" data-id="' + esc(it.id) + '" title="Move Up">↑</button>' : '') +
+          (idx < items.length - 1 ? '<button type="button" class="btn btn-secondary btn-sm move-itin-down" data-id="' + esc(it.id) + '" title="Move Down">↓</button>' : '') +
+          '<button type="button" class="btn btn-secondary btn-sm edit-itin-item" data-id="' + esc(it.id) + '" title="Edit">✎</button>' +
+          '<button type="button" class="btn btn-danger btn-sm del-itin-item" data-id="' + esc(it.id) + '">×</button>' +
+        '</div>') +
+      '</div>';
+    }).join("");
+  };
+
+  $("itinItemsList")?.addEventListener("click", function (e) {
+    var trip = getActiveTrip();
+    if (!trip || isReadOnly()) return;
+    ensureTripItinerary(trip);
+    var upBtn = e.target.closest(".move-itin-up");
+    var dnBtn = e.target.closest(".move-itin-down");
+    var edBtn = e.target.closest(".edit-itin-item");
+    if (upBtn || dnBtn) {
+      var id = (upBtn || dnBtn).dataset.id;
+      var idx = trip.itineraryItems.findIndex(function (x) { return x.id === id; });
+      var swapIdx = upBtn ? idx - 1 : idx + 1;
+      if (idx !== -1 && swapIdx >= 0 && swapIdx < trip.itineraryItems.length) {
+        var tmp = trip.itineraryItems[idx];
+        trip.itineraryItems[idx] = trip.itineraryItems[swapIdx];
+        trip.itineraryItems[swapIdx] = tmp;
+        trip.itinerary = formatItineraryText(trip);
+        saveWorkspace();
+        renderItineraryBuilder();
+        renderTrips();
+      }
+      return;
+    }
+    if (edBtn) {
+      var item = trip.itineraryItems.find(function (x) { return x.id === edBtn.dataset.id; });
+      if (!item) return;
+      $("eisId").value = item.id;
+      $("eisDay").value = item.day || "Day 1";
+      $("eisTime").value = item.time || "";
+      $("eisCost").value = item.cost || 0;
+      $("eisPlace").value = item.place || "";
+      $("eisActivity").value = item.activity || "";
+      $("editItinStopModal").classList.remove("hidden");
+    }
+  });
+
+  function closeEditItinStopModal() { $("editItinStopModal")?.classList.add("hidden"); }
+  $("closeEditItinModal")?.addEventListener("click", closeEditItinStopModal);
+  $("cancelEditItinModal")?.addEventListener("click", closeEditItinStopModal);
+  $("editItinStopForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var trip = getActiveTrip();
+    if (!trip || isReadOnly()) return;
+    ensureTripItinerary(trip);
+    var id = $("eisId").value;
+    var item = trip.itineraryItems.find(function (x) { return x.id === id; });
+    if (item) {
+      item.day = $("eisDay").value.trim() || "Day 1";
+      item.time = $("eisTime").value.trim();
+      item.cost = Number($("eisCost").value) || 0;
+      item.place = $("eisPlace").value.trim();
+      item.activity = $("eisActivity").value.trim();
+      trip.itinerary = formatItineraryText(trip);
+      saveWorkspace();
+      renderItineraryBuilder();
+      renderTrips();
+      showToast("Itinerary stop updated!", "success");
+    }
+    closeEditItinStopModal();
+  });
+
+  var _origRenderTripsBudget = renderTrips;
+  renderTrips = function () {
+    _origRenderTripsBudget();
+    renderTripBudgetBar();
+  };
+
+  // Quick Recurring Expense Templates
+  document.querySelectorAll(".exp-tpl-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (isReadOnly()) return;
+      var desc = btn.dataset.desc || "";
+      var cat = btn.dataset.cat || "";
+      var amt = Number(btn.dataset.amt) || 0;
+      if ($("expDesc")) $("expDesc").value = desc;
+      if ($("expAmt") && amt > 0) $("expAmt").value = amt;
+      if (cat && $("expCat")) {
+        var heads = getExpenseHeads();
+        var match = heads.find(function (h) { return h.toLowerCase() === cat.toLowerCase(); });
+        if (!match) {
+          heads.push(cat);
+          renderExpenseHeads();
+          match = cat;
+        }
+        $("expCat").value = match;
+      }
+      showToast("Template loaded: " + desc, "info");
+    });
+  });
+
+  // Offline / Online indicator toast & sync-saving pulse
+  window.addEventListener("offline", function () {
+    var b = $("cloudSyncBadge");
+    if (b) { b.textContent = "Offline (Queued)"; b.style.color = "#f59e0b"; b.classList.add("sync-saving"); }
+    showToast("You are offline. Changes are saved locally.", "info");
+  });
+  window.addEventListener("online", function () {
+    var b = $("cloudSyncBadge");
+    if (b) { b.classList.remove("sync-saving"); }
+    showToast("Back online! Cloud sync ready.", "success");
+  });
 
   // ===== Boot =====
   function updateLiveDateTime() {
