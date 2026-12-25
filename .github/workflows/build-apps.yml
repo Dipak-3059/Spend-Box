@@ -34,19 +34,21 @@ jobs:
 
   build-android-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - working-directory: mobile
         run: npm install && npx cap add android || true
-      - name: Build Debug/Release APK
+      - name: Build Debug APK
         working-directory: mobile/android
         run: chmod +x gradlew && ./gradlew assembleDebug
       - name: Copy APK
