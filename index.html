@@ -1036,10 +1036,14 @@
           <div class="card">
             <div class="card-title">
               <div>
-                <div id="tripTitleView" style="font-size:18px;font-weight:800;">Trip Name</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span id="tripTitleView" style="font-size:18px;font-weight:800;">Trip Name</span>
+                  <span id="tripItineraryBadge" class="badge badge-info">0 days • 0 stops</span>
+                </div>
                 <div id="tripRouteView" style="font-size:12px;color:var(--text-muted);font-weight:500;"></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnOpenItineraryBuilder" class="btn btn-primary btn-sm edit-only">+ Build Itinerary</button>
                 <button type="button" id="btnEditTrip" class="btn btn-secondary btn-sm edit-only">Edit Trip / Travel</button>
                 <button type="button" id="btnPrintTripFull" class="btn btn-secondary btn-sm">Print Trip Report</button>
                 <button type="button" id="btnDeleteTrip" class="btn btn-danger btn-sm edit-only">Delete Trip</button>
@@ -1211,7 +1215,8 @@
           <div class="card">
             <div class="card-title">
               <span>5. Day-wise Plan / Itinerary Notes</span>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="btnOpenItineraryBuilderSec" class="btn btn-secondary btn-sm edit-only">+ Itinerary Builder</button>
                 <button type="button" id="btnClearTripItinerary" class="btn btn-danger btn-sm edit-only">Clear</button>
                 <button type="button" id="btnSaveItinerary" class="btn btn-primary btn-sm edit-only">Save Plan</button>
               </div>
@@ -1548,6 +1553,52 @@
       </section>
     </div>
   </main>
+</div>
+
+<!-- MODAL: TRIP ITINERARY BUILDER -->
+<div id="itineraryModal" class="modal-backdrop hidden" style="z-index:2450;">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-head">
+      <div>
+        <h3 id="itinModalTitle">Itinerary Builder</h3>
+        <div id="itinModalSub" style="font-size:12px;color:var(--text-muted);"></div>
+      </div>
+      <button type="button" id="closeItinModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <form id="itinItemForm" class="modal-section edit-only">
+      <div class="modal-section-title">Add Itinerary Stop</div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="itinDay">Day</label>
+          <input id="itinDay" type="text" class="input" value="Day 1" placeholder="e.g., Day 1" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="itinTime">Time</label>
+          <input id="itinTime" type="text" class="input" placeholder="e.g., 09:00 AM">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="itinCost">Est. Cost (₹)</label>
+          <input id="itinCost" type="number" min="0" step="1" class="input" placeholder="0">
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:8px;margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="itinPlace">Place / Stop</label>
+          <input id="itinPlace" type="text" class="input" placeholder="e.g., Kashi Vishwanath" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="itinActivity">Activity / Notes</label>
+          <input id="itinActivity" type="text" class="input" placeholder="e.g., Darshan &amp; breakfast">
+        </div>
+        <button type="submit" class="btn btn-primary">+ Add</button>
+      </div>
+    </form>
+    <div id="itinItemsList" style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+      <button type="button" id="btnSyncItinToNotes" class="btn btn-secondary btn-sm edit-only">Sync to Notes Box</button>
+      <button type="button" id="closeItinModalBtn" class="btn btn-primary btn-sm">Done</button>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL: NEW / EDIT TRIP -->
@@ -2267,6 +2318,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!Array.isArray(t.payments)) t.payments = [];
       if (!Array.isArray(t.documents)) t.documents = [];
       if (!Array.isArray(t.packingList)) t.packingList = [];
+      if (!Array.isArray(t.itineraryItems)) t.itineraryItems = [];
       if (typeof t.itinerary !== "string") t.itinerary = "";
     });
     if (workspaceData.trips.length && !activeTripId) activeTripId = workspaceData.trips[0].id;
@@ -3562,7 +3614,8 @@ document.addEventListener("DOMContentLoaded", function () {
         retVehicle: $("tmRetVehicle").value.trim(),
         retPnr: $("tmRetPnr").value.trim(),
         retNotes: $("tmRetNotes").value.trim(),
-        members: [], expenses: [], payments: [], documents: []
+        members: [], expenses: [], payments: [], documents: [], packingList: [],
+        itinerary: "", itineraryItems: []
       };
       workspaceData.trips.push(newT);
       activeTripId = newT.id;
@@ -5017,6 +5070,128 @@ document.addEventListener("DOMContentLoaded", function () {
   $("recFilterHead")?.addEventListener("change", renderReceipts);
   $("recFilterMode")?.addEventListener("change", renderReceipts);
   $("recSearch")?.addEventListener("input", renderReceipts);
+
+  // ===== Trip Itinerary Builder (All Trips) =====
+  function ensureTripItinerary(trip) {
+    if (!trip) return;
+    if (!Array.isArray(trip.itineraryItems)) trip.itineraryItems = [];
+    if (typeof trip.itinerary !== "string") trip.itinerary = "";
+  }
+  function formatItineraryText(trip) {
+    ensureTripItinerary(trip);
+    var items = trip.itineraryItems;
+    if (!items.length) return trip.itinerary || "";
+    var grouped = {};
+    items.forEach(function (it) {
+      var d = (it.day || "Day 1").trim();
+      if (!grouped[d]) grouped[d] = [];
+      grouped[d].push(it);
+    });
+    return Object.keys(grouped).map(function (day) {
+      var lines = grouped[day].map(function (it) {
+        var timePart = it.time ? "[" + it.time + "] " : "";
+        var costPart = Number(it.cost) > 0 ? " (" + fmt(it.cost) + ")" : "";
+        var actPart = it.activity ? " — " + it.activity : "";
+        return "  • " + timePart + (it.place || "Stop") + actPart + costPart;
+      });
+      return day + ":\n" + lines.join("\n");
+    }).join("\n\n");
+  }
+  function renderItineraryBuilder() {
+    var trip = getActiveTrip();
+    if (!trip) return;
+    ensureTripItinerary(trip);
+    if ($("itinModalTitle")) $("itinModalTitle").textContent = trip.name + " — Itinerary Builder";
+    if ($("itinModalSub")) $("itinModalSub").textContent = (trip.from || "?") + " ↔ " + (trip.to || "?");
+    var items = trip.itineraryItems;
+    var daysSet = {}, totalEst = 0;
+    items.forEach(function (it) {
+      daysSet[(it.day || "Day 1").trim().toLowerCase()] = true;
+      totalEst += Number(it.cost) || 0;
+    });
+    if ($("tripItineraryBadge")) {
+      $("tripItineraryBadge").textContent =
+        Object.keys(daysSet).length + " day(s) • " + items.length + " stop(s)" +
+        (totalEst > 0 ? " • " + fmt(totalEst) : "");
+    }
+    var box = $("itinItemsList");
+    if (!box) return;
+    box.innerHTML = items.length ? items.map(function (it) {
+      return '<div class="transport-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+        '<div>' +
+          '<span class="badge badge-primary" style="margin-right:6px;">' + esc(it.day || "Day 1") + '</span>' +
+          (it.time ? '<span class="badge badge-info" style="margin-right:6px;">' + esc(it.time) + '</span>' : '') +
+          '<strong>' + esc(it.place || "Stop") + '</strong>' +
+          (Number(it.cost) > 0 ? ' <span class="badge badge-success">' + fmt(it.cost) + '</span>' : '') +
+          (it.activity ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + esc(it.activity) + '</div>' : '') +
+        '</div>' +
+        (isReadOnly() ? '' : '<button type="button" class="btn btn-danger btn-sm del-itin-item" data-id="' + esc(it.id) + '">×</button>') +
+      '</div>';
+    }).join("") : '<div class="empty-state"><span>Abhi koi stop add nahi hua. Upar se Day-wise itinerary banayein.</span></div>';
+  }
+  function openItineraryModal() {
+    var trip = getActiveTrip();
+    if (!trip) { showToast("Pehle koi trip select ya create karein!", "info"); return; }
+    ensureTripItinerary(trip);
+    renderItineraryBuilder();
+    $("itineraryModal").classList.remove("hidden");
+  }
+  $("btnOpenItineraryBuilder")?.addEventListener("click", openItineraryModal);
+  $("btnOpenItineraryBuilderSec")?.addEventListener("click", openItineraryModal);
+  $("closeItinModal")?.addEventListener("click", function () { $("itineraryModal").classList.add("hidden"); });
+  $("closeItinModalBtn")?.addEventListener("click", function () { $("itineraryModal").classList.add("hidden"); });
+  $("itineraryModal")?.addEventListener("click", function (e) {
+    if (e.target === $("itineraryModal")) $("itineraryModal").classList.add("hidden");
+  });
+  $("itinItemForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var trip = getActiveTrip();
+    if (!trip || isReadOnly()) return;
+    ensureTripItinerary(trip);
+    trip.itineraryItems.push({
+      id: "itin_" + Date.now(),
+      day: $("itinDay").value.trim() || "Day 1",
+      time: $("itinTime").value.trim(),
+      place: $("itinPlace").value.trim(),
+      activity: $("itinActivity").value.trim(),
+      cost: Number($("itinCost").value) || 0
+    });
+    trip.itinerary = formatItineraryText(trip);
+    $("itinPlace").value = "";
+    $("itinActivity").value = "";
+    $("itinCost").value = "";
+    saveWorkspace();
+    renderItineraryBuilder();
+    renderTrips();
+    showToast("Itinerary stop added!", "success");
+  });
+  $("itinItemsList")?.addEventListener("click", function (e) {
+    var btn = e.target.closest(".del-itin-item");
+    if (!btn || isReadOnly()) return;
+    var trip = getActiveTrip();
+    if (!trip) return;
+    ensureTripItinerary(trip);
+    trip.itineraryItems = trip.itineraryItems.filter(function (x) { return x.id !== btn.dataset.id; });
+    trip.itinerary = formatItineraryText(trip);
+    saveWorkspace();
+    renderItineraryBuilder();
+    renderTrips();
+    showToast("Stop removed!");
+  });
+  $("btnSyncItinToNotes")?.addEventListener("click", function () {
+    var trip = getActiveTrip();
+    if (!trip || isReadOnly()) return;
+    ensureTripItinerary(trip);
+    trip.itinerary = formatItineraryText(trip);
+    $("tripItineraryInput").value = trip.itinerary;
+    saveWorkspace();
+    showToast("Notes box updated!", "success");
+  });
+  var _origRenderTrips = renderTrips;
+  renderTrips = function () {
+    _origRenderTrips();
+    renderItineraryBuilder();
+  };
 
   // ===== Boot =====
   function updateLiveDateTime() {
