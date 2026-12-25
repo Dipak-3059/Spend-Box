@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci
+      - run: npm install
       - run: npx electron-builder --win --publish never
       - name: Rename installer
         shell: pwsh
@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: 20
       - working-directory: mobile
-        run: npm ci && npx cap add android || true
+        run: npm install && npx cap add android || true
       - name: Build Debug/Release APK
         working-directory: mobile/android
         run: chmod +x gradlew && ./gradlew assembleDebug
