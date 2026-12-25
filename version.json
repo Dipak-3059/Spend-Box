@@ -1,0 +1,8 @@
+{
+  "name": "Spend Box",
+  "version": "1.0.0",
+  "webUrl": "https://dipak-3059.github.io/Spend-Box/",
+  "apkUrl": "https://github.com/Dipak-3059/Spend-Box/releases/latest/download/SpendBox.apk",
+  "exeUrl": "https://github.com/Dipak-3059/Spend-Box/releases/latest/download/SpendBox-Setup.exe",
+  "notes": "Initial release with GitHub Pages live sync"
+}
