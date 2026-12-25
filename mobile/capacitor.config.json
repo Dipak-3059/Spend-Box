@@ -1,0 +1,9 @@
+{
+  "appId": "com.dipak.spendbox",
+  "appName": "Spend Box",
+  "webDir": "www",
+  "server": {
+    "url": "https://dipak-3059.github.io/Spend-Box/",
+    "cleartext": false
+  }
+}
