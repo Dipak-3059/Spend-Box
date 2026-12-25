@@ -70,6 +70,7 @@
     min-height: 100vh;
     font-size: 14px;
     line-height: 1.5;
+    overflow-x: hidden;
   }
   [data-theme="dark"] body {
     background-color: #070b14;
@@ -609,13 +610,62 @@
   }
   .print-only-header { display: none; }
   @media (max-width: 900px) {
-    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid-2, .transport-grid { grid-template-columns: 1fr; }
-    .app-shell { flex-direction: column; height: auto; overflow: visible; }
-    .sidebar { width: 100%; height: auto; overflow-y: visible; border-right: none; border-bottom: 1px solid var(--border); }
-    .sidebar-nav { flex-direction: row; flex-wrap: wrap; overflow-y: visible; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-2, .transport-grid { grid-template-columns: 1fr; gap: 12px; }
+    .app-shell { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+    .sidebar { width: 100%; height: auto; overflow: visible; border-right: none; border-bottom: 1px solid var(--border); }
+    .sidebar-head { padding: 12px 14px; }
+    .sidebar-nav {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 10px;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+    .nav-label { display: none; }
+    .nav-btn {
+      width: auto;
+      flex-shrink: 0;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nav-btn:hover, .nav-btn.active { transform: none; }
+    .sidebar-foot { padding: 10px 14px; }
     .main { height: auto; overflow: visible; }
-    .content { overflow-y: visible; }
+    .topbar { padding: 12px 14px; gap: 8px; }
+    .topbar h1 { font-size: 16px; }
+    .topbar-actions {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .topbar-actions::-webkit-scrollbar { display: none; }
+    .topbar-actions > * { flex-shrink: 0; }
+    .content { padding: 12px 14px 28px; overflow: visible; }
+    .card { padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    .stat-value { font-size: 20px; }
+    .welcome-banner { padding: 12px 14px; }
+    .welcome-banner h2 { font-size: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .trip-selector { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .trip-pill { flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
+    .modal { padding: 16px; max-height: 88vh; border-radius: 12px; }
+    th, td { padding: 9px 10px; font-size: 12px; }
+    .toast { left: 12px; right: 12px; bottom: 14px; max-width: none; min-width: 0; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 13px; }
+    .grid-4 { grid-template-columns: 1fr; }
+    .btn { padding: 8px 11px; font-size: 12px; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
   }
 </style>
 <meta name="application-name" content="Spend Box">
@@ -910,7 +960,7 @@
             </form>
           </div>
           <form id="expenseForm">
-            <div class="form-row" style="margin-bottom:8px;">
+            <div class="form-row exp-form-grid" style="margin-bottom:8px;">
               <input id="expDate" type="date" class="input" required>
               <select id="expCat" class="select" required></select>
               <select id="expMode" class="select">
