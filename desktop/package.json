@@ -1,0 +1,31 @@
+{
+  "name": "spend-box-desktop",
+  "version": "1.0.0",
+  "description": "Spend Box Windows Desktop Wrapper",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.3"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.dipak.spendbox",
+    "productName": "Spend Box",
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Dipak-3059",
+        "repo": "Spend-Box"
+      }
+    ]
+  }
+}
