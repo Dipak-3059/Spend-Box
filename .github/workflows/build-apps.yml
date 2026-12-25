@@ -46,10 +46,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Prepare web assets for Capacitor
+        run: |
+          mkdir -p mobile/www
+          cp index.html mobile/www/
+          if [ -f version.json ]; then cp version.json mobile/www/; fi
       - name: Setup Capacitor & Android project
         working-directory: mobile
         run: |
           npm install
+          npm install --no-save @capacitor/cli @capacitor/core @capacitor/android
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            npx cap init "Spend Box" "com.spendbox.app" --web-dir www
+          fi
           if [ ! -d "android" ]; then
             npx cap add android
           fi
