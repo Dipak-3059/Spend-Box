@@ -6234,5 +6234,80 @@ document.addEventListener("DOMContentLoaded", function () {
   draw();
 })();
 </script>
+
+<!-- Spend Box Update Reminder Popup -->
+<div id="appUpdateModal" class="modal-backdrop hidden" style="z-index:2700;">
+  <div class="modal" style="max-width:410px;text-align:center;">
+    <div class="modal-head" style="justify-content:center;position:relative;">
+      <h3 id="updTitle">Update Available</h3>
+      <button type="button" id="closeUpdModal" class="btn btn-secondary btn-sm" style="position:absolute;right:0;">&#10005;</button>
+    </div>
+    <p id="updMessage" style="font-size:13px;color:var(--text-muted);margin:10px 0 14px;line-height:1.5;">
+      Spend Box ka naya version available hai.
+    </p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button type="button" id="btnUpdLater" class="btn btn-secondary">Baad Mein</button>
+      <a id="btnUpdDownload" href="https://github.com/Dipak-3059/Spend-Box/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">Download Update</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var CURRENT_APP_VERSION = "1.0.0";
+  var VERSION_URL = "https://dipak-3059.github.io/Spend-Box/version.json";
+  var DISMISS_KEY = "spendbox_upd_dismissed_v1";
+
+  function parseVer(v) {
+    return String(v || "0.0.0").split(".").map(function (n) { return parseInt(n, 10) || 0; });
+  }
+  function isNewer(remote, local) {
+    var r = parseVer(remote), l = parseVer(local);
+    for (var i = 0; i < 3; i++) {
+      if ((r[i] || 0) > (l[i] || 0)) return true;
+      if ((r[i] || 0) < (l[i] || 0)) return false;
+    }
+    return false;
+  }
+
+  function showUpdatePopup(info) {
+    var modal = document.getElementById("appUpdateModal");
+    if (!modal) return;
+    var ver = info.version || "latest";
+    var titleEl = document.getElementById("updTitle");
+    var msgEl = document.getElementById("updMessage");
+    var dlEl = document.getElementById("btnUpdDownload");
+    if (titleEl) titleEl.textContent = "Update Available (v" + ver + ")";
+    if (msgEl) msgEl.textContent = info.notes || ("Naya version v" + ver + " aa gaya hai. Releases se naya EXE/APK download karke install karein.");
+    if (dlEl && info.url) dlEl.href = info.url;
+    modal.classList.remove("hidden");
+  }
+
+  document.getElementById("closeUpdModal")?.addEventListener("click", function () {
+    document.getElementById("appUpdateModal")?.classList.add("hidden");
+  });
+  document.getElementById("btnUpdLater")?.addEventListener("click", function () {
+    document.getElementById("appUpdateModal")?.classList.add("hidden");
+  });
+
+  function checkForAppUpdate() {
+    if (!navigator.onLine) return;
+    fetch(VERSION_URL + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.version) return;
+        if (!isNewer(data.version, CURRENT_APP_VERSION)) return;
+        var dismissed = "";
+        try { dismissed = sessionStorage.getItem(DISMISS_KEY) || ""; } catch (e) {}
+        if (dismissed === data.version) return;
+        try { sessionStorage.setItem(DISMISS_KEY, data.version); } catch (e) {}
+        showUpdatePopup(data);
+      })
+      .catch(function () {});
+  }
+
+  setTimeout(checkForAppUpdate, 2000);
+})();
+</script>
 </body>
 </html>
