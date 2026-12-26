@@ -63,14 +63,14 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-      - name: Build release APK
+      - name: Build debug APK
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleDebug
       - name: Rename & upload APK
         run: |
-          APK_PATH=$(find mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          APK_PATH=$(find mobile/android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           test -n "$APK_PATH"
           cp "$APK_PATH" SettleNow.apk
         shell: bash
