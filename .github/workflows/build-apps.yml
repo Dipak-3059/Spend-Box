@@ -1,4 +1,4 @@
-name: Build Spend Box EXE & APK
+name: Build Settle Now EXE & APK
 
 on:
   push:
@@ -26,11 +26,11 @@ jobs:
         shell: pwsh
         run: |
           $exe = Get-ChildItem dist -Filter "*Setup*.exe" | Select-Object -First 1
-          if ($exe) { Copy-Item $exe.FullName "..\SpendBox-Setup.exe" -Force }
+          if ($exe) { Copy-Item $exe.FullName "..\SettleNow-Setup.exe" -Force }
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: SpendBox-Setup.exe
+          files: SettleNow-Setup.exe
 
   build-android-apk:
     runs-on: ubuntu-latest
@@ -57,18 +57,20 @@ jobs:
           npm install
           npm install --no-save @capacitor/cli @capacitor/core @capacitor/android
           if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-            npx cap init "Spend Box" "com.spendbox.app" --web-dir www
-          fi
-          if [ ! -d "android" ]; then
-            npx cap add android
+            npx cap init "Settle Now" "com.settlenow.app" --web-dir www
           fi
           npx cap sync android
-      - name: Build Debug APK
+      - name: Build release APK
         working-directory: mobile/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-      - name: Copy APK
-        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk SpendBox.apk
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - name: Rename & upload APK
+        run: |
+          APK_PATH=$(find mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_PATH" SettleNow.apk
+        shell: bash
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: SpendBox.apk
+          files: SettleNow.apk
