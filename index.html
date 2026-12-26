@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spend Box — Private Finance &amp; Group Trip Manager</title>
+<title>Settle Now — Group Trip Management &amp; Hisab Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@
       radial-gradient(at 15% 85%, rgba(236, 72, 153, 0.13) 0px, transparent 42%);
     background-size: 24px 24px, 160% 160%, 160% 160%, 160% 160%, 160% 160%;
     background-attachment: fixed;
-    animation: ambientShift 18s ease-in-out infinite;
+    animation: none;
     color: var(--text);
     min-height: 100vh;
     font-size: 14px;
@@ -81,7 +81,7 @@
       radial-gradient(at 82% 88%, rgba(14, 165, 233, 0.22) 0px, transparent 44%),
       radial-gradient(at 15% 85%, rgba(236, 72, 153, 0.20) 0px, transparent 42%);
     background-size: 24px 24px, 160% 160%, 160% 160%, 160% 160%, 160% 160%;
-    animation: ambientShift 18s ease-in-out infinite;
+    animation: none;
   }
   @keyframes badgePulse {
     0%, 100% { opacity: 1; }
@@ -145,8 +145,8 @@
     z-index: 1;
     max-width: 440px;
     background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(99, 102, 241, 0.22);
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
   }
@@ -206,8 +206,8 @@
     width: 256px;
     height: 100vh;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 242, 255, 0.86) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border-right: 1px solid rgba(99, 102, 241, 0.22);
     display: flex;
     flex-direction: column;
@@ -315,14 +315,15 @@
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .card {
+    contain: layout style;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
     box-shadow: var(--shadow);
     margin-bottom: 18px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .card:hover {
@@ -330,6 +331,7 @@
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), 0 0 16px rgba(99, 102, 241, 0.12);
   }
   [data-theme="dark"] .card {
+    contain: layout style;
     background: rgba(19, 28, 49, 0.72);
     border-color: rgba(148, 163, 184, 0.16);
   }
@@ -397,8 +399,8 @@
     border-radius: var(--radius);
     border: 1.5px solid rgba(99, 102, 241, 0.42);
     background: linear-gradient(125deg, rgba(99, 102, 241, 0.16), rgba(14, 165, 233, 0.10) 50%, rgba(16, 185, 129, 0.10));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     box-shadow: var(--shadow);
   }
   .welcome-banner h2 { font-size: 18px; font-weight: 800; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
@@ -588,14 +590,14 @@
   .confirm-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; margin: 0 auto 12px; border: 1px solid rgba(239,68,68,0.25); }
   .confirm-msg { color: var(--text-muted); font-size: 13px; margin: 8px 0 18px; line-height: 1.5; }
   [data-theme="dark"] .card {
-    animation: borderPulse 6s ease-in-out infinite;
-  }
+    contain: layout style; animation: none; }
 
   #sec-expenses .card:nth-child(1) { border: 1.5px solid rgba(16,185,129,0.55); background: linear-gradient(135deg, rgba(16,185,129,0.08), var(--surface) 55%); }
   #sec-expenses .card:nth-child(2) { border: 1.5px solid rgba(245,158,11,0.55); background: linear-gradient(135deg, rgba(245,158,11,0.08), var(--surface) 55%); }
   #sec-expenses .card:nth-child(3) { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface) 55%); }
 
-  #sec-profile .card { border: 1.5px solid rgba(14,165,233,0.55); background: linear-gradient(135deg, rgba(14,165,233,0.08), var(--surface) 55%); }
+  #sec-profile .card {
+    contain: layout style; border: 1.5px solid rgba(14,165,233,0.55); background: linear-gradient(135deg, rgba(14,165,233,0.08), var(--surface) 55%); }
 
   #tripWorkspace > .card:first-child { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface) 55%); }
   #tripWorkspace > .grid-4 .card:nth-child(1) { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.09), var(--surface) 60%); }
@@ -628,7 +630,7 @@
   #sec-udhar .card:nth-child(4) { border: 1.5px solid rgba(236,72,153,0.55); background: linear-gradient(135deg, rgba(236,72,153,0.08), var(--surface) 55%); }
 
   .dash-sec-modes { border: 1.5px solid rgba(245,158,11,0.55); background: linear-gradient(135deg, rgba(245,158,11,0.08), var(--surface) 55%); }
-  .pin-overlay { position: fixed; inset: 0; background: rgba(7,11,20,0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pin-overlay { position: fixed; inset: 0; background: rgba(7,11,20,0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .search-hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%; color: var(--text); }
   .search-hit:hover { border-color: var(--primary); }
   @media print {
@@ -639,7 +641,8 @@
     .main { width: 100% !important; }
     .topbar { border-bottom: 2px solid #0f172a; padding: 10px 0; margin-bottom: 12px; }
     .content { padding: 0 !important; max-width: 100% !important; }
-    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; page-break-inside: avoid; }
+    .card {
+    contain: layout style; box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; page-break-inside: avoid; }
     .print-only-header { display: block !important; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; }
     table { font-size: 11px; }
     th, td { padding: 6px 8px; }
@@ -690,7 +693,8 @@
     .topbar-actions::-webkit-scrollbar { display: none; }
     .topbar-actions > * { flex-shrink: 0; }
     .content { padding: 12px 14px 28px; overflow: visible; }
-    .card { padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    .card {
+    contain: layout style; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
     .stat-value { font-size: 20px; }
     .welcome-banner { padding: 12px 14px; }
     .welcome-banner h2 { font-size: 16px; }
@@ -758,115 +762,458 @@
     .auth-orb, #bgFXCanvas { display: none !important; }
   }
 
+
+  /* Split-Screen Editorial Login Stage (Settle Now) */
+  body.auth-mode {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 42%, #312e81 100%) !important;
+    background-attachment: fixed !important;
+    animation: none !important;
+  }
+  body.auth-mode::before,
+  body.auth-mode #bgFXCanvas,
+  body.auth-mode #snowCanvas {
+    display: none !important;
+  }
+  .auth-wrap.split-stage {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.24), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.26), transparent 46%),
+      linear-gradient(135deg, #064e3b 0%, #0f766e 46%, #1e1b4b 100%);
+  }
+  .split-wave-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes splitFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  .split-float { animation: splitFloat 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  .split-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .split-left {
+    color: #f8fafc;
+    padding: 12px 8px;
+  }
+  .split-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .split-hero-title {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+    color: #ffffff;
+  }
+  .split-hero-sub {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(241, 245, 249, 0.88);
+    max-width: 500px;
+    margin-bottom: 20px;
+  }
+  .split-features {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.94);
+  }
+  .split-features li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .split-features li::before {
+    content: "✓";
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.28);
+    border: 1px solid rgba(110, 231, 183, 0.6);
+    color: #a7f3d0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .split-contact-card {
+    background: rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 16px 18px;
+    max-width: 470px;
+    margin-bottom: 14px;
+  }
+  .split-contact-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #a7f3d0;
+    margin-bottom: 10px;
+  }
+  .split-contact-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    font-size: 13px;
+  }
+  .split-contact-lbl { color: rgba(226, 232, 240, 0.78); font-weight: 600; }
+  .split-contact-val { color: #ffffff; font-weight: 700; word-break: break-word; }
+  .split-copyright {
+    font-size: 12px;
+    color: rgba(226, 232, 240, 0.72);
+  }
+  body.auth-mode .auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 55%, #e0e7ff 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 28px 70px rgba(4, 34, 27, 0.42);
+  }
+  body.auth-mode .auth-card label,
+  body.auth-mode .auth-card .brand-title,
+  body.auth-mode .auth-card .auth-note strong {
+    color: #0f172a;
+  }
+  body.auth-mode .auth-card .brand-sub,
+  body.auth-mode .auth-card .auth-meta-row,
+  body.auth-mode .auth-card .pass-meter-txt {
+    color: #475569;
+  }
+  body.auth-mode .auth-card .input,
+  body.auth-mode .auth-card .select,
+  body.auth-mode .auth-card .textarea {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  body.auth-mode .auth-card .input::placeholder {
+    color: #94a3b8;
+  }
+  body.auth-mode .auth-card .input:focus {
+    border-color: #4f46e5;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+  }
+  body.auth-mode .auth-card .auth-tabs {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+  }
+  body.auth-mode .auth-card .auth-tab {
+    color: #475569;
+  }
+  body.auth-mode .auth-card .auth-tab.active {
+    background: #ffffff;
+    color: #4f46e5;
+    border: 1px solid rgba(79, 70, 229, 0.25);
+  }
+  body.auth-mode .auth-card .auth-pill {
+    background: #e0e7ff;
+    color: #3730a3;
+    border-color: rgba(79, 70, 229, 0.25);
+  }
+  body.auth-mode .auth-card .auth-note,
+  body.auth-mode .auth-card .auth-reset-box {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+  body.auth-mode .auth-card .btn-secondary {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  body.auth-mode .auth-card .btn-secondary:hover {
+    border-color: #4f46e5;
+    color: #4f46e5;
+  }
+  body.auth-mode .auth-card .auth-link-btn,
+  body.auth-mode .auth-card .eye-btn {
+    color: #4f46e5;
+  }
+  body.auth-mode .auth-card #loginCaptchaBox {
+    background: repeating-linear-gradient(45deg, #eef2ff, #eef2ff 8px, #e0e7ff 8px, #e0e7ff 16px) !important;
+    border-color: #4f46e5 !important;
+    color: #312e81 !important;
+  }
+  @media (max-width: 900px) {
+    .split-shell {
+      grid-template-columns: 1fr;
+      max-width: 460px;
+      gap: 20px;
+    }
+    .split-hero-title { font-size: 32px; }
+    .split-left { padding: 4px 0; }
+  }
+
+
+  /* Compact Auth Card Overrides */
+  body.auth-mode .auth-card {
+    max-width: 390px !important;
+    padding: 20px 22px !important;
+    border-radius: 14px !important;
+  }
+  body.auth-mode .auth-card .auth-head-bar {
+    margin-bottom: 10px !important;
+  }
+  body.auth-mode .auth-card .brand-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+  }
+  body.auth-mode .auth-card .brand-icon svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  body.auth-mode .auth-card .brand-title {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+  }
+  body.auth-mode .auth-card .brand-sub {
+    font-size: 11px !important;
+  }
+  body.auth-mode .auth-card .auth-pills {
+    gap: 5px !important;
+    margin-bottom: 10px !important;
+  }
+  body.auth-mode .auth-card .auth-pill {
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+  }
+  body.auth-mode .auth-card .auth-tabs {
+    padding: 3px !important;
+    margin-bottom: 12px !important;
+  }
+  body.auth-mode .auth-card .auth-tab {
+    padding: 6px 8px !important;
+    font-size: 12.5px !important;
+  }
+  body.auth-mode .auth-card .form-group {
+    margin-bottom: 10px !important;
+  }
+  body.auth-mode .auth-card .form-group label {
+    font-size: 11.5px !important;
+    margin-bottom: 3px !important;
+  }
+  body.auth-mode .auth-card .input,
+  body.auth-mode .auth-card .select,
+  body.auth-mode .auth-card .textarea {
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+  }
+  body.auth-mode .auth-card #loginCaptchaBox {
+    padding: 5px 10px !important;
+    font-size: 16px !important;
+    letter-spacing: 5px !important;
+  }
+  body.auth-mode .auth-card #btnRefreshCaptcha {
+    height: 34px !important;
+    min-width: 36px !important;
+  }
+  body.auth-mode .auth-card .auth-meta-row {
+    margin-bottom: 10px !important;
+    font-size: 11.5px !important;
+  }
+  body.auth-mode .auth-card button[type="submit"] {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+  body.auth-mode .auth-card .auth-note {
+    margin-top: 12px !important;
+    padding: 10px 12px !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+  body.auth-mode .auth-card .auth-note ul {
+    margin-top: 4px !important;
+    gap: 2px !important;
+    padding-left: 14px !important;
+  }
+  body.auth-mode .split-shell {
+    gap: 28px !important;
+  }
+
 </style>
-<meta name="application-name" content="Spend Box">
+<meta name="application-name" content="Settle Now">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Spend Box">
+<meta name="apple-mobile-web-app-title" content="Settle Now">
 </head>
 <body>
 
 <!-- AUTH VIEW -->
-<div id="authView" class="auth-wrap"><div class="auth-orb auth-orb-1"></div><div class="auth-orb auth-orb-2"></div>
-  <div class="auth-card">
-    <div class="auth-head-bar">
-      <div class="brand-row" style="margin-bottom:0;">
-        <div class="brand-icon" aria-label="Spend Box Logo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-            <path d="m3.3 7 8.7 5 8.7-5"/>
-            <path d="M12 22V12"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">Spend Box</div>
-          <div class="brand-sub">Private Finance &amp; Trip Suite</div>
-        </div>
-      </div>
-      <button type="button" id="btnAuthTheme" class="btn btn-secondary btn-sm" title="Toggle Theme">Theme</button>
-    </div>
-    <div class="auth-pills">
-      <span class="auth-pill">Cloud Sync</span>
-      <span class="auth-pill">Offline Safe</span>
-      <span class="auth-pill">Captcha Guard</span>
-    </div>
+<div id="authView" class="auth-wrap split-stage">
+  <svg class="split-wave-bg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <circle class="split-float" cx="140" cy="170" r="14" fill="rgba(167,243,208,0.22)"/>
+    <circle class="split-float" style="animation-delay:-2s;" cx="520" cy="110" r="8" fill="rgba(255,255,255,0.18)"/>
+    <circle class="split-float" style="animation-delay:-4s;" cx="910" cy="150" r="11" fill="rgba(165,180,252,0.24)"/>
+    <path d="M0 740 Q360 660 720 755 T1440 720 L1440 900 L0 900 Z" fill="rgba(255,255,255,0.08)"/>
+    <path d="M0 800 Q400 740 820 815 T1440 780 L1440 900 L0 900 Z" fill="rgba(16,185,129,0.16)"/>
+  </svg>
 
-    <div class="auth-tabs">
-      <button type="button" id="tabSignIn" class="auth-tab active">Sign In</button>
-      <button type="button" id="tabSignUp" class="auth-tab">Create Account</button>
-    </div>
-
-    <div id="authMsg"></div>
-
-    <!-- Sign In Form -->
-    <form id="signInForm">
-      <div class="form-group">
-        <label for="loginId">Email Address</label>
-        <input id="loginId" class="input" type="text" placeholder="Enter Email Address" required autocomplete="username">
-      </div>
-      <div class="form-group">
-        <label for="loginPass">Password</label>
-        <div class="input-wrap">
-          <input id="loginPass" class="input" type="password" placeholder="Enter Password" required autocomplete="current-password">
-          <button type="button" class="eye-btn" data-toggle="loginPass">Show</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="loginCaptchaInput">Security Captcha</label>
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-          <div id="loginCaptchaBox" style="flex:1;text-align:center;padding:8px 12px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 8px,var(--primary-soft) 8px,var(--primary-soft) 16px);border:1px dashed var(--primary);font-weight:800;font-size:18px;letter-spacing:6px;user-select:none;color:var(--primary);text-decoration:line-through rgba(99,102,241,0.35);"></div>
-          <button type="button" id="btnRefreshCaptcha" class="btn btn-secondary btn-sm" title="Refresh Captcha" style="height:40px;min-width:42px;font-size:16px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          </button>
-        </div>
-        <input id="loginCaptchaInput" class="input" type="text" placeholder="Type the code above" required autocomplete="off" maxlength="6">
-      </div>
-      <div class="auth-meta-row">
-        <label><input type="checkbox" id="authRememberEmail" checked> Remember Email</label>
-        <button type="button" id="btnToggleResetBox" class="auth-link-btn">Forgot / Reset Info?</button>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
-      <div id="authResetBox" class="auth-reset-box hidden">
-        <div style="font-weight:700;margin-bottom:4px;">Firebase Account Help</div>
-        <div style="color:var(--text-muted);line-height:1.45;">
-          Password reset ya account recovery ke liye <strong>Firebase Cloud Sync</strong> modal kholein ya apne Admin account se verify karein.
-        </div>
-      </div>
-    </form>
-
-    <!-- Create Account Form -->
-    <form id="signUpForm" class="hidden">
-      <div class="form-group">
-        <label for="regName">Full Name</label>
-        <input id="regName" class="input" type="text" placeholder="e.g., Dipak" required>
-      </div>
-      <div class="form-group">
-        <label for="regPhone">Mobile Number</label>
-        <input id="regPhone" class="input" type="tel" placeholder="e.g., +91 98765 43210" required maxlength="15">
-      </div>
-      <div class="form-group">
-        <label for="regEmail">Email Address</label>
-        <input id="regEmail" class="input" type="email" placeholder="e.g., you@example.com" required>
-      </div>
-      <div class="form-group">
-        <label for="regPass">Password</label>
-        <div class="input-wrap">
-          <input id="regPass" class="input" type="password" placeholder="Min 6 characters (Cloud Sync)" required minlength="6">
-          <button type="button" class="eye-btn" data-toggle="regPass">Show</button>
-        </div>
-        <div class="pass-meter"><div id="regPassMeterFill" class="pass-meter-fill"></div></div>
-        <div class="pass-meter-txt"><span id="regPassStrengthText">Strength: Enter password</span><span>6+ chars</span></div>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Login</button>
-    </form>
-
-    <div class="auth-note">
-      <strong>Quick Guide / Login Info</strong>
-      <ul>
-        <li>Sign in with your <strong>Email &amp; Password</strong>.</li>
-        <li>Use <strong>Create Account</strong> to register a normal account with your own private workspace.</li>
-        <li><strong>Admin</strong> account is exclusively for the owner to manage users and edit <em>About / Contact Us</em>.</li>
-        <li>Data is saved <strong>locally for offline use</strong> and <strong>synced to Firebase Cloud</strong> when signed in (keep a JSON backup before major updates).</li>
+  <div class="split-shell">
+    <div class="split-left">
+      <div class="split-eyebrow">Track &amp; Settle</div>
+      <div class="split-hero-title">Settle Now</div>
+      <p class="split-hero-sub">
+        Group trip management, split expenses, direct transfers, final settlements (hisab), plus personal ledger &amp; Firebase Cloud sync.
+      </p>
+      <ul class="split-features">
+        <li>Personal Expenses with custom heads, payment modes &amp; bill photos</li>
+        <li>Group Trip Planner with splits, transfers, packing &amp; itineraries</li>
+        <li>Udhar / Lent &amp; Borrowed person-wise ledger + due reminders</li>
+        <li>Safe Sync Guard &amp; JSON backup protection against data loss</li>
       </ul>
+      <div class="split-contact-card">
+        <div class="split-contact-title">Contact &amp; Support</div>
+        <div class="split-contact-grid">
+          <span class="split-contact-lbl">Owner</span>
+          <span id="splitOwnerName" class="split-contact-val">Dipak Sutradhar</span>
+          <span class="split-contact-lbl">Email</span>
+          <span id="splitOwnerEmail" class="split-contact-val">dipak.sutradhar.ac@gmail.com</span>
+          <span class="split-contact-lbl">Location</span>
+          <span id="splitOwnerLoc" class="split-contact-val">Siliguri, West Bengal, 734001</span>
+        </div>
+      </div>
+      <div class="split-copyright">&copy; 2026 Settle Now. All rights reserved.</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-head-bar">
+        <div class="brand-row" style="margin-bottom:0;">
+          <div class="brand-icon" aria-label="Settle Now Logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/>
+              <path d="M12 22V12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Welcome Back</div>
+            <div class="brand-sub">Sign in to your workspace</div>
+          </div>
+        </div>
+        <button type="button" id="btnAuthTheme" class="btn btn-secondary btn-sm" title="Toggle Theme">Theme</button>
+      </div>
+      <div class="auth-pills">
+        <span class="auth-pill">Cloud Sync</span>
+        <span class="auth-pill">Offline Safe</span>
+        <span class="auth-pill">Captcha Guard</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabSignIn" class="auth-tab active">Sign In</button>
+        <button type="button" id="tabSignUp" class="auth-tab">Create Account</button>
+      </div>
+
+      <div id="authMsg"></div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm">
+        <div class="form-group">
+          <label for="loginId">Email Address</label>
+          <input id="loginId" class="input" type="text" placeholder="Enter Email Address" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap">
+            <input id="loginPass" class="input" type="password" placeholder="Enter Password" required autocomplete="current-password">
+            <button type="button" class="eye-btn" data-toggle="loginPass">Show</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="loginCaptchaInput">Security Captcha</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <div id="loginCaptchaBox" style="flex:1;text-align:center;padding:8px 12px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 8px,var(--primary-soft) 8px,var(--primary-soft) 16px);border:1px dashed var(--primary);font-weight:800;font-size:18px;letter-spacing:6px;user-select:none;color:var(--primary);text-decoration:line-through rgba(99,102,241,0.35);"></div>
+            <button type="button" id="btnRefreshCaptcha" class="btn btn-secondary btn-sm" title="Refresh Captcha" style="height:40px;min-width:42px;font-size:16px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+          <input id="loginCaptchaInput" class="input" type="text" placeholder="Type the code above" required autocomplete="off" maxlength="6">
+        </div>
+        <div class="auth-meta-row">
+          <label><input type="checkbox" id="authRememberEmail" checked> Remember Email</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="signUpForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input id="regName" class="input" type="text" placeholder="e.g., Dipak" required>
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Mobile Number</label>
+          <input id="regPhone" class="input" type="tel" placeholder="e.g., +91 98765 43210" required maxlength="15">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input id="regEmail" class="input" type="email" placeholder="e.g., you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPass">Password</label>
+          <div class="input-wrap">
+            <input id="regPass" class="input" type="password" placeholder="Min 6 characters (Cloud Sync)" required minlength="6">
+            <button type="button" class="eye-btn" data-toggle="regPass">Show</button>
+          </div>
+          <div class="pass-meter"><div id="regPassMeterFill" class="pass-meter-fill"></div></div>
+          <div class="pass-meter-txt"><span id="regPassStrengthText">Strength: Enter password</span><span>6+ chars</span></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Login</button>
+      </form>
+
+      <div class="auth-note">
+        <strong>Quick Guide / Login Info</strong>
+        <ul>
+          <li>Sign in with your <strong>Email &amp; Password</strong>.</li>
+          <li>Use <strong>Create Account</strong> to register a normal account with your own private workspace.</li>
+          <li><strong>Admin</strong> account is exclusively for the owner to manage users and edit <em>About / Contact Us</em>.</li>
+          <li>Data is saved <strong>locally for offline use</strong> and <strong>synced to Firebase Cloud</strong> when signed in (keep a JSON backup before major updates).</li>
+        </ul>
+      </div>
     </div>
   </div>
 </div>
@@ -875,7 +1222,7 @@
 <div id="appView" class="app-shell hidden">
   <aside class="sidebar">
     <div class="sidebar-head">
-      <div class="brand-icon" aria-label="Spend Box Logo">
+      <div class="brand-icon" aria-label="Settle Now Logo">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
           <path d="m3.3 7 8.7 5 8.7-5"/>
@@ -883,7 +1230,7 @@
         </svg>
       </div>
       <div>
-        <div style="font-weight:800;font-size:15px;">Spend Box</div>
+        <div style="font-weight:800;font-size:15px;">Settle Now</div>
         <div style="font-size:11px;color:var(--success);font-weight:600;display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;"></span> Active</div>
       </div>
     </div>
@@ -941,7 +1288,7 @@
 
     <div class="content">
       <div id="printReportHeader" class="print-only-header">
-        <div style="font-size:18px;font-weight:800;">Spend Box — Report</div>
+        <div style="font-size:18px;font-weight:800;">Settle Now — Trip &amp; Hisab Report</div>
         <div id="printMetaLine" style="font-size:12px;color:#475569;"></div>
       </div>
       <div id="readOnlyBanner" class="readonly-banner hidden">
@@ -3540,7 +3887,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var blob = new Blob([rows.map(function (r) { return r.join(","); }).join("\n")], { type: "text/csv" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "spend_box_expenses.csv";
+    a.download = "settle_now_expenses.csv";
     a.click();
     showToast("CSV exported!", "success");
   });
@@ -4656,7 +5003,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var blob = new Blob([JSON.stringify(workspaceData, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "spend_box_backup_" + getWorkspaceOwnerId() + "_" + todayStr() + ".json";
+    a.download = "settle_now_backup_" + getWorkspaceOwnerId() + "_" + todayStr() + ".json";
     a.click();
     storeSet(LAST_BACKUP_KEY, String(Date.now()));
     updateBackupBadge();
@@ -5613,7 +5960,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if ($("calendarModal") && !$("calendarModal").classList.contains("hidden")) renderCalendarPopup();
   }
   updateLiveDateTime();
-  setInterval(updateLiveDateTime, 1000);
+  setInterval(function () { if (!document.hidden) updateLiveDateTime(); }, 1000);
 
   loadUsers();
   generateCaptcha();
@@ -5648,7 +5995,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <form id="cloudAuthForm">
         <div class="form-group">
           <label for="cloudEmail">Email Address</label>
-          <input id="cloudEmail" type="email" class="input" placeholder="e.g., dipaksutradhar37@gmail.com" required autocomplete="email">
+          <input id="cloudEmail" type="email" class="input" placeholder="e.g., dipak.sutradhar.ac@gmail.com" required autocomplete="email">
         </div>
         <div class="form-group">
           <label for="cloudPass">Password</label>
@@ -5765,6 +6112,11 @@ document.addEventListener("DOMContentLoaded", function () {
     isAdmin: () => auth.currentUser && auth.currentUser.uid === ADMIN_UID,
     async pushWorkspace(data) {
       if (!auth.currentUser || isRemoteUpdate) return;
+      if (window.__sbPushTimer) clearTimeout(window.__sbPushTimer);
+      return new Promise((resolve) => {
+        window.__sbPushTimer = setTimeout(async () => {
+          window.__sbSyncing = true;
+          try {
       try {
         syncBadge.textContent = "Cloud: Saving...";
         syncBadge.style.color = "#0ea5e9";
@@ -5789,7 +6141,12 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Cloud push error:", err);
         syncBadge.textContent = "Cloud: Sync Error";
         syncBadge.style.color = "#ef4444";
+      } finally {
+        window.__sbSyncing = false;
+        resolve();
       }
+        }, 350);
+      });
     },
     async pushGlobalSettings(settings) {
       if (!this.isAdmin()) return;
@@ -6012,7 +6369,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, val) {
     origSetItem(key, val);
-    if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate) {
+    if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate && !window.__sbSyncing) {
       const sess = localStorage.getItem("finlab_session_v3") || "";
       const isAdm = auth.currentUser.uid === ADMIN_UID;
       // Only push when the active app session matches the Firebase Auth role
@@ -6281,7 +6638,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  console.log("Spend Box Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
+  console.log("Settle Now Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
 </script>
 <!-- Christmas Snowfall Overlay -->
 <canvas id="snowCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:900;"></canvas>
@@ -6292,7 +6649,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var ctx = canvas.getContext("2d");
   var flakes = [];
   var count = window.innerWidth < 768 ? 35 : 70;
-  var snowEnabled = true;
+  var snowEnabled = false;
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -6337,7 +6694,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (f.x > canvas.width) f.x = 0;
       if (f.x < 0) f.x = canvas.width;
     }
-    requestAnimationFrame(draw);
+    if (snowEnabled && !document.hidden) requestAnimationFrame(draw);
   }
 
   var topActions = document.querySelector(".topbar-actions");
@@ -6347,7 +6704,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btn.id = "btnSnowToggle";
     btn.className = "btn btn-secondary btn-sm";
     btn.title = "Toggle Snowfall";
-    btn.textContent = "Snow: ON";
+    btn.textContent = "Snow: OFF";
     btn.addEventListener("click", function () {
       snowEnabled = !snowEnabled;
       btn.textContent = snowEnabled ? "Snow: ON" : "Snow: OFF";
@@ -6357,7 +6714,8 @@ document.addEventListener("DOMContentLoaded", function () {
     topActions.prepend(btn);
   }
 
-  draw();
+  if (snowEnabled) requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && snowEnabled) requestAnimationFrame(draw); });
 })();
 </script>
 
@@ -6439,7 +6797,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "spendbox_safety_" + (reason || "backup") + "_" + new Date().toISOString().slice(0, 10) + ".json";
+        a.download = "settle_now_safety_" + (reason || "backup") + "_" + new Date().toISOString().slice(0, 10) + ".json";
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
       } catch (e) {}
@@ -6488,7 +6846,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <button type="button" id="closeUpdModal" class="btn btn-secondary btn-sm" style="position:absolute;right:0;">&#10005;</button>
     </div>
     <p id="updMessage" style="font-size:13px;color:var(--text-muted);margin:10px 0 14px;line-height:1.5;">
-      Spend Box ka naya version available hai.
+      Settle Now ka naya version available hai.
     </p>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
       <button type="button" id="btnUpdLater" class="btn btn-secondary">Baad Mein</button>
@@ -6499,7 +6857,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script>
 (function () {
-  var CURRENT_APP_VERSION = "1.0.0";
+  var CURRENT_APP_VERSION = "1.0.2";
   var VERSION_URL = "https://dipak-3059.github.io/Spend-Box/version.json";
   var DISMISS_KEY = "spendbox_upd_dismissed_v1";
 
@@ -6563,9 +6921,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var remBox = document.getElementById("authRememberEmail");
   var signInForm = document.getElementById("signInForm");
   var btnAuthTheme = document.getElementById("btnAuthTheme");
-  var btnReset = document.getElementById("btnToggleResetBox");
-  var resetBox = document.getElementById("authResetBox");
-  var regPass = document.getElementById("regPass");
+var regPass = document.getElementById("regPass");
   var meterFill = document.getElementById("regPassMeterFill");
   var meterText = document.getElementById("regPassStrengthText");
 
@@ -6594,11 +6950,7 @@ document.addEventListener("DOMContentLoaded", function () {
       try { localStorage.setItem("finlab_theme_v3", next); } catch (e) {}
     });
   }
-
-  if (btnReset && resetBox) {
-    btnReset.addEventListener("click", function () {
-      resetBox.classList.toggle("hidden");
-    });
+);
   }
 
   if (regPass && meterFill && meterText) {
@@ -6710,9 +7062,84 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
 
-    requestAnimationFrame(frame);
+    if (!document.hidden && !document.body.classList.contains("auth-mode")) {
+      setTimeout(function () { requestAnimationFrame(frame); }, 42);
+    }
   }
-  frame();
+  setTimeout(function () { requestAnimationFrame(frame); }, 120);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) requestAnimationFrame(frame);
+  });
+})();
+</script>
+
+
+<!-- SPEND_BOX_V1_0_3_POLISH -->
+<script>
+(function () {
+  // Online/Offline pill in auth screen
+  var authCard = document.querySelector("#authView .auth-card");
+  if (authCard && !document.getElementById("authNetBadge")) {
+    var pills = authCard.querySelector(".auth-pills");
+    if (pills) {
+      var netSpan = document.createElement("span");
+      netSpan.id = "authNetBadge";
+      netSpan.className = "auth-pill";
+      function refreshNet() {
+        netSpan.textContent = navigator.onLine ? "Cloud Ready" : "Offline Mode";
+      }
+      refreshNet();
+      window.addEventListener("online", refreshNet);
+      window.addEventListener("offline", refreshNet);
+      pills.appendChild(netSpan);
+    }
+  }
+
+  // Expose helper to save a quick JSON backup before importing a new JSON file
+  var importInput = document.getElementById("importFileInput");
+  if (importInput && !importInput.dataset.guardBound) {
+    importInput.dataset.guardBound = "1";
+    importInput.addEventListener("change", function () {
+      var sess = localStorage.getItem("finlab_session_v3") || "";
+      if (!sess || !window.SpendBoxSafeGuard) return;
+      try {
+        var raw = localStorage.getItem("finlab_data_" + sess);
+        if (raw) window.SpendBoxSafeGuard.downloadSafetyBackup("before_import", JSON.parse(raw));
+      } catch (e) {}
+    }, true);
+  }
+})();
+</script>
+
+
+<!-- SPEND_BOX_SPLIT_CONTACT_SYNC -->
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem("finlab_data_Dipak") || localStorage.getItem("finlab_data_admin");
+    if (!raw) return;
+    var parsed = JSON.parse(raw);
+    var ab = parsed && parsed.about ? parsed.about : null;
+    if (!ab) return;
+    if (ab.name && document.getElementById("splitOwnerName")) document.getElementById("splitOwnerName").textContent = ab.name;
+  } catch (e) {}
+})();
+</script>
+
+
+<!-- SPEND_BOX_AUTH_BODY_MODE -->
+<script>
+(function () {
+  function syncAuthBodyMode() {
+    var authView = document.getElementById("authView");
+    var isAuthVisible = authView && !authView.classList.contains("hidden");
+    document.body.classList.toggle("auth-mode", !!isAuthVisible);
+  }
+  syncAuthBodyMode();
+  var authView = document.getElementById("authView");
+  if (authView && typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncAuthBodyMode).observe(authView, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
 </script>
 
