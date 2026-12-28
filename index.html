@@ -1967,6 +1967,41 @@
   #liveDateTime { padding: 5px 9px !important; font-size: 11px !important; }
   #monthPicker { max-width: 132px; font-size: 12px; }
 
+
+  /* ===== Camera Capture Support (v7.1) ===== */
+  .photo-actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .btn-camera {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .btn-camera:hover { filter: brightness(1.08); }
+  #cameraCaptureModal .modal { max-width: 480px; }
+  .camera-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #020617;
+    border: 1px solid var(--border);
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #cameraVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
 </style>
 </head>
 <body>
@@ -7538,5 +7573,160 @@ document.addEventListener("DOMContentLoaded", function () {
   <button type="button" class="mob-nav-btn" data-tab="udhar"><span>🤝</span><span>Udhar</span></button>
   <button type="button" class="mob-nav-btn" data-tab="receipts"><span>💰</span><span>Inflow</span></button>
 </nav>
+
+<!-- MODAL: LIVE CAMERA CAPTURE -->
+<div id="cameraCaptureModal" class="modal-backdrop hidden" style="z-index:2700;">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="camModalTitle">Take Photo</h3>
+      <button type="button" id="closeCamModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <div class="camera-stage">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="cameraCanvas" class="hidden"></canvas>
+    </div>
+    <div id="cameraStatusMsg" style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+      Align bill or face and click Capture.
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" id="btnSwitchCamera" class="btn btn-secondary btn-sm">Flip Camera</button>
+      <button type="button" id="btnCancelCamera" class="btn btn-secondary btn-sm">Cancel</button>
+      <button type="button" id="btnSnapCamera" class="btn btn-primary btn-sm">Capture Photo</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function () {
+  var activeTargetInput = null;
+  var stream = null;
+  var facingMode = "environment";
+
+  var PHOTO_TARGETS = [
+    { inputId: "ppPhotoInput", label: "Trip / User Profile" },
+    { inputId: "expPhotoInput", label: "Expense Bill" },
+    { inputId: "profilePhotoInput", label: "My Profile" },
+    { inputId: "newMemberPhoto", label: "Traveler Photo" },
+    { inputId: "abPhotoInput", label: "About Photo" }
+  ];
+
+  function stopCamera() {
+    if (stream) {
+      stream.getTracks().forEach(function (t) { try { t.stop(); } catch (_) {} });
+      stream = null;
+    }
+    var vid = document.getElementById("cameraVideo");
+    if (vid) vid.srcObject = null;
+  }
+
+  function startCamera(mode) {
+    stopCamera();
+    facingMode = mode || "environment";
+    var statusEl = document.getElementById("cameraStatusMsg");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.textContent = "Live camera not supported here; use device file picker.";
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facingMode } },
+      audio: false
+    }).then(function (s) {
+      stream = s;
+      var vid = document.getElementById("cameraVideo");
+      if (vid) { vid.srcObject = stream; vid.play().catch(function () {}); }
+      if (statusEl) statusEl.textContent = "Camera ready (" + (facingMode === "user" ? "Front" : "Back") + ").";
+    }).catch(function () {
+      if (statusEl) statusEl.textContent = "Camera permission denied or unavailable on this device.";
+    });
+  }
+
+  function openCameraFor(inputEl, label) {
+    if (!inputEl) return;
+    activeTargetInput = inputEl;
+    // On mobile/Android WebView, native capture attribute opens camera directly if needed
+    var titleEl = document.getElementById("camModalTitle");
+    if (titleEl) titleEl.textContent = "Camera — " + (label || "Photo");
+    var modal = document.getElementById("cameraCaptureModal");
+    if (modal) modal.classList.remove("hidden");
+    startCamera(inputEl.id === "profilePhotoInput" || inputEl.id === "ppPhotoInput" ? "user" : "environment");
+  }
+
+  function closeCameraModal() {
+    stopCamera();
+    activeTargetInput = null;
+    var modal = document.getElementById("cameraCaptureModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function attachCameraButtons() {
+    PHOTO_TARGETS.forEach(function (cfg) {
+      var inp = document.getElementById(cfg.inputId);
+      if (!inp || inp.dataset.camWired === "1") return;
+      inp.dataset.camWired = "1";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-camera btn-sm";
+      btn.textContent = "Camera";
+      btn.title = "Capture directly from camera";
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        openCameraFor(inp, cfg.label);
+      });
+
+      if (cfg.inputId === "expPhotoInput") {
+        // Inside flex form row next to Photo label
+        btn.style.whiteSpace = "nowrap";
+        inp.parentElement.insertAdjacentElement("afterend", btn);
+      } else {
+        var wrap = document.createElement("div");
+        wrap.className = "photo-actions-row";
+        wrap.appendChild(btn);
+        inp.insertAdjacentElement("afterend", wrap);
+      }
+    });
+  }
+
+  document.getElementById("btnSnapCamera")?.addEventListener("click", function () {
+    var vid = document.getElementById("cameraVideo");
+    var canvas = document.getElementById("cameraCanvas");
+    if (!vid || !canvas || !activeTargetInput) return;
+    var w = vid.videoWidth || 640;
+    var h = vid.videoHeight || 480;
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(vid, 0, 0, w, h);
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], "camera_" + Date.now() + ".jpg", { type: "image/jpeg" });
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        activeTargetInput.files = dt.files;
+        activeTargetInput.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (_) {}
+      closeCameraModal();
+    }, "image/jpeg", 0.85);
+  });
+
+  document.getElementById("btnSwitchCamera")?.addEventListener("click", function () {
+    startCamera(facingMode === "environment" ? "user" : "environment");
+  });
+  document.getElementById("closeCamModal")?.addEventListener("click", closeCameraModal);
+  document.getElementById("btnCancelCamera")?.addEventListener("click", closeCameraModal);
+  document.getElementById("cameraCaptureModal")?.addEventListener("click", function (e) {
+    if (e.target === document.getElementById("cameraCaptureModal")) closeCameraModal();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachCameraButtons);
+  } else {
+    attachCameraButtons();
+  }
+})();
+</script>
+
 </body>
 </html>
