@@ -3777,12 +3777,31 @@ document.addEventListener("DOMContentLoaded", function () {
     return currentUser.role === "viewer" && currentUser.ownerId ? currentUser.ownerId : currentUser.id;
   }
 
+  function hasAnyData(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    return (Array.isArray(obj.expenses) && obj.expenses.length > 0) ||
+           (Array.isArray(obj.trips) && obj.trips.length > 0) ||
+           (Array.isArray(obj.udhar) && obj.udhar.length > 0) ||
+           (Array.isArray(obj.memos) && obj.memos.length > 0) ||
+           (Array.isArray(obj.receipts) && obj.receipts.length > 0);
+  }
   function loadWorkspace() {
     var ownerId = getWorkspaceOwnerId();
     var raw = storeGet("finlab_data_" + ownerId);
+    var parsed = null;
     if (raw) {
-      try { workspaceData = JSON.parse(raw); } catch (e) { workspaceData = null; }
+      try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
     }
+    if (currentUser && currentUser.role === "admin") {
+      var altRaw = storeGet("finlab_data_admin");
+      var altParsed = null;
+      if (altRaw) { try { altParsed = JSON.parse(altRaw); } catch (e) {} }
+      if (!hasAnyData(parsed) && hasAnyData(altParsed)) {
+        parsed = altParsed;
+        storeSet("finlab_data_" + ownerId, JSON.stringify(parsed));
+      }
+    }
+    workspaceData = parsed;
     if (!workspaceData) {
       workspaceData = defaultWorkspace(false);
       if (currentUser.role !== "viewer") saveWorkspace();
@@ -4030,7 +4049,9 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
     currentUser = u;
-    storeSet(SESSION_KEY, u.id);
+    var canonicalSessionId = (u.role === "admin") ? "Dipak" : u.id;
+    currentUser.id = canonicalSessionId;
+    storeSet(SESSION_KEY, canonicalSessionId);
     if (u.role !== "admin" && window.SpendBoxCloud && window.SpendBoxCloud.isAdmin && window.SpendBoxCloud.isAdmin()) {
       try { window.SpendBoxCloud.logout(); } catch (e) {}
     }
@@ -6961,6 +6982,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function getActiveLocalKey() {
     const sess = localStorage.getItem("finlab_session_v3");
     if (!sess) return null;
+    if (auth.currentUser && auth.currentUser.uid === ADMIN_UID) return "finlab_data_Dipak";
     return "finlab_data_" + sess;
   }
 
@@ -7292,9 +7314,21 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
       if (hasLocalData && !hasCloudData) {
-        // Protect local entries from being wiped by an empty cloud doc; push local up
         window.SpendBoxCloud.pushWorkspace(localObj);
         syncBadge.textContent = isAdm ? "Cloud: Admin Protected ✓" : "Cloud: Protected ✓";
+        return;
+      }
+      if (!hasLocalData && hasCloudData && isAdm) {
+        // Force immediate hydration on fresh APK/WebView install
+        isRemoteUpdate = true;
+        origSetItem("finlab_data_Dipak", JSON.stringify(cloudData));
+        origSetItem("finlab_data_admin", JSON.stringify(cloudData));
+        origSetItem("finlab_session_v3", "Dipak");
+        isRemoteUpdate = false;
+        if (typeof window.refreshSpendBoxWorkspace === "function") {
+          window.refreshSpendBoxWorkspace();
+        }
+        syncBadge.textContent = "Cloud: Admin Synced ✓";
         return;
       }
 
