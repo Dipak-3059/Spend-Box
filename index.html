@@ -1755,6 +1755,218 @@
     .auth-type-cursor, .profile-avatar, .member-card .avatar { animation: none !important; }
   }
 
+
+  /* ===== Login Card Background Harmony Upgrade (v6.1) ===== */
+  .auth-card,
+  [data-theme="dark"] .auth-card {
+    background: linear-gradient(165deg, rgba(15, 23, 42, 0.86) 0%, rgba(19, 34, 62, 0.82) 55%, rgba(28, 30, 74, 0.88) 100%) !important;
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    color: #f8fafc !important;
+    border: 1px solid rgba(125, 211, 252, 0.34) !important;
+    box-shadow: 0 26px 64px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+  }
+  .auth-card .brand-title,
+  [data-theme="dark"] .auth-card .brand-title {
+    color: #ffffff !important;
+  }
+  .auth-card .brand-sub,
+  [data-theme="dark"] .auth-card .brand-sub {
+    color: #bae6fd !important;
+  }
+  .auth-theme-btn,
+  [data-theme="dark"] .auth-theme-btn {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(186, 230, 253, 0.32) !important;
+    color: #f1f5f9 !important;
+  }
+  .auth-theme-btn:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+    background: rgba(56, 189, 248, 0.20) !important;
+  }
+  .auth-chip,
+  [data-theme="dark"] .auth-chip {
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #e0f2fe !important;
+    border-color: rgba(125, 211, 252, 0.34) !important;
+  }
+  .auth-tabs,
+  [data-theme="dark"] .auth-card .auth-tabs {
+    background: rgba(2, 6, 23, 0.45) !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+  }
+  .auth-tab,
+  [data-theme="dark"] .auth-card .auth-tab {
+    color: #cbd5e1 !important;
+  }
+  .auth-tab.active,
+  [data-theme="dark"] .auth-card .auth-tab.active {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35) !important;
+  }
+  .auth-card .form-group label,
+  [data-theme="dark"] .auth-card .form-group label {
+    color: #cbd5e1 !important;
+  }
+  .auth-card .input,
+  [data-theme="dark"] .auth-card .input {
+    background: rgba(2, 6, 23, 0.48) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #ffffff !important;
+  }
+  .auth-card .input::placeholder {
+    color: #94a3b8 !important;
+  }
+  .auth-card .input:focus,
+  [data-theme="dark"] .auth-card .input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+  }
+  .auth-card .eye-btn,
+  [data-theme="dark"] .auth-card .eye-btn {
+    color: #bae6fd !important;
+  }
+  .auth-remember-row,
+  [data-theme="dark"] .auth-card .auth-remember-row {
+    color: #cbd5e1 !important;
+  }
+  .auth-card .btn-block {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 10px 24px rgba(14, 165, 233, 0.32) !important;
+  }
+  .auth-note,
+  [data-theme="dark"] .auth-card .auth-note {
+    background: rgba(2, 6, 23, 0.44) !important;
+    border: 1px solid rgba(125, 211, 252, 0.22) !important;
+    color: #cbd5e1 !important;
+  }
+  .auth-note strong,
+  [data-theme="dark"] .auth-card .auth-note strong {
+    color: #ffffff !important;
+  }
+  #loginCaptchaBox {
+    background: repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.72) 8px, rgba(56, 189, 248, 0.18) 8px, rgba(56, 189, 248, 0.18) 16px) !important;
+    border-color: rgba(125, 211, 252, 0.55) !important;
+    color: #7dd3fc !important;
+  }
+  #btnRefreshCaptcha {
+    background: rgba(56, 189, 248, 0.18) !important;
+    border-color: rgba(125, 211, 252, 0.42) !important;
+    color: #e0f2fe !important;
+  }
+
+
+  /* ===== Login Card Contrast & Visibility Fix (v6.2) ===== */
+  .auth-card,
+  [data-theme="dark"] .auth-card {
+    background: rgba(8, 13, 28, 0.94) !important;
+    backdrop-filter: blur(24px) saturate(145%);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    color: #f8fafc !important;
+    border: 1.5px solid rgba(125, 211, 252, 0.52) !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 32px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  .auth-card .brand-title,
+  [data-theme="dark"] .auth-card .brand-title {
+    color: #ffffff !important;
+  }
+  .auth-card .brand-sub,
+  [data-theme="dark"] .auth-card .brand-sub {
+    color: #cbd5e1 !important;
+  }
+  .auth-theme-btn,
+  [data-theme="dark"] .auth-theme-btn {
+    background: rgba(15, 23, 42, 0.90) !important;
+    border-color: rgba(125, 211, 252, 0.45) !important;
+    color: #f8fafc !important;
+  }
+  .auth-chip,
+  [data-theme="dark"] .auth-chip {
+    background: rgba(14, 165, 233, 0.22) !important;
+    color: #f0f9ff !important;
+    border-color: rgba(125, 211, 252, 0.50) !important;
+  }
+  .auth-tabs,
+  [data-theme="dark"] .auth-card .auth-tabs {
+    background: rgba(2, 6, 23, 0.85) !important;
+    border-color: rgba(148, 163, 184, 0.36) !important;
+  }
+  .auth-tab,
+  [data-theme="dark"] .auth-card .auth-tab {
+    color: #e2e8f0 !important;
+  }
+  .auth-tab.active,
+  [data-theme="dark"] .auth-card .auth-tab.active {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+    color: #ffffff !important;
+  }
+  .auth-card .form-group label,
+  [data-theme="dark"] .auth-card .form-group label {
+    color: #e2e8f0 !important;
+  }
+  .auth-card .input,
+  [data-theme="dark"] .auth-card .input {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border-color: rgba(148, 163, 184, 0.45) !important;
+    color: #ffffff !important;
+  }
+  .auth-card .input::placeholder {
+    color: #94a3b8 !important;
+  }
+  .auth-card .eye-btn,
+  [data-theme="dark"] .auth-card .eye-btn {
+    color: #7dd3fc !important;
+  }
+  .auth-remember-row,
+  [data-theme="dark"] .auth-card .auth-remember-row {
+    color: #e2e8f0 !important;
+  }
+  .auth-note,
+  [data-theme="dark"] .auth-card .auth-note {
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.34) !important;
+    color: #e2e8f0 !important;
+  }
+  .auth-note strong,
+  [data-theme="dark"] .auth-card .auth-note strong {
+    color: #ffffff !important;
+  }
+  #loginCaptchaBox {
+    background: repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.96) 8px, rgba(56, 189, 248, 0.25) 8px, rgba(56, 189, 248, 0.25) 16px) !important;
+    border: 1.5px dashed #38bdf8 !important;
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.75) !important;
+  }
+  #btnRefreshCaptcha {
+    background: rgba(14, 165, 233, 0.28) !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+  }
+  .auth-support-card {
+    background: rgba(8, 13, 28, 0.72) !important;
+    border-color: rgba(125, 211, 252, 0.38) !important;
+  }
+  .auth-preview-pill {
+    background: rgba(8, 13, 28, 0.74) !important;
+    border-color: rgba(125, 211, 252, 0.38) !important;
+  }
+  .auth-float-badge {
+    background: rgba(8, 13, 28, 0.62) !important;
+    border-color: rgba(125, 211, 252, 0.35) !important;
+    color: #f8fafc !important;
+  }
+
+
+  /* ===== Fix v7: Topbar Fit, Safe Sync Guard, Canonical Admin Key ===== */
+  .topbar { padding: 10px 16px; gap: 8px; }
+  .topbar-actions { flex-wrap: wrap; gap: 6px; max-width: 100%; }
+  .topbar-search-pill { min-width: 145px; padding: 5px 10px; font-size: 11.5px; }
+  #liveDateTime { padding: 5px 9px !important; font-size: 11px !important; }
+  #monthPicker { max-width: 132px; font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -6946,8 +7158,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate) {
       const sess = localStorage.getItem("finlab_session_v3") || "";
       const isAdm = auth.currentUser.uid === ADMIN_UID;
-      if ((isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) ||
-          (!isAdm && sess && sess !== "admin" && sess.toLowerCase() !== "dipak")) {
+      if (isAdm || (sess && sess !== "admin" && sess.toLowerCase() !== "dipak")) {
         try {
           const parsed = JSON.parse(val);
           window.SpendBoxCloud.pushWorkspace(parsed);
@@ -7021,15 +7232,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const wsRef = doc(db, "workspaces", user.uid);
     unsubWorkspace = onSnapshot(wsRef, (snap) => {
-      const localKey = getActiveLocalKey();
-      if (!localKey) return;
       const sess = localStorage.getItem("finlab_session_v3") || "";
-      if (isAdm && sess !== "admin" && sess.toLowerCase() !== "dipak") return;
-      if (!isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) return;
+      if (!sess) return;
+      const ownerId = isAdm ? "Dipak" : sess;
+      const localKey = "finlab_data_" + ownerId;
       if (!snap.exists()) return;
-      const cloudData = snap.data();
+      const cloudData = snap.data() || {};
+      let localObj = null;
+      try { localObj = JSON.parse(localStorage.getItem(localKey) || "null"); } catch (_) {}
+
+      const hasLocalData = localObj && (
+        (Array.isArray(localObj.expenses) && localObj.expenses.length > 0) ||
+        (Array.isArray(localObj.trips) && localObj.trips.length > 0) ||
+        (Array.isArray(localObj.udhar) && localObj.udhar.length > 0) ||
+        (Array.isArray(localObj.memos) && localObj.memos.length > 0) ||
+        (Array.isArray(localObj.receipts) && localObj.receipts.length > 0)
+      );
+      const hasCloudData = (
+        (Array.isArray(cloudData.expenses) && cloudData.expenses.length > 0) ||
+        (Array.isArray(cloudData.trips) && cloudData.trips.length > 0) ||
+        (Array.isArray(cloudData.udhar) && cloudData.udhar.length > 0) ||
+        (Array.isArray(cloudData.memos) && cloudData.memos.length > 0) ||
+        (Array.isArray(cloudData.receipts) && cloudData.receipts.length > 0)
+      );
+
+      if (hasLocalData && !hasCloudData) {
+        // Protect local entries from being wiped by an empty cloud doc; push local up
+        window.SpendBoxCloud.pushWorkspace(localObj);
+        syncBadge.textContent = isAdm ? "Cloud: Admin Protected ✓" : "Cloud: Protected ✓";
+        return;
+      }
+
+      const merged = Object.assign({}, localObj || {}, cloudData);
+      if (hasLocalData && (!Array.isArray(merged.expenses) || !merged.expenses.length) && localObj.expenses.length) {
+        merged.expenses = localObj.expenses;
+      }
+      if (hasLocalData && (!Array.isArray(merged.trips) || !merged.trips.length) && localObj.trips.length) {
+        merged.trips = localObj.trips;
+      }
+      if (hasLocalData && (!Array.isArray(merged.udhar) || !merged.udhar.length) && localObj.udhar.length) {
+        merged.udhar = localObj.udhar;
+      }
+      if (hasLocalData && (!Array.isArray(merged.memos) || !merged.memos.length) && localObj.memos.length) {
+        merged.memos = localObj.memos;
+      }
+      if (hasLocalData && (!Array.isArray(merged.receipts) || !merged.receipts.length) && localObj.receipts.length) {
+        merged.receipts = localObj.receipts;
+      }
+
       isRemoteUpdate = true;
-      origSetItem(localKey, JSON.stringify(cloudData));
+      origSetItem(localKey, JSON.stringify(merged));
+      if (isAdm) origSetItem("finlab_data_admin", JSON.stringify(merged));
       isRemoteUpdate = false;
       if (typeof window.refreshSpendBoxWorkspace === "function") {
         window.refreshSpendBoxWorkspace();
