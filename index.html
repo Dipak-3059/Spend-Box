@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Settle Now — Group Trip Management &amp; Hisab Suite</title>
+<title>Settle Now — Private Finance &amp; Group Trip Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -65,12 +65,11 @@
       radial-gradient(at 15% 85%, rgba(236, 72, 153, 0.13) 0px, transparent 42%);
     background-size: 24px 24px, 160% 160%, 160% 160%, 160% 160%, 160% 160%;
     background-attachment: fixed;
-    animation: none;
+    animation: ambientShift 18s ease-in-out infinite;
     color: var(--text);
     min-height: 100vh;
     font-size: 14px;
     line-height: 1.5;
-    overflow-x: hidden;
   }
   [data-theme="dark"] body {
     background-color: #070b14;
@@ -81,35 +80,7 @@
       radial-gradient(at 82% 88%, rgba(14, 165, 233, 0.22) 0px, transparent 44%),
       radial-gradient(at 15% 85%, rgba(236, 72, 153, 0.20) 0px, transparent 42%);
     background-size: 24px 24px, 160% 160%, 160% 160%, 160% 160%, 160% 160%;
-    animation: none;
-  }
-  @keyframes badgePulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
-  }
-  .sync-saving { animation: badgePulse 1.1s ease-in-out infinite; }
-  .trip-budget-wrap {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-  }
-  .trip-budget-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .template-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
+    animation: ambientShift 18s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     body, [data-theme="dark"] body { animation: none; }
@@ -127,56 +98,259 @@
     animation: tabFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-
-  /* Advanced Auth Styling */
-  .auth-wrap { position: relative; overflow: hidden; }
-  .auth-orb {
-    position: fixed;
-    border-radius: 999px;
-    filter: blur(70px);
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.45;
+  /* Two-Column Settle Now Auth Screen */
+  .auth-wrap {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 28px;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.24) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(79, 70, 229, 0.34) 0%, transparent 48%),
+      linear-gradient(125deg, #0f766e 0%, #0d9488 34%, #155e75 68%, #1e3a8a 100%);
+    color: #ffffff;
   }
-  .auth-orb-1 { width: 320px; height: 320px; background: rgba(99, 102, 241, 0.35); top: -80px; left: -80px; }
-  .auth-orb-2 { width: 280px; height: 280px; background: rgba(16, 185, 129, 0.28); bottom: -80px; right: -60px; }
-  .auth-card {
+  [data-theme="dark"] .auth-wrap {
+    background:
+      radial-gradient(circle at 12% 18%, rgba(20, 184, 166, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.28) 0%, transparent 48%),
+      linear-gradient(125deg, #06282b 0%, #0b3a42 40%, #0f172a 100%);
+  }
+  .auth-wrap::before {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -140px;
+    height: 310px;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(99,102,241,0.16), rgba(16,185,129,0.08));
+    pointer-events: none;
+  }
+  .auth-orb {
+    position: absolute;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    pointer-events: none;
+  }
+  .auth-orb-1 { width: 22px; height: 22px; top: 18%; left: 10%; }
+  .auth-orb-2 { width: 12px; height: 12px; top: 12%; left: 36%; }
+  .auth-orb-3 { width: 34px; height: 34px; bottom: 22%; left: 54%; background: rgba(255,255,255,0.06); }
+  .auth-stage {
     position: relative;
     z-index: 1;
+    width: 100%;
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 392px);
+    gap: 54px;
+    align-items: center;
+  }
+  .auth-hero { padding: 8px 6px; }
+  .auth-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ecfdf5;
+    margin-bottom: 16px;
+  }
+  .auth-hero h1 {
+    font-size: clamp(34px, 4.4vw, 52px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  .auth-hero-lead {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(241, 245, 249, 0.88);
+    max-width: 500px;
+    margin-bottom: 24px;
+  }
+  .auth-features {
+    list-style: none;
+    display: grid;
+    gap: 11px;
+    margin-bottom: 28px;
+  }
+  .auth-features li {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #f8fafc;
+  }
+  .auth-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.24);
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    color: #a7f3d0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .auth-support-card {
     max-width: 440px;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(99, 102, 241, 0.22);
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 18px;
   }
-  [data-theme="dark"] .auth-card {
-    background: rgba(19, 28, 49, 0.86);
-    border-color: rgba(148, 163, 184, 0.2);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  .auth-support-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 10px;
   }
-  .auth-head-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
-  .auth-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-  .auth-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(99,102,241,0.22); }
-  .auth-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; color: var(--text-muted); }
-  .auth-meta-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-  .auth-link-btn { border: none; background: none; color: var(--primary); font-weight: 700; font-size: 12px; cursor: pointer; padding: 0; }
-  .auth-link-btn:hover { text-decoration: underline; }
-  .pass-meter { height: 5px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
-  .pass-meter-fill { height: 100%; width: 0%; transition: width 0.25s ease, background 0.25s ease; }
-  .pass-meter-txt { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between; }
-  .auth-reset-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; }
+  .auth-support-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+  .auth-support-row:last-child { margin-bottom: 0; }
+  .auth-support-key { color: rgba(255, 255, 255, 0.72); }
+  .auth-support-val { font-weight: 700; color: #ffffff; word-break: break-word; }
+  .auth-copyright {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+  }
 
-  /* Auth Screen */
-  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
-  .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
-  .brand-title { font-size: 19px; font-weight: 800; }
-  .brand-sub { font-size: 12px; color: var(--text-muted); }
-  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
-  .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 8px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-  .auth-tab.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+  /* Compact White Login Card (stays white in both light & dark themes) */
+  .auth-card,
+  [data-theme="dark"] .auth-card {
+    width: 100%;
+    max-width: 392px;
+    justify-self: end;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 22px 52px rgba(2, 6, 23, 0.34);
+  }
+  .auth-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .auth-theme-btn,
+  [data-theme="dark"] .auth-theme-btn {
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .auth-theme-btn:hover { border-color: #6366f1; color: #4f46e5; }
+  .auth-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .auth-chip,
+  [data-theme="dark"] .auth-chip {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4f46e5;
+    border: 1px solid #c7d2fe;
+  }
+  .brand-row { display: flex; align-items: center; gap: 9px; }
+  .brand-icon { width: 34px; height: 34px; border-radius: 9px; background: #5b5cf6; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0; }
+  .brand-title { font-size: 16px; font-weight: 800; line-height: 1.2; color: #0f172a; }
+  .brand-sub,
+  [data-theme="dark"] .auth-card .brand-sub { font-size: 11px; color: #64748b; }
+  .auth-tabs,
+  [data-theme="dark"] .auth-card .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 2px;
+    margin-bottom: 10px;
+  }
+  .auth-tab,
+  [data-theme="dark"] .auth-card .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #475569;
+    cursor: pointer;
+  }
+  .auth-tab.active,
+  [data-theme="dark"] .auth-card .auth-tab.active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.12);
+  }
+  .auth-card .form-group { margin-bottom: 8px; }
+  .auth-card .form-group label,
+  [data-theme="dark"] .auth-card .form-group label { color: #334155; font-size: 10.5px; margin-bottom: 3px; }
+  .auth-card .input,
+  [data-theme="dark"] .auth-card .input {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  .auth-card .eye-btn,
+  [data-theme="dark"] .auth-card .eye-btn { color: #64748b; font-size: 11px; }
+  .auth-remember-row,
+  [data-theme="dark"] .auth-card .auth-remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    font-size: 11.5px;
+    color: #475569;
+  }
+  .auth-remember-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+  }
+  .auth-remember-row input[type="checkbox"] { accent-color: #5b5cf6; width: 13px; height: 13px; cursor: pointer; }
   .form-group { margin-bottom: 14px; }
   .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
   .input-wrap { position: relative; }
@@ -193,12 +367,34 @@
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
   .icon-btn { width: 34px; height: 34px; padding: 0; border-radius: 999px; }
   .btn-block { width: 100%; }
-  .auth-note { margin-top: 18px; padding: 14px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
-  .auth-note strong { color: var(--text); }
-  .auth-note ul { padding-left: 16px; margin-top: 6px; display: grid; gap: 4px; }
-  .alert { padding: 9px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; font-weight: 500; }
+  .auth-note,
+  [data-theme="dark"] .auth-card .auth-note {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: #475569;
+  }
+  .auth-note strong,
+  [data-theme="dark"] .auth-card .auth-note strong { color: #0f172a; }
+  .auth-note ul { padding-left: 14px; margin-top: 3px; display: grid; gap: 2px; }
+  .alert { padding: 7px 10px; border-radius: 8px; font-size: 11.5px; margin-bottom: 9px; font-weight: 500; }
   .alert-error { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
   .alert-success { background: var(--success-soft); color: var(--success); border: 1px solid rgba(16,185,129,0.25); }
+
+  @media (max-width: 960px) {
+    .auth-stage {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      max-width: 520px;
+    }
+    .auth-card,
+    [data-theme="dark"] .auth-card { justify-self: center; max-width: 420px; }
+    .auth-support-card { max-width: 100%; }
+  }
 
   /* Layout */
   .app-shell { display: flex; height: 100vh; overflow: hidden; }
@@ -206,8 +402,8 @@
     width: 256px;
     height: 100vh;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 242, 255, 0.86) 100%);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-right: 1px solid rgba(99, 102, 241, 0.22);
     display: flex;
     flex-direction: column;
@@ -315,15 +511,14 @@
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .card {
-    contain: layout style;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
     box-shadow: var(--shadow);
     margin-bottom: 18px;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .card:hover {
@@ -331,7 +526,6 @@
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), 0 0 16px rgba(99, 102, 241, 0.12);
   }
   [data-theme="dark"] .card {
-    contain: layout style;
     background: rgba(19, 28, 49, 0.72);
     border-color: rgba(148, 163, 184, 0.16);
   }
@@ -399,8 +593,8 @@
     border-radius: var(--radius);
     border: 1.5px solid rgba(99, 102, 241, 0.42);
     background: linear-gradient(125deg, rgba(99, 102, 241, 0.16), rgba(14, 165, 233, 0.10) 50%, rgba(16, 185, 129, 0.10));
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow);
   }
   .welcome-banner h2 { font-size: 18px; font-weight: 800; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
@@ -590,14 +784,14 @@
   .confirm-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; margin: 0 auto 12px; border: 1px solid rgba(239,68,68,0.25); }
   .confirm-msg { color: var(--text-muted); font-size: 13px; margin: 8px 0 18px; line-height: 1.5; }
   [data-theme="dark"] .card {
-    contain: layout style; animation: none; }
+    animation: borderPulse 6s ease-in-out infinite;
+  }
 
   #sec-expenses .card:nth-child(1) { border: 1.5px solid rgba(16,185,129,0.55); background: linear-gradient(135deg, rgba(16,185,129,0.08), var(--surface) 55%); }
   #sec-expenses .card:nth-child(2) { border: 1.5px solid rgba(245,158,11,0.55); background: linear-gradient(135deg, rgba(245,158,11,0.08), var(--surface) 55%); }
   #sec-expenses .card:nth-child(3) { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface) 55%); }
 
-  #sec-profile .card {
-    contain: layout style; border: 1.5px solid rgba(14,165,233,0.55); background: linear-gradient(135deg, rgba(14,165,233,0.08), var(--surface) 55%); }
+  #sec-profile .card { border: 1.5px solid rgba(14,165,233,0.55); background: linear-gradient(135deg, rgba(14,165,233,0.08), var(--surface) 55%); }
 
   #tripWorkspace > .card:first-child { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface) 55%); }
   #tripWorkspace > .grid-4 .card:nth-child(1) { border: 1.5px solid rgba(99,102,241,0.55); background: linear-gradient(135deg, rgba(99,102,241,0.09), var(--surface) 60%); }
@@ -630,7 +824,7 @@
   #sec-udhar .card:nth-child(4) { border: 1.5px solid rgba(236,72,153,0.55); background: linear-gradient(135deg, rgba(236,72,153,0.08), var(--surface) 55%); }
 
   .dash-sec-modes { border: 1.5px solid rgba(245,158,11,0.55); background: linear-gradient(135deg, rgba(245,158,11,0.08), var(--surface) 55%); }
-  .pin-overlay { position: fixed; inset: 0; background: rgba(7,11,20,0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pin-overlay { position: fixed; inset: 0; background: rgba(7,11,20,0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .search-hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%; color: var(--text); }
   .search-hit:hover { border-color: var(--primary); }
   @media print {
@@ -641,8 +835,7 @@
     .main { width: 100% !important; }
     .topbar { border-bottom: 2px solid #0f172a; padding: 10px 0; margin-bottom: 12px; }
     .content { padding: 0 !important; max-width: 100% !important; }
-    .card {
-    contain: layout style; box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; page-break-inside: avoid; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; page-break-inside: avoid; }
     .print-only-header { display: block !important; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; }
     table { font-size: 11px; }
     th, td { padding: 6px 8px; }
@@ -653,478 +846,990 @@
   }
   .print-only-header { display: none; }
   @media (max-width: 900px) {
-    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-2, .transport-grid { grid-template-columns: 1fr; gap: 12px; }
-    .app-shell { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
-    .sidebar { width: 100%; height: auto; overflow: visible; border-right: none; border-bottom: 1px solid var(--border); }
-    .sidebar-head { padding: 12px 14px; }
-    .sidebar-nav {
-      flex-direction: row;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 8px 10px;
-      gap: 6px;
-      scrollbar-width: none;
-    }
-    .sidebar-nav::-webkit-scrollbar { display: none; }
-    .nav-label { display: none; }
-    .nav-btn {
-      width: auto;
-      flex-shrink: 0;
-      padding: 7px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .nav-btn:hover, .nav-btn.active { transform: none; }
-    .sidebar-foot { padding: 10px 14px; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .transport-grid { grid-template-columns: 1fr; }
+    .app-shell { flex-direction: column; height: auto; overflow: visible; }
+    .sidebar { width: 100%; height: auto; overflow-y: visible; border-right: none; border-bottom: 1px solid var(--border); }
+    .sidebar-nav { flex-direction: row; flex-wrap: wrap; overflow-y: visible; }
     .main { height: auto; overflow: visible; }
-    .topbar { padding: 12px 14px; gap: 8px; }
-    .topbar h1 { font-size: 16px; }
-    .topbar-actions {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 4px;
-      gap: 6px;
-      scrollbar-width: none;
-    }
-    .topbar-actions::-webkit-scrollbar { display: none; }
-    .topbar-actions > * { flex-shrink: 0; }
-    .content { padding: 12px 14px 28px; overflow: visible; }
-    .card {
-    contain: layout style; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
-    .stat-value { font-size: 20px; }
-    .welcome-banner { padding: 12px 14px; }
-    .welcome-banner h2 { font-size: 16px; }
-    .form-row { grid-template-columns: 1fr; }
-    .trip-selector { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
-    .trip-pill { flex-shrink: 0; font-size: 12px; padding: 6px 12px; }
-    .modal { padding: 16px; max-height: 88vh; border-radius: 12px; }
-    th, td { padding: 9px 10px; font-size: 12px; }
-    .toast { left: 12px; right: 12px; bottom: 14px; max-width: none; min-width: 0; }
-  }
-  @media (max-width: 480px) {
-    body { font-size: 13px; }
-    .grid-4 { grid-template-columns: 1fr; }
-    .btn { padding: 8px 11px; font-size: 12px; }
-    .btn-sm { padding: 5px 8px; font-size: 11px; }
+    .content { overflow-y: visible; }
   }
 
-  /* Creative Layered Background (Auth + Main App) */
-  #bgFXCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.72;
+  /* ===== Added Smooth Animations (Settle Now) ===== */
+  @keyframes orbDrift1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(22px, -18px) scale(1.12); }
   }
-  .auth-wrap, .app-shell { position: relative; z-index: 1; }
-  .auth-orb {
-    position: fixed;
-    border-radius: 999px;
-    filter: blur(85px);
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.55;
-    animation: orbFloat 14s ease-in-out infinite alternate;
+  @keyframes orbDrift2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-18px, 24px) scale(0.92); }
   }
-  .auth-orb-1 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(99,102,241,0.52), transparent 70%); top: -110px; left: -90px; }
-  .auth-orb-2 { width: 340px; height: 340px; background: radial-gradient(circle, rgba(16,185,129,0.42), transparent 70%); bottom: -100px; right: -80px; animation-delay: -5s; }
-  .auth-orb-3 { width: 260px; height: 260px; background: radial-gradient(circle, rgba(236,72,153,0.34), transparent 70%); top: 42%; left: 55%; animation-delay: -9s; }
-  @keyframes orbFloat {
-    0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(26px, -22px) scale(1.08); }
-    100% { transform: translate(-18px, 24px) scale(0.96); }
+  @keyframes orbDrift3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(16px, 20px) scale(1.18); }
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image:
-      linear-gradient(to right, rgba(99,102,241,0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(99,102,241,0.06) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(circle at 50% 35%, rgba(0,0,0,0.85), rgba(0,0,0,0.12) 85%);
-    -webkit-mask-image: radial-gradient(circle at 50% 35%, rgba(0,0,0,0.85), rgba(0,0,0,0.12) 85%);
+  @keyframes authCardEnter {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  [data-theme="dark"] body::before {
-    background-image:
-      linear-gradient(to right, rgba(129,140,248,0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(129,140,248,0.07) 1px, transparent 1px);
+  @keyframes brandCubeFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-3px) rotate(4deg); }
   }
+  @keyframes kpiIconPulse {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.06); }
+  }
+  @keyframes activeShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes donutPopIn {
+    from { opacity: 0; transform: scale(0.84) rotate(-18deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .auth-orb-1 { animation: orbDrift1 7s ease-in-out infinite; }
+  .auth-orb-2 { animation: orbDrift2 9s ease-in-out infinite; }
+  .auth-orb-3 { animation: orbDrift3 11s ease-in-out infinite; }
+  .auth-card { animation: authCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .sidebar-head .brand-icon,
+  .auth-card .brand-icon {
+    animation: brandCubeFloat 4s ease-in-out infinite;
+  }
+  .nav-btn.active {
+    background-size: 180% 180% !important;
+    animation: activeShimmer 6s ease infinite;
+  }
+  .kpi-icon {
+    animation: kpiIconPulse 3.6s ease-in-out infinite;
+  }
+  .kpi-accent-emerald .kpi-icon { animation-delay: 0.4s; }
+  .kpi-accent-amber .kpi-icon { animation-delay: 0.8s; }
+  .kpi-accent-sky .kpi-icon { animation-delay: 1.2s; }
+
+  #dashDonutChart svg {
+    animation: donutPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .welcome-banner .btn {
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+  }
+  .welcome-banner .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .auth-orb, #bgFXCanvas { display: none !important; }
+    .auth-orb-1, .auth-orb-2, .auth-orb-3, .auth-card,
+    .sidebar-head .brand-icon, .auth-card .brand-icon,
+    .nav-btn.active, .kpi-icon, #dashDonutChart svg {
+      animation: none !important;
+    }
   }
 
 
-  /* Split-Screen Editorial Login Stage (Settle Now) */
-  body.auth-mode {
-    background: linear-gradient(135deg, #064e3b 0%, #0f766e 42%, #312e81 100%) !important;
-    background-attachment: fixed !important;
-    animation: none !important;
+  /* ===== Neon Finance Dashboard Theme (FileLab-inspired) ===== */
+  [data-theme="dark"] {
+    --bg: #07061a;
+    --surface: rgba(18, 17, 52, 0.78);
+    --surface-alt: rgba(25, 24, 68, 0.85);
+    --border: rgba(110, 120, 255, 0.28);
+    --text: #f8fafc;
+    --text-muted: #9aa8d1;
+    --primary: #7c3aed;
+    --primary-hover: #8b5cf6;
+    --primary-soft: rgba(124, 58, 237, 0.22);
   }
-  body.auth-mode::before,
-  body.auth-mode #bgFXCanvas,
-  body.auth-mode #snowCanvas {
-    display: none !important;
+  [data-theme="dark"] body {
+    background-color: #060517;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.34) 0%, transparent 42%),
+      radial-gradient(circle at 86% 12%, rgba(14, 165, 233, 0.30) 0%, transparent 40%),
+      radial-gradient(circle at 80% 88%, rgba(236, 72, 153, 0.26) 0%, transparent 44%),
+      radial-gradient(circle at 18% 85%, rgba(16, 185, 129, 0.20) 0%, transparent 42%),
+      linear-gradient(135deg, #07061a 0%, #0b0a2a 52%, #08122f 100%);
+    background-size: 100% 100%;
+    animation: none;
   }
-  .auth-wrap.split-stage {
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 24px;
+  [data-theme="dark"] .sidebar {
+    background: linear-gradient(180deg, rgba(16, 12, 46, 0.96) 0%, rgba(10, 9, 34, 0.96) 100%);
+    border-right: 1px solid rgba(139, 92, 246, 0.35);
+    box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55);
+  }
+  [data-theme="dark"] .topbar {
+    background: rgba(14, 12, 42, 0.80);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+  }
+  [data-theme="dark"] .card {
+    background: rgba(19, 18, 56, 0.72);
+    border: 1px solid rgba(120, 130, 255, 0.28);
+    box-shadow: 0 10px 30px rgba(3, 4, 20, 0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    animation: none;
+  }
+  [data-theme="dark"] .nav-btn.active {
+    background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%) !important;
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.55), 0 6px 16px rgba(99, 102, 241, 0.35);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* 4 Vibrant Gradient KPI Cards */
+  .neon-kpi {
     position: relative;
     overflow: hidden;
-    background:
-      radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.24), transparent 42%),
-      radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.26), transparent 46%),
-      linear-gradient(135deg, #064e3b 0%, #0f766e 46%, #1e1b4b 100%);
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    transition: transform 0.2s ease, box-shadow 0.22s ease;
   }
-  .split-wave-bg {
-    position: fixed;
-    inset: 0;
+  .neon-kpi:hover { transform: translateY(-4px); }
+  .neon-kpi .stat-label { color: rgba(255, 255, 255, 0.88) !important; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+  .neon-kpi .stat-value { color: #ffffff !important; font-size: 26px !important; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .neon-kpi .stat-sub { color: rgba(255, 255, 255, 0.85) !important; font-weight: 600; }
+  .neon-kpi .kpi-icon {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16) !important;
+  }
+  .neon-kpi-blue {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #3b82f6 100%) !important;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38), 0 0 18px rgba(56, 189, 248, 0.25) !important;
+  }
+  .neon-kpi-green {
+    background: linear-gradient(135deg, #059669 0%, #10b981 58%, #22c55e 100%) !important;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.36), 0 0 18px rgba(52, 211, 153, 0.24) !important;
+  }
+  .neon-kpi-orange {
+    background: linear-gradient(135deg, #b45309 0%, #d97706 55%, #f59e0b 100%) !important;
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.34), 0 0 18px rgba(251, 191, 36, 0.22) !important;
+  }
+  .neon-kpi-purple {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #a855f7 100%) !important;
+    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.38), 0 0 18px rgba(192, 132, 252, 0.24) !important;
+  }
+  .kpi-spark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 110px;
+    height: 44px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* Quick Tools 6-tile Grid */
+  .qt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .qt-tile {
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 13px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+  }
+  .qt-tile:hover { transform: translateY(-3px) scale(1.03); }
+  .qt-green { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 6px 16px rgba(16,185,129,0.32); }
+  .qt-blue { background: linear-gradient(135deg, #0284c7, #2563eb); box-shadow: 0 6px 16px rgba(37,99,235,0.32); }
+  .qt-purple { background: linear-gradient(135deg, #6d28d9, #9333ea); box-shadow: 0 6px 16px rgba(147,51,234,0.32); }
+  .qt-amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 6px 16px rgba(245,158,11,0.32); }
+  .qt-cyan { background: linear-gradient(135deg, #0891b2, #06b6d4); box-shadow: 0 6px 16px rgba(6,182,212,0.32); }
+  .qt-pink { background: linear-gradient(135deg, #db2777, #ec4899); box-shadow: 0 6px 16px rgba(236,72,153,0.32); }
+
+  /* Dashboard Middle & Bottom 3-Column Rows */
+  .dash-row-3 {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr 0.85fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .dash-bottom-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1100px) {
+    .dash-row-3, .dash-bottom-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Recent Tx & Financial Health */
+  .recent-tx-row {
+    display: grid;
+    grid-template-columns: 58px 1fr 56px auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    margin-bottom: 7px;
+  }
+  .recent-tx-row:last-child { margin-bottom: 0; }
+  .health-card {
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.72), rgba(30, 58, 138, 0.72)) !important;
+    border: 1px solid rgba(192, 132, 252, 0.42) !important;
+  }
+  .neon-footer {
+    margin-top: 10px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(12, 11, 38, 0.72);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  [data-theme="light"] .neon-footer {
+    background: var(--surface);
+  }
+  .neon-footer-badges {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .neon-footer-badges span { display: inline-flex; align-items: center; gap: 6px; }
+
+
+  /* ===== Added Pro Upgrades CSS (Non-destructive) ===== */
+  .kpi-spark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 118px;
+    height: 44px;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .budget-meter-wrap {
+    margin-top: 8px;
     width: 100%;
+  }
+  .budget-meter-track {
+    height: 9px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.16);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .budget-meter-fill {
     height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .budget-meter-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .budget-meter-fill.over { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+  .neon-tooltip {
+    position: fixed;
+    z-index: 4000;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    border: 1px solid rgba(139, 92, 246, 0.55);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    white-space: nowrap;
+    transition: opacity 0.12s ease;
+  }
+  .neon-tooltip.hidden { opacity: 0; display: none !important; }
+
+  .mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    background: rgba(12, 11, 38, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(139, 92, 246, 0.35);
+    padding: 6px 8px 8px;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+  }
+  [data-theme="light"] .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-top-color: var(--border);
+  }
+  .mob-nav-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .mob-nav-btn.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+  }
+  @media (max-width: 768px) {
+    .mobile-bottom-nav { display: flex; }
+    .content { padding-bottom: 76px; }
+  }
+  @media print {
+    .mobile-bottom-nav, .neon-tooltip { display: none !important; }
+  }
+
+
+  /* ===== Visual Interface Polish v3 (Non-destructive) ===== */
+  /* Frosted glass cards & refined inner glow */
+  [data-theme="dark"] .card {
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    border-radius: 16px;
+    border: 1px solid rgba(139, 92, 246, 0.26);
+    box-shadow: 0 12px 34px rgba(2, 4, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  [data-theme="dark"] .card:hover {
+    border-color: rgba(167, 139, 250, 0.48);
+    box-shadow: 0 16px 38px rgba(2, 4, 20, 0.65), 0 0 22px rgba(124, 58, 237, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  [data-theme="light"] .card {
+    border-radius: 16px;
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Polished modals with subtle zoom-in */
+  @keyframes modalZoomIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal {
+    border-radius: 18px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.48);
+    animation: modalZoomIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-theme="dark"] .modal {
+    background: rgba(17, 16, 48, 0.94);
+    border-color: rgba(139, 92, 246, 0.38);
+  }
+
+  /* Active sidebar accent bar */
+  .nav-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-btn.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 3.5px;
+    border-radius: 0 4px 4px 0;
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  }
+
+  /* Polished data tables: sticky frosted header, subtle zebra & smooth row hover */
+  .table-wrap {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  [data-theme="dark"] .table-wrap {
+    background: rgba(15, 14, 44, 0.55);
+  }
+  table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    letter-spacing: 0.05em;
+    font-size: 10.5px;
+  }
+  [data-theme="dark"] table thead th {
+    background: rgba(24, 22, 66, 0.92);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.28);
+  }
+  tbody tr {
+    transition: background-color 0.16s ease;
+  }
+  tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.035);
+  }
+  [data-theme="dark"] tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+  tbody tr:hover {
+    background: rgba(99, 102, 241, 0.11) !important;
+  }
+
+  /* Refined pill badges with subtle glow */
+  .badge {
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  [data-theme="dark"] .badge-primary { border-color: rgba(124, 58, 237, 0.42); }
+  [data-theme="dark"] .badge-success { border-color: rgba(16, 185, 129, 0.38); }
+  [data-theme="dark"] .badge-warning { border-color: rgba(245, 158, 11, 0.38); }
+  [data-theme="dark"] .badge-danger  { border-color: rgba(239, 68, 68, 0.38); }
+  [data-theme="dark"] .badge-info    { border-color: rgba(14, 165, 233, 0.38); }
+
+  /* Crisp button hover micro-interaction */
+  .btn-primary, .btn-secondary, .btn-danger {
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
+  }
+  .btn-secondary:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Clean typography rhythm */
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .topbar h1 {
+    font-size: 19px;
+    letter-spacing: -0.025em;
+  }
+  .neon-kpi .stat-value {
+    letter-spacing: -0.02em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal { animation: none !important; }
+  }
+
+
+  /* ===== UI Upgrades v4 (Non-destructive) ===== */
+
+  /* 1. Accent Theme Variables */
+  [data-accent="emerald"] {
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --primary-soft: rgba(16, 185, 129, 0.20);
+  }
+  [data-accent="ocean"] {
+    --primary: #0ea5e9;
+    --primary-hover: #0284c7;
+    --primary-soft: rgba(14, 165, 233, 0.20);
+  }
+  [data-accent="rose"] {
+    --primary: #ec4899;
+    --primary-hover: #db2777;
+    --primary-soft: rgba(236, 72, 153, 0.20);
+  }
+  [data-theme="dark"][data-accent="emerald"] .nav-btn.active {
+    background: linear-gradient(90deg, #059669 0%, #10b981 55%, #34d399 100%) !important;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.50), 0 6px 16px rgba(5, 150, 105, 0.35);
+  }
+  [data-theme="dark"][data-accent="ocean"] .nav-btn.active {
+    background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%) !important;
+    box-shadow: 0 0 22px rgba(14, 165, 233, 0.50), 0 6px 16px rgba(2, 132, 199, 0.35);
+  }
+  [data-theme="dark"][data-accent="rose"] .nav-btn.active {
+    background: linear-gradient(90deg, #db2777 0%, #ec4899 55%, #f472b6 100%) !important;
+    box-shadow: 0 0 22px rgba(236, 72, 153, 0.50), 0 6px 16px rgba(219, 39, 119, 0.35);
+  }
+
+  /* 2. Collapsible Mini Sidebar */
+  .sidebar {
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sidebar-collapse-btn {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: transform 0.22s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .sidebar-collapse-btn:hover {
+    border-color: var(--primary);
+    color: var(--text);
+  }
+  .app-shell.sidebar-mini .sidebar {
+    width: 72px;
+  }
+  .app-shell.sidebar-mini .sidebar-head > div:nth-child(2),
+  .app-shell.sidebar-mini .nav-label,
+  .app-shell.sidebar-mini .nav-btn > span:not(.nav-ico),
+  .app-shell.sidebar-mini .sidebar-foot > div:first-child {
+    display: none !important;
+  }
+  .app-shell.sidebar-mini .sidebar-head {
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 8px;
+  }
+  .app-shell.sidebar-mini .sidebar-collapse-btn {
+    margin-left: 0;
+    transform: rotate(180deg);
+  }
+  .app-shell.sidebar-mini .nav-btn {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .app-shell.sidebar-mini .nav-btn:hover {
+    transform: translateX(0) scale(1.06);
+  }
+  .app-shell.sidebar-mini .sidebar-foot {
+    justify-content: center;
+    padding: 10px 6px;
+  }
+  .app-shell.sidebar-mini .sidebar-foot #btnLogout {
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+
+  /* 3. Topbar Quick Search Pill Bar */
+  .topbar-search-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    min-width: 210px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease;
+  }
+  .topbar-search-pill:hover {
+    border-color: var(--primary);
+    color: var(--text);
+    box-shadow: 0 0 14px var(--primary-soft);
+  }
+  .topbar-search-kbd {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  @media (max-width: 680px) {
+    .topbar-search-pill { min-width: 0; }
+    .topbar-search-pill .ts-label,
+    .topbar-search-kbd { display: none; }
+  }
+
+  /* 4. Accent Color Swatch Dots */
+  .accent-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .accent-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .accent-dot:hover { transform: scale(1.2); }
+  .accent-dot.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px var(--primary), 0 0 10px var(--primary);
+    transform: scale(1.12);
+  }
+
+  /* 5. Compact / Comfortable Table Density Toggle */
+  body.table-compact th,
+  body.table-compact td {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  /* 6. Gradient Glowing Scrollbars & Focus Rings */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.55), rgba(14, 165, 233, 0.55));
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.85), rgba(56, 189, 248, 0.85));
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft), 0 0 14px var(--primary-soft);
+  }
+
+  /* 7. Staggered Fade-in Micro-Animation for Cards */
+  @keyframes cardStaggerIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tab-enter .card {
+    animation: cardStaggerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .tab-enter .grid-4 .card:nth-child(2) { animation-delay: 0.05s; }
+  .tab-enter .grid-4 .card:nth-child(3) { animation-delay: 0.10s; }
+  .tab-enter .grid-4 .card:nth-child(4) { animation-delay: 0.15s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-enter .card { animation: none !important; }
+  }
+
+
+  /* ===== Login Page Upgrade v5 (Non-destructive) ===== */
+  /* Animated floating glass shapes/icons in background */
+  .auth-float-badge {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 800;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.18);
+  }
+  .afb-1 { width: 46px; height: 46px; top: 14%; right: 44%; font-size: 20px; animation: orbDrift1 8s ease-in-out infinite; }
+  .afb-2 { width: 42px; height: 42px; bottom: 20%; left: 6%; font-size: 18px; animation: orbDrift2 10s ease-in-out infinite; }
+  .afb-3 { width: 44px; height: 44px; top: 60%; right: 6%; font-size: 19px; animation: orbDrift3 9s ease-in-out infinite; }
+
+  /* Floating Live Preview Pills on Left Column */
+  .auth-preview-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .auth-preview-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(2, 6, 23, 0.22);
+    animation: kpiIconPulse 4.2s ease-in-out infinite;
+  }
+  .auth-preview-pill:nth-child(2) { animation-delay: 1.1s; }
+  .auth-preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+  }
+  .auth-preview-dot.sky { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+
+  /* Subtle Animated Glow Frame on Compact White Login Card */
+  .auth-card {
+    position: relative;
+    transition: transform 0.22s ease, box-shadow 0.25s ease;
+  }
+  .auth-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 26px 60px rgba(2, 6, 23, 0.42), 0 0 26px rgba(99, 102, 241, 0.24) !important;
+  }
+
+  /* Shine Sweep Effect on Primary Login / Sign Up Button */
+  .auth-card .btn-block {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+  .auth-card .btn-block::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+  }
+  .auth-card .btn-block:hover::after {
+    left: 140%;
+  }
+  .auth-card .btn-block:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(91, 92, 246, 0.38);
+  }
+
+  /* Animated Layered Bottom Wave SVG */
+  .auth-wave-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120px;
+    overflow: hidden;
     pointer-events: none;
     z-index: 0;
   }
-  @keyframes splitFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
+  @keyframes authWaveMove {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(-25px); }
+    100% { transform: translateX(0); }
   }
-  .split-float { animation: splitFloat 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .auth-wave-svg {
+    width: 108%;
+    height: 100%;
+    margin-left: -4%;
+    animation: authWaveMove 12s ease-in-out infinite;
+  }
 
-  .split-shell {
+  @media (prefers-reduced-motion: reduce) {
+    .afb-1, .afb-2, .afb-3, .auth-preview-pill, .auth-wave-svg { animation: none !important; }
+  }
+
+
+  /* ===== Interactive & Visual Upgrades v6 (Non-destructive) ===== */
+
+  /* 1. Interactive 3D Tilt & Spotlight Glow on Cards */
+  .card {
     position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 1040px;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 36px;
+  }
+  .card.v6-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(167, 139, 250, 0.16), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .card.v6-spotlight:hover::after {
+    opacity: 1;
+  }
+  [data-theme="light"] .card.v6-spotlight::after {
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.09), transparent 70%);
+  }
+
+  /* 2. Login Typewriter Subtitle */
+  .auth-typewriter {
+    display: inline-flex;
     align-items: center;
+    gap: 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    letter-spacing: 0.01em;
+    margin-bottom: 14px;
+    min-height: 22px;
   }
-  .split-left {
-    color: #f8fafc;
-    padding: 12px 8px;
+  .auth-type-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    background: #34d399;
+    margin-left: 2px;
+    animation: twBlink 0.85s step-end infinite;
   }
-  .split-eyebrow {
+  @keyframes twBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* 3. Live Net Cashflow Pill in Topbar */
+  .net-cashflow-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 12px;
+    padding: 5px 11px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+    white-space: nowrap;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.18);
   }
-  .split-hero-title {
-    font-size: 42px;
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    margin-bottom: 12px;
-    color: #ffffff;
-  }
-  .split-hero-sub {
-    font-size: 15px;
-    line-height: 1.6;
-    color: rgba(241, 245, 249, 0.88);
-    max-width: 500px;
-    margin-bottom: 20px;
-  }
-  .split-features {
-    list-style: none;
-    display: grid;
-    gap: 9px;
-    margin-bottom: 22px;
-    font-size: 13.5px;
-    color: rgba(255, 255, 255, 0.94);
-  }
-  .split-features li {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .split-features li::before {
-    content: "✓";
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.28);
-    border: 1px solid rgba(110, 231, 183, 0.6);
-    color: #a7f3d0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .split-contact-card {
-    background: rgba(255, 255, 255, 0.11);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
-    padding: 16px 18px;
-    max-width: 470px;
-    margin-bottom: 14px;
-  }
-  .split-contact-title {
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #a7f3d0;
-    margin-bottom: 10px;
-  }
-  .split-contact-grid {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px 16px;
-    font-size: 13px;
-  }
-  .split-contact-lbl { color: rgba(226, 232, 240, 0.78); font-weight: 600; }
-  .split-contact-val { color: #ffffff; font-weight: 700; word-break: break-word; }
-  .split-copyright {
-    font-size: 12px;
-    color: rgba(226, 232, 240, 0.72);
-  }
-  body.auth-mode .auth-card {
-    width: 100%;
-    max-width: 440px;
-    background: linear-gradient(165deg, #f8fafc 0%, #eef2ff 55%, #e0e7ff 100%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 28px 70px rgba(4, 34, 27, 0.42);
-  }
-  body.auth-mode .auth-card label,
-  body.auth-mode .auth-card .brand-title,
-  body.auth-mode .auth-card .auth-note strong {
-    color: #0f172a;
-  }
-  body.auth-mode .auth-card .brand-sub,
-  body.auth-mode .auth-card .auth-meta-row,
-  body.auth-mode .auth-card .pass-meter-txt {
-    color: #475569;
-  }
-  body.auth-mode .auth-card .input,
-  body.auth-mode .auth-card .select,
-  body.auth-mode .auth-card .textarea {
-    background: #ffffff;
-    border-color: #cbd5e1;
-    color: #0f172a;
-  }
-  body.auth-mode .auth-card .input::placeholder {
-    color: #94a3b8;
-  }
-  body.auth-mode .auth-card .input:focus {
-    border-color: #4f46e5;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-  }
-  body.auth-mode .auth-card .auth-tabs {
-    background: #e2e8f0;
-    border-color: #cbd5e1;
-  }
-  body.auth-mode .auth-card .auth-tab {
-    color: #475569;
-  }
-  body.auth-mode .auth-card .auth-tab.active {
-    background: #ffffff;
-    color: #4f46e5;
-    border: 1px solid rgba(79, 70, 229, 0.25);
-  }
-  body.auth-mode .auth-card .auth-pill {
-    background: #e0e7ff;
-    color: #3730a3;
-    border-color: rgba(79, 70, 229, 0.25);
-  }
-  body.auth-mode .auth-card .auth-note,
-  body.auth-mode .auth-card .auth-reset-box {
-    background: rgba(255, 255, 255, 0.82);
-    border-color: #cbd5e1;
-    color: #334155;
-  }
-  body.auth-mode .auth-card .btn-secondary {
-    background: #ffffff;
-    color: #0f172a;
-    border-color: #cbd5e1;
-  }
-  body.auth-mode .auth-card .btn-secondary:hover {
-    border-color: #4f46e5;
-    color: #4f46e5;
-  }
-  body.auth-mode .auth-card .auth-link-btn,
-  body.auth-mode .auth-card .eye-btn {
-    color: #4f46e5;
-  }
-  body.auth-mode .auth-card #loginCaptchaBox {
-    background: repeating-linear-gradient(45deg, #eef2ff, #eef2ff 8px, #e0e7ff 8px, #e0e7ff 16px) !important;
-    border-color: #4f46e5 !important;
-    color: #312e81 !important;
-  }
-  @media (max-width: 900px) {
-    .split-shell {
-      grid-template-columns: 1fr;
-      max-width: 460px;
-      gap: 20px;
-    }
-    .split-hero-title { font-size: 32px; }
-    .split-left { padding: 4px 0; }
+  .net-cashflow-pill.neg {
+    border-color: rgba(239, 68, 68, 0.42);
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.18);
   }
 
+  /* 4. Animated Neon Gradient Ring for Profile & Member Avatars */
+  @keyframes ringSpin {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .profile-avatar,
+  .member-card .avatar {
+    padding: 2px;
+    background: linear-gradient(135deg, #7c3aed, #0ea5e9, #10b981, #ec4899) !important;
+    background-size: 260% 260% !important;
+    animation: ringSpin 6s ease infinite;
+    box-shadow: 0 0 14px rgba(124, 58, 237, 0.32);
+  }
 
-  /* Compact Auth Card Overrides */
-  body.auth-mode .auth-card {
-    max-width: 390px !important;
-    padding: 20px 22px !important;
-    border-radius: 14px !important;
+  /* 5. Neon Confetti Burst Particles */
+  .v6-confetti {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 5000;
+    animation: confettiFly 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  body.auth-mode .auth-card .auth-head-bar {
-    margin-bottom: 10px !important;
+  @keyframes confettiFly {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); }
   }
-  body.auth-mode .auth-card .brand-icon {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 9px !important;
-  }
-  body.auth-mode .auth-card .brand-icon svg {
-    width: 19px !important;
-    height: 19px !important;
-  }
-  body.auth-mode .auth-card .brand-title {
-    font-size: 16px !important;
-    line-height: 1.2 !important;
-  }
-  body.auth-mode .auth-card .brand-sub {
-    font-size: 11px !important;
-  }
-  body.auth-mode .auth-card .auth-pills {
-    gap: 5px !important;
-    margin-bottom: 10px !important;
-  }
-  body.auth-mode .auth-card .auth-pill {
-    font-size: 10px !important;
-    padding: 2px 7px !important;
-  }
-  body.auth-mode .auth-card .auth-tabs {
-    padding: 3px !important;
-    margin-bottom: 12px !important;
-  }
-  body.auth-mode .auth-card .auth-tab {
-    padding: 6px 8px !important;
-    font-size: 12.5px !important;
-  }
-  body.auth-mode .auth-card .form-group {
-    margin-bottom: 10px !important;
-  }
-  body.auth-mode .auth-card .form-group label {
-    font-size: 11.5px !important;
-    margin-bottom: 3px !important;
-  }
-  body.auth-mode .auth-card .input,
-  body.auth-mode .auth-card .select,
-  body.auth-mode .auth-card .textarea {
-    padding: 7px 10px !important;
-    font-size: 13px !important;
-  }
-  body.auth-mode .auth-card #loginCaptchaBox {
-    padding: 5px 10px !important;
-    font-size: 16px !important;
-    letter-spacing: 5px !important;
-  }
-  body.auth-mode .auth-card #btnRefreshCaptcha {
-    height: 34px !important;
-    min-width: 36px !important;
-  }
-  body.auth-mode .auth-card .auth-meta-row {
-    margin-bottom: 10px !important;
-    font-size: 11.5px !important;
-  }
-  body.auth-mode .auth-card button[type="submit"] {
-    padding: 8px 12px !important;
-    font-size: 13px !important;
-  }
-  body.auth-mode .auth-card .auth-note {
-    margin-top: 12px !important;
-    padding: 10px 12px !important;
-    font-size: 11px !important;
-    line-height: 1.4 !important;
-  }
-  body.auth-mode .auth-card .auth-note ul {
-    margin-top: 4px !important;
-    gap: 2px !important;
-    padding-left: 14px !important;
-  }
-  body.auth-mode .split-shell {
-    gap: 28px !important;
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-type-cursor, .profile-avatar, .member-card .avatar { animation: none !important; }
   }
 
 </style>
-<meta name="application-name" content="Settle Now">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Settle Now">
 </head>
 <body>
 
-<!-- AUTH VIEW -->
-<div id="authView" class="auth-wrap split-stage">
-  <svg class="split-wave-bg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <circle class="split-float" cx="140" cy="170" r="14" fill="rgba(167,243,208,0.22)"/>
-    <circle class="split-float" style="animation-delay:-2s;" cx="520" cy="110" r="8" fill="rgba(255,255,255,0.18)"/>
-    <circle class="split-float" style="animation-delay:-4s;" cx="910" cy="150" r="11" fill="rgba(165,180,252,0.24)"/>
-    <path d="M0 740 Q360 660 720 755 T1440 720 L1440 900 L0 900 Z" fill="rgba(255,255,255,0.08)"/>
-    <path d="M0 800 Q400 740 820 815 T1440 780 L1440 900 L0 900 Z" fill="rgba(16,185,129,0.16)"/>
-  </svg>
+<!-- AUTH VIEW (Settle Now Split Layout) -->
+<div id="authView" class="auth-wrap">
+  <span class="auth-orb auth-orb-1" aria-hidden="true"></span>
+  <span class="auth-orb auth-orb-2" aria-hidden="true"></span>
+  <span class="auth-orb auth-orb-3" aria-hidden="true"></span>
+  <span class="auth-float-badge afb-1" aria-hidden="true">₹</span>
+  <span class="auth-float-badge afb-2" aria-hidden="true">✈</span>
+  <span class="auth-float-badge afb-3" aria-hidden="true">📊</span>
+  <div class="auth-wave-wrap" aria-hidden="true">
+    <svg class="auth-wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="rgba(255,255,255,0.06)" d="M0,64 C240,120 480,10 720,64 C960,118 1200,20 1440,64 L1440,120 L0,120 Z"/>
+      <path fill="rgba(99,102,241,0.14)" d="M0,84 C320,30 640,120 960,74 C1200,40 1340,95 1440,80 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
 
-  <div class="split-shell">
-    <div class="split-left">
-      <div class="split-eyebrow">Track &amp; Settle</div>
-      <div class="split-hero-title">Settle Now</div>
-      <p class="split-hero-sub">
-        Group trip management, split expenses, direct transfers, final settlements (hisab), plus personal ledger &amp; Firebase Cloud sync.
-      </p>
-      <ul class="split-features">
-        <li>Personal Expenses with custom heads, payment modes &amp; bill photos</li>
-        <li>Group Trip Planner with splits, transfers, packing &amp; itineraries</li>
-        <li>Udhar / Lent &amp; Borrowed person-wise ledger + due reminders</li>
-        <li>Safe Sync Guard &amp; JSON backup protection against data loss</li>
+  <div class="auth-stage">
+    <!-- Left Column: Brand Pitch & Contact Card -->
+    <div class="auth-hero">
+      <div class="auth-pill">TRACK &amp; SETTLE</div>
+      <h1>Settle Now</h1>
+      <div class="auth-typewriter" aria-hidden="true"><span id="authTypeText">Split Trip Bills Effortlessly</span><span class="auth-type-cursor"></span></div>
+      <p class="auth-hero-lead">Group trip management, split expenses, direct transfers, final settlements (hisab), plus personal ledger &amp; Firebase Cloud sync.</p>
+
+      <ul class="auth-features">
+        <li>
+          <span class="auth-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span>Personal Expenses with custom heads, payment modes &amp; bill photos</span>
+        </li>
+        <li>
+          <span class="auth-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span>Group Trip Planner with splits, transfers, packing &amp; itineraries</span>
+        </li>
+        <li>
+          <span class="auth-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span>Udhar / Lent &amp; Borrowed person-wise ledger + due reminders</span>
+        </li>
+        <li>
+          <span class="auth-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <span>Safe Sync Guard &amp; JSON backup protection against data loss</span>
+        </li>
       </ul>
-      <div class="split-contact-card">
-        <div class="split-contact-title">Contact &amp; Support</div>
-        <div class="split-contact-grid">
-          <span class="split-contact-lbl">Owner</span>
-          <span id="splitOwnerName" class="split-contact-val">Dipak Sutradhar</span>
-          <span class="split-contact-lbl">Email</span>
-          <span id="splitOwnerEmail" class="split-contact-val">dipak.sutradhar.ac@gmail.com</span>
-          <span class="split-contact-lbl">Location</span>
-          <span id="splitOwnerLoc" class="split-contact-val">Siliguri, West Bengal, 734001</span>
+
+      <div class="auth-preview-strip">
+        <div class="auth-preview-pill"><span class="auth-preview-dot"></span><span>Trip Hisab • Auto Settled</span></div>
+        <div class="auth-preview-pill"><span class="auth-preview-dot sky"></span><span>Live Cloud &amp; Offline Ready</span></div>
+      </div>
+      <div class="auth-support-card">
+        <div class="auth-support-title">CONTACT &amp; SUPPORT</div>
+        <div class="auth-support-row">
+          <span class="auth-support-key">Owner</span>
+          <span class="auth-support-val">Dipak Sutradhar</span>
+        </div>
+        <div class="auth-support-row">
+          <span class="auth-support-key">Email</span>
+          <span class="auth-support-val">dipak.sutradhar.ac@gmail.com</span>
+        </div>
+        <div class="auth-support-row">
+          <span class="auth-support-key">Location</span>
+          <span class="auth-support-val">Siliguri, West Bengal, 734001</span>
         </div>
       </div>
-      <div class="split-copyright">&copy; 2026 Settle Now. All rights reserved.</div>
+
+      <div class="auth-copyright">© 2026 Settle Now. All rights reserved.</div>
     </div>
 
+    <!-- Right Column: Login / Create Account Card -->
     <div class="auth-card">
-      <div class="auth-head-bar">
-        <div class="brand-row" style="margin-bottom:0;">
+      <div class="auth-card-top">
+        <div class="brand-row">
           <div class="brand-icon" aria-label="Settle Now Logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
               <path d="m3.3 7 8.7 5 8.7-5"/>
               <path d="M12 22V12"/>
@@ -1135,12 +1840,14 @@
             <div class="brand-sub">Sign in to your workspace</div>
           </div>
         </div>
-        <button type="button" id="btnAuthTheme" class="btn btn-secondary btn-sm" title="Toggle Theme">Theme</button>
+        <button type="button" id="btnAuthTheme" class="auth-theme-btn" title="Toggle Theme">Theme</button>
       </div>
-      <div class="auth-pills">
-        <span class="auth-pill">Cloud Sync</span>
-        <span class="auth-pill">Offline Safe</span>
-        <span class="auth-pill">Captcha Guard</span>
+
+      <div class="auth-chips">
+        <span class="auth-chip">Cloud Sync</span>
+        <span class="auth-chip">Offline Safe</span>
+        <span class="auth-chip">Captcha Guard</span>
+        <span class="auth-chip">Cloud Ready</span>
       </div>
 
       <div class="auth-tabs">
@@ -1154,7 +1861,7 @@
       <form id="signInForm">
         <div class="form-group">
           <label for="loginId">Email Address</label>
-          <input id="loginId" class="input" type="text" placeholder="Enter Email Address" required autocomplete="username">
+          <input id="loginId" class="input" type="text" placeholder="dipaksutradhar37@gmail.com" required autocomplete="username">
         </div>
         <div class="form-group">
           <label for="loginPass">Password</label>
@@ -1165,18 +1872,18 @@
         </div>
         <div class="form-group">
           <label for="loginCaptchaInput">Security Captcha</label>
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-            <div id="loginCaptchaBox" style="flex:1;text-align:center;padding:8px 12px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 8px,var(--primary-soft) 8px,var(--primary-soft) 16px);border:1px dashed var(--primary);font-weight:800;font-size:18px;letter-spacing:6px;user-select:none;color:var(--primary);text-decoration:line-through rgba(99,102,241,0.35);"></div>
-            <button type="button" id="btnRefreshCaptcha" class="btn btn-secondary btn-sm" title="Refresh Captcha" style="height:40px;min-width:42px;font-size:16px;">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px;">
+            <div id="loginCaptchaBox" style="flex:1;text-align:center;padding:7px 12px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--surface-alt),var(--surface-alt) 8px,var(--primary-soft) 8px,var(--primary-soft) 16px);border:1px dashed var(--primary);font-weight:800;font-size:17px;letter-spacing:6px;user-select:none;color:var(--primary);text-decoration:line-through rgba(99,102,241,0.35);"></div>
+            <button type="button" id="btnRefreshCaptcha" class="btn btn-secondary btn-sm" title="Refresh Captcha" style="height:38px;min-width:40px;font-size:15px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             </button>
           </div>
           <input id="loginCaptchaInput" class="input" type="text" placeholder="Type the code above" required autocomplete="off" maxlength="6">
         </div>
-        <div class="auth-meta-row">
-          <label><input type="checkbox" id="authRememberEmail" checked> Remember Email</label>
+        <div class="auth-remember-row">
+          <label><input type="checkbox" id="rememberEmailCheck" checked> Remember Email</label>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <button type="submit" class="btn btn-primary btn-block" style="background:#5b5cf6;border-radius:9px;padding:10px 14px;">Sign In</button>
       </form>
 
       <!-- Create Account Form -->
@@ -1199,10 +1906,8 @@
             <input id="regPass" class="input" type="password" placeholder="Min 6 characters (Cloud Sync)" required minlength="6">
             <button type="button" class="eye-btn" data-toggle="regPass">Show</button>
           </div>
-          <div class="pass-meter"><div id="regPassMeterFill" class="pass-meter-fill"></div></div>
-          <div class="pass-meter-txt"><span id="regPassStrengthText">Strength: Enter password</span><span>6+ chars</span></div>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Login</button>
+        <button type="submit" class="btn btn-primary btn-block" style="background:#5b5cf6;border-radius:9px;padding:10px 14px;">Create Account &amp; Login</button>
       </form>
 
       <div class="auth-note">
@@ -1233,6 +1938,7 @@
         <div style="font-weight:800;font-size:15px;">Settle Now</div>
         <div style="font-size:11px;color:var(--success);font-weight:600;display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;"></span> Active</div>
       </div>
+      <button type="button" id="btnToggleSidebar" class="sidebar-collapse-btn" title="Collapse / Expand Sidebar" aria-label="Collapse Sidebar">❮</button>
     </div>
 
     <div class="sidebar-nav">
@@ -1277,6 +1983,19 @@
         <div id="pageSub" class="topbar-sub">Summary of your expenses &amp; active trips</div>
       </div>
       <div class="topbar-actions">
+        <button type="button" id="topbarSearchPill" class="topbar-search-pill" title="Search anything (Ctrl + K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="ts-label">Search anything...</span>
+          <span class="topbar-search-kbd">Ctrl+K</span>
+        </button>
+        <div class="accent-swatches" title="Switch Accent Theme">
+          <button type="button" class="accent-dot active" data-accent="violet" style="background:#7c3aed;" aria-label="Electric Violet"></button>
+          <button type="button" class="accent-dot" data-accent="emerald" style="background:#10b981;" aria-label="Emerald Cyber"></button>
+          <button type="button" class="accent-dot" data-accent="ocean" style="background:#0ea5e9;" aria-label="Ocean Blue"></button>
+          <button type="button" class="accent-dot" data-accent="rose" style="background:#ec4899;" aria-label="Sunset Rose"></button>
+        </div>
+        <button type="button" id="btnTableDensity" class="btn btn-secondary btn-sm" title="Toggle Table Row Spacing">Compact</button>
+        <div id="netCashflowPill" class="net-cashflow-pill" title="Total Receipts − Total Personal Expenses">Net: ₹0</div>
         <div id="liveDateTime" class="badge badge-info" style="padding:7px 12px;font-size:12px;font-weight:700;border:1px solid var(--border);border-radius:8px;white-space:nowrap;"></div>
         <input type="month" id="monthPicker" class="input" style="width:auto;padding:6px 10px;">
         <button type="button" id="btnTheme" class="btn btn-secondary icon-btn" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
@@ -1288,7 +2007,7 @@
 
     <div class="content">
       <div id="printReportHeader" class="print-only-header">
-        <div style="font-size:18px;font-weight:800;">Settle Now — Trip &amp; Hisab Report</div>
+        <div style="font-size:18px;font-weight:800;">Settle Now — Report</div>
         <div id="printMetaLine" style="font-size:12px;color:#475569;"></div>
       </div>
       <div id="readOnlyBanner" class="readonly-banner hidden">
@@ -1309,7 +2028,7 @@
           </div>
         </div>
         <div class="grid-4">
-          <div id="dashMonthSpendCard" class="card kpi-accent-indigo dash-clickable" style="margin:0;" title="Click to view this month's expenses">
+          <div id="dashMonthSpendCard" class="card neon-kpi neon-kpi-blue dash-clickable" style="margin:0;" title="Click to view this month's expenses">
             <div class="kpi-head">
               <div>
                 <div class="stat-label">This Month's Spend</div>
@@ -1320,8 +2039,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
               </div>
             </div>
+            <svg class="kpi-spark" viewBox="0 0 120 44" fill="none"><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round"/><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6 L120 44 L0 44 Z" fill="rgba(255,255,255,0.18)"/></svg>
           </div>
-          <div id="dashAllSpendCard" class="card kpi-accent-emerald dash-clickable" style="margin:0;" title="Click to view all personal expenses">
+          <div id="dashAllSpendCard" class="card neon-kpi neon-kpi-orange dash-clickable" style="margin:0;" title="Click to view all personal expenses">
             <div class="kpi-head">
               <div>
                 <div class="stat-label">All-Time Personal Spend</div>
@@ -1332,8 +2052,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
               </div>
             </div>
+            <svg class="kpi-spark" viewBox="0 0 120 44" fill="none"><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round"/><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6 L120 44 L0 44 Z" fill="rgba(255,255,255,0.18)"/></svg>
           </div>
-          <div id="dashTripSpendCard" class="card kpi-accent-amber dash-clickable" style="margin:0;" title="Click to view Trip Planner">
+          <div id="dashTripSpendCard" class="card neon-kpi neon-kpi-green dash-clickable" style="margin:0;" title="Click to view Trip Planner">
             <div class="kpi-head">
               <div>
                 <div class="stat-label">Active Trips Spend</div>
@@ -1344,8 +2065,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
               </div>
             </div>
+            <svg class="kpi-spark" viewBox="0 0 120 44" fill="none"><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round"/><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6 L120 44 L0 44 Z" fill="rgba(255,255,255,0.18)"/></svg>
           </div>
-          <div id="dashActiveTripsCard" class="card kpi-accent-sky dash-clickable" style="margin:0;" title="Click to view Group Trips">
+          <div id="dashActiveTripsCard" class="card neon-kpi neon-kpi-purple dash-clickable" style="margin:0;" title="Click to view Group Trips">
             <div class="kpi-head">
               <div>
                 <div class="stat-label">Active Trips</div>
@@ -1356,6 +2078,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
               </div>
             </div>
+            <svg class="kpi-spark" viewBox="0 0 120 44" fill="none"><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round"/><path d="M0 36 C20 34, 28 18, 48 22 C68 26, 78 8, 98 14 C108 17, 114 10, 120 6 L120 44 L0 44 Z" fill="rgba(255,255,255,0.18)"/></svg>
           </div>
         </div>
 
@@ -1405,6 +2128,52 @@
           </div>
           <div id="dashTripsOverview"></div>
         </div>
+
+        <div class="dash-bottom-3">
+          <div class="card" style="margin:0;">
+            <div class="card-title">
+              <span>Recent Transactions</span>
+              <button type="button" id="dashViewAllTxBtn" class="btn btn-secondary btn-sm">View All →</button>
+            </div>
+            <div id="dashRecentTxList"></div>
+          </div>
+          <div class="card health-card" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+            <div>
+              <div class="stat-label" style="color:#a7f3d0;">Your Financial Health</div>
+              <div id="dashHealthHeadline" style="font-size:20px;font-weight:800;margin:6px 0 4px;">You're on track!</div>
+              <div id="dashHealthSub" style="font-size:12px;color:rgba(241,245,249,0.82);">Keep tracking daily expenses &amp; Udhar.</div>
+              <div class="budget-meter-wrap">
+                <div class="budget-meter-track"><div id="dashBudgetBarFill" class="budget-meter-fill" style="width:0%;"></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:11px;color:rgba(241,245,249,0.85);">
+                  <span id="dashBudgetPctLabel">0% used</span>
+                  <button type="button" id="btnSetMonthlyBudget" class="btn btn-secondary btn-sm" style="padding:2px 8px;font-size:10.5px;">Set Budget</button>
+                </div>
+              </div>
+            </div>
+            <div id="dashHealthRing" style="position:relative;width:88px;height:88px;flex-shrink:0;"></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-title"><span>Quick Tools</span></div>
+            <div class="qt-grid">
+              <button type="button" class="qt-tile qt-green" id="qtAddExp"><span>+</span><span>Add Expense</span></button>
+              <button type="button" class="qt-tile qt-blue" id="qtAddUdhar"><span>⇄</span><span>Add Udhar</span></button>
+              <button type="button" class="qt-tile qt-purple" id="qtNewTrip"><span>✈</span><span>New Trip</span></button>
+              <button type="button" class="qt-tile qt-amber" id="qtCalc"><span>÷</span><span>Quick Calc</span></button>
+              <button type="button" class="qt-tile qt-cyan" id="qtBackup"><span>↓</span><span>Backup</span></button>
+              <button type="button" class="qt-tile qt-pink" id="qtPrint"><span>⎙</span><span>Print Report</span></button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="neon-footer">
+          <div><strong>Settle Now</strong> — Your Personal Finance &amp; Trip Manager</div>
+          <div class="neon-footer-badges">
+            <span style="color:#10b981;">✔ 100% Local Storage</span>
+            <span style="color:#f59e0b;">🔒 Your Data is Safe</span>
+            <span style="color:#38bdf8;">⚡ Fast &amp; Secure</span>
+          </div>
+          <div style="font-style:italic;color:#fbbf24;font-weight:700;">Dream • Plan • Explore</div>
+        </footer>
       </section>
 
       <!-- TAB: PERSONAL EXPENSES -->
@@ -1418,7 +2187,7 @@
             </form>
           </div>
           <form id="expenseForm">
-            <div class="form-row exp-form-grid" style="margin-bottom:8px;">
+            <div class="form-row" style="margin-bottom:8px;">
               <input id="expDate" type="date" class="input" required>
               <select id="expCat" class="select" required></select>
               <select id="expMode" class="select">
@@ -1436,13 +2205,6 @@
               <button type="submit" class="btn btn-primary">+ Add Expense</button>
             </div>
           </form>
-          <div class="template-row edit-only" aria-label="Quick Templates">
-            <span style="font-size:11px;font-weight:700;color:var(--text-muted);align-self:center;">Quick Add:</span>
-            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Room Rent" data-cat="Rent" data-amt="5000">Rent</button>
-            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Electricity Bill" data-cat="Bills &amp; Recharge" data-amt="1200">Electricity</button>
-            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Mobile Recharge" data-cat="Bills &amp; Recharge" data-amt="299">Recharge</button>
-            <button type="button" class="btn btn-secondary btn-sm exp-tpl-btn" data-desc="Tea &amp; Snacks" data-cat="Food &amp; Tea" data-amt="60">Tea/Snacks</button>
-          </div>
           <div id="customHeadChips" class="chip-list" style="margin-bottom:0;margin-top:6px;"></div>
           <div id="expReceiptPreviewWrap" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -1490,7 +2252,6 @@
               <input id="expFilterTo" type="date" class="input" style="width:auto;padding:4px 8px;font-size:12px;" title="To Date">
               <button type="button" id="btnClearExpFilters" class="btn btn-secondary btn-sm">Clear Filter</button>
               <input id="expSearch" type="text" class="input" placeholder="Search..." style="width:140px;padding:5px 9px;font-size:12px;">
-              
               <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Export CSV</button>
               <button type="button" class="btn btn-secondary btn-sm print-report-btn" data-scope="expenses" data-label="Personal Expenses Report">Print Report</button>
               <button type="button" id="btnClearAllPersonalExps" class="btn btn-danger btn-sm edit-only">Clear All</button>
@@ -1574,7 +2335,6 @@
           <p style="color:var(--text-muted);margin-bottom:16px;">Create a new trip to track travelers, shared expenses, and instant settlements.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" id="btnEmptyNewTrip" class="btn btn-primary edit-only">+ Create First Trip</button>
-            
           </div>
         </div>
 
@@ -1582,30 +2342,16 @@
           <div class="card">
             <div class="card-title">
               <div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span id="tripTitleView" style="font-size:18px;font-weight:800;">Trip Name</span>
-                  <span id="tripItineraryBadge" class="badge badge-info">0 days • 0 stops</span>
-                </div>
+                <div id="tripTitleView" style="font-size:18px;font-weight:800;">Trip Name</div>
                 <div id="tripRouteView" style="font-size:12px;color:var(--text-muted);font-weight:500;"></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="btnOpenItineraryBuilder" class="btn btn-primary btn-sm edit-only">+ Build Itinerary</button>
                 <button type="button" id="btnEditTrip" class="btn btn-secondary btn-sm edit-only">Edit Trip / Travel</button>
                 <button type="button" id="btnPrintTripFull" class="btn btn-secondary btn-sm">Print Trip Report</button>
                 <button type="button" id="btnDeleteTrip" class="btn btn-danger btn-sm edit-only">Delete Trip</button>
               </div>
             </div>
             <div id="tripTransportView" class="transport-grid"></div>
-            <div id="tripBudgetBarWrap" class="trip-budget-wrap">
-              <div class="trip-budget-head">
-                <span id="tripBudgetLabel">Trip Budget: Not Set</span>
-                <div class="edit-only" style="display:flex;gap:6px;align-items:center;">
-                  <input id="tripBudgetInput" type="number" min="0" step="100" class="input" placeholder="Set Budget ₹" style="width:130px;padding:4px 8px;font-size:12px;">
-                  <button type="button" id="btnSaveTripBudget" class="btn btn-secondary btn-sm">Save</button>
-                </div>
-              </div>
-              <div class="bar-track"><div id="tripBudgetFill" class="bar-fill" style="width:0%;background:var(--success);"></div></div>
-            </div>
           </div>
 
           <div class="grid-4">
@@ -1647,8 +2393,7 @@
               <div class="card-title">
                 <span>Final Settlement (Hisab)</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" id="btnCopyItinWhatsapp" class="btn btn-secondary btn-sm">Copy Itinerary WA</button>
-                <button type="button" id="btnCopyWhatsapp" class="btn btn-secondary btn-sm">Copy for WhatsApp</button>
+                  <button type="button" id="btnCopyWhatsapp" class="btn btn-secondary btn-sm">Copy for WhatsApp</button>
                   <button type="button" class="btn btn-secondary btn-sm print-report-btn" data-scope="trips" data-label="Trip Settlement Hisab">Print Hisab</button>
                 </div>
               </div>
@@ -1765,6 +2510,11 @@
                 <input id="packItemInput" type="text" class="input" placeholder="e.g., Charger, Medicines, Clothes" required>
                 <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
               </form>
+              <div class="edit-only" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="btn btn-secondary btn-sm pack-tpl-btn" data-tpl="train">+ Train Kit</button>
+                <button type="button" class="btn btn-secondary btn-sm pack-tpl-btn" data-tpl="bus">+ Bus Kit</button>
+                <button type="button" class="btn btn-secondary btn-sm pack-tpl-btn" data-tpl="flight">+ Flight Kit</button>
+              </div>
               <div id="packListContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
             </div>
           </div>
@@ -1772,8 +2522,7 @@
           <div class="card">
             <div class="card-title">
               <span>5. Day-wise Plan / Itinerary Notes</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" id="btnOpenItineraryBuilderSec" class="btn btn-secondary btn-sm edit-only">+ Itinerary Builder</button>
+              <div style="display:flex;gap:6px;">
                 <button type="button" id="btnClearTripItinerary" class="btn btn-danger btn-sm edit-only">Clear</button>
                 <button type="button" id="btnSaveItinerary" class="btn btn-primary btn-sm edit-only">Save Plan</button>
               </div>
@@ -1956,6 +2705,7 @@
                 <option value="Card">Card</option>
               </select>
               <input id="recSearch" type="text" class="input" placeholder="Search source / note..." style="width:160px;padding:5px 9px;font-size:12px;">
+              <button type="button" id="btnExportReceiptsCsv" class="btn btn-secondary btn-sm">Export CSV</button>
               <button type="button" id="btnClearReceipts" class="btn btn-danger btn-sm edit-only">Clear All</button>
             </div>
           </div>
@@ -2110,76 +2860,6 @@
       </section>
     </div>
   </main>
-</div>
-
-<!-- MODAL: TRIP ITINERARY BUILDER -->
-<div id="itineraryModal" class="modal-backdrop hidden" style="z-index:2450;">
-  <div class="modal" style="max-width:680px;">
-    <div class="modal-head">
-      <div>
-        <h3 id="itinModalTitle">Itinerary Builder</h3>
-        <div id="itinModalSub" style="font-size:12px;color:var(--text-muted);"></div>
-      </div>
-      <button type="button" id="closeItinModal" class="btn btn-secondary btn-sm">✕</button>
-    </div>
-    <form id="itinItemForm" class="modal-section edit-only">
-      <div class="modal-section-title">Add Itinerary Stop</div>
-      <div class="form-row">
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="itinDay">Day</label>
-          <input id="itinDay" type="text" class="input" value="Day 1" placeholder="e.g., Day 1" required>
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="itinTime">Time</label>
-          <input id="itinTime" type="text" class="input" placeholder="e.g., 09:00 AM">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="itinCost">Est. Cost (₹)</label>
-          <input id="itinCost" type="number" min="0" step="1" class="input" placeholder="0">
-        </div>
-      </div>
-      <div class="form-row" style="margin-top:8px;margin-bottom:0;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="itinPlace">Place / Stop</label>
-          <input id="itinPlace" type="text" class="input" placeholder="e.g., Kashi Vishwanath" required>
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="itinActivity">Activity / Notes</label>
-          <input id="itinActivity" type="text" class="input" placeholder="e.g., Darshan &amp; breakfast">
-        </div>
-        <button type="submit" class="btn btn-primary">+ Add</button>
-      </div>
-    </form>
-    <div id="itinItemsList" style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:14px;"></div>
-    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" id="btnSyncItinToNotes" class="btn btn-secondary btn-sm edit-only">Sync to Notes Box</button>
-      <button type="button" id="closeItinModalBtn" class="btn btn-primary btn-sm">Done</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: EDIT ITINERARY STOP -->
-<div id="editItinStopModal" class="modal-backdrop hidden" style="z-index:2550;">
-  <div class="modal" style="max-width:440px;">
-    <div class="modal-head">
-      <h3>Edit Itinerary Stop</h3>
-      <button type="button" id="closeEditItinModal" class="btn btn-secondary btn-sm">✕</button>
-    </div>
-    <form id="editItinStopForm">
-      <input type="hidden" id="eisId">
-      <div class="form-row">
-        <div class="form-group"><label for="eisDay">Day</label><input id="eisDay" type="text" class="input" required></div>
-        <div class="form-group"><label for="eisTime">Time</label><input id="eisTime" type="text" class="input"></div>
-        <div class="form-group"><label for="eisCost">Est. Cost (₹)</label><input id="eisCost" type="number" min="0" step="1" class="input"></div>
-      </div>
-      <div class="form-group"><label for="eisPlace">Place / Stop</label><input id="eisPlace" type="text" class="input" required></div>
-      <div class="form-group"><label for="eisActivity">Activity / Notes</label><input id="eisActivity" type="text" class="input"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" id="cancelEditItinModal" class="btn btn-secondary">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Stop</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <!-- MODAL: NEW / EDIT TRIP -->
@@ -2545,7 +3225,7 @@
 
 <!-- QUICK LOCK PIN OVERLAY -->
 <div id="pinLockOverlay" class="pin-overlay hidden">
-  <div class="auth-card" style="max-width:340px;text-align:center;">
+  <div class="auth-card" style="max-width:340px;text-align:center;justify-self:center;">
     <div class="brand-icon" style="margin:0 auto 12px;">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
     </div>
@@ -2666,7 +3346,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function step(now) {
       var elapsed = now - startTime;
       var progress = Math.min(elapsed / ms, 1);
-      var eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      var eased = 1 - Math.pow(1 - progress, 3);
       var current = Math.round(end * eased);
       el.textContent = isCurrency ? fmt(current) : current.toLocaleString("en-IN");
       if (progress < 1) {
@@ -2782,6 +3462,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ===== State =====
   var USERS_KEY = "finlab_users_v3";
   var SESSION_KEY = "finlab_session_v3";
+  var REMEMBER_EMAIL_KEY = "spendbox_remember_email_v1";
   var users = [];
   var currentUser = null;
   var workspaceData = null;
@@ -2832,6 +3513,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.refreshSpendBoxUsers = function () {
     loadUsers();
     if (currentUser && currentUser.role === "admin") renderUsers();
+    if (typeof renderNeonExtras === "function") renderNeonExtras();
   };
   window.refreshSpendBoxWorkspace = function () {
     if (currentUser) {
@@ -2846,29 +3528,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function getWorkspaceOwnerId() {
     return currentUser.role === "viewer" && currentUser.ownerId ? currentUser.ownerId : currentUser.id;
-  }
-
-  function findLegacyWorkspaceWithTrips(currentOwnerId) {
-    var keysToTry = ["finlab_data_admin"];
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf("finlab_data_") === 0 && k !== "finlab_data_" + currentOwnerId && keysToTry.indexOf(k) === -1) {
-          keysToTry.push(k);
-        }
-      }
-    } catch (e) {}
-    for (var j = 0; j < keysToTry.length; j++) {
-      var raw = storeGet(keysToTry[j]);
-      if (!raw) continue;
-      try {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) {
-          return parsed;
-        }
-      } catch (e) {}
-    }
-    return null;
   }
 
   function loadWorkspace() {
@@ -2899,7 +3558,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!Array.isArray(t.payments)) t.payments = [];
       if (!Array.isArray(t.documents)) t.documents = [];
       if (!Array.isArray(t.packingList)) t.packingList = [];
-      if (!Array.isArray(t.itineraryItems)) t.itineraryItems = [];
       if (typeof t.itinerary !== "string") t.itinerary = "";
     });
     if (workspaceData.trips.length && !activeTripId) activeTripId = workspaceData.trips[0].id;
@@ -2943,6 +3601,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  function initRememberedEmail() {
+    var savedEmail = storeGet(REMEMBER_EMAIL_KEY);
+    if (savedEmail !== null) {
+      $("loginId").value = savedEmail;
+      $("rememberEmailCheck").checked = !!savedEmail;
+    }
+  }
+
   $("signInForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var email = $("loginId").value.trim().toLowerCase();
@@ -2957,6 +3623,12 @@ document.addEventListener("DOMContentLoaded", function () {
       showAuthMsg("Please enter a valid Email Address.", "error");
       generateCaptcha();
       return;
+    }
+
+    if ($("rememberEmailCheck") && $("rememberEmailCheck").checked) {
+      storeSet(REMEMBER_EMAIL_KEY, email);
+    } else {
+      storeSet(REMEMBER_EMAIL_KEY, "");
     }
 
     var btn = $("signInForm").querySelector('button[type="submit"]');
@@ -3058,7 +3730,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
       if (window.SpendBoxCloud && typeof window.SpendBoxCloud.registerWithoutSwitch === "function" && (window.SpendBoxCloud.isAdmin() || (currentUser && currentUser.role === "admin"))) {
-        // Admin is already signed in: create new user WITHOUT changing Admin's cloud session!
         var profileData = { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() };
         await window.SpendBoxCloud.registerWithoutSwitch(email, pass, profileData, id);
         var newUser = { id: id, name: name, phone: phone, email: email, role: role, pass: pass, ownerId: null };
@@ -3074,11 +3745,9 @@ document.addEventListener("DOMContentLoaded", function () {
         saveUsers();
         $("signUpForm").reset();
         enterApp(newUser);
-        // Save user profile metadata into their private Firestore workspace
         await window.SpendBoxCloud.pushWorkspace({
           _profile: { name: name, userId: id, phone: phone, email: email, role: role, createdAt: new Date().toISOString() }
         });
-        // Save username -> email lookup so user can login with Username + Password from any device
         if (typeof window.SpendBoxCloud.saveUsernameMapping === "function") {
           await window.SpendBoxCloud.saveUsernameMapping(id, email);
         }
@@ -3115,7 +3784,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     currentUser = u;
     storeSet(SESSION_KEY, u.id);
-    // If a normal user enters locally while Firebase Auth is still on Admin, sign out Firebase Auth so Admin data never leaks
     if (u.role !== "admin" && window.SpendBoxCloud && window.SpendBoxCloud.isAdmin && window.SpendBoxCloud.isAdmin()) {
       try { window.SpendBoxCloud.logout(); } catch (e) {}
     }
@@ -3154,6 +3822,7 @@ document.addEventListener("DOMContentLoaded", function () {
     $("authView").classList.remove("hidden");
     $("loginPass").value = "";
     $("authMsg").innerHTML = "";
+    initRememberedEmail();
     generateCaptcha();
   });
 
@@ -3199,13 +3868,20 @@ document.addEventListener("DOMContentLoaded", function () {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     $("iconSun").classList.toggle("hidden", isDark);
     $("iconMoon").classList.toggle("hidden", !isDark);
+    if ($("btnAuthTheme")) $("btnAuthTheme").textContent = isDark ? "Light" : "Theme";
     storeSet("finlab_theme_v3", isDark ? "dark" : "light");
   }
-  applyTheme(storeGet("finlab_theme_v3") || "light");
+  applyTheme(storeGet("finlab_theme_v3") || "dark");
   $("btnTheme").addEventListener("click", function () {
     var isDark = document.documentElement.getAttribute("data-theme") === "dark";
     applyTheme(isDark ? "light" : "dark");
   });
+  if ($("btnAuthTheme")) {
+    $("btnAuthTheme").addEventListener("click", function () {
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
+    });
+  }
 
   // ===== Render Functions =====
   function renderAll() {
@@ -3238,7 +3914,6 @@ document.addEventListener("DOMContentLoaded", function () {
       return s + (t.expenses || []).reduce(function (ss, x) { return ss + (Number(x.amt) || 0); }, 0);
     }, 0);
 
-    // Animated Number Counters
     animateValue($("dashSpend"), monthSpend, true, 520);
     animateValue($("dashAllSpend"), allSpend, true, 620);
     animateValue($("dashTripSpend"), tripSpend, true, 580);
@@ -3252,7 +3927,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if ($("dashModeMonthBadge")) $("dashModeMonthBadge").textContent = m;
     if ($("dashDonutMonthBadge")) $("dashDonutMonthBadge").textContent = m;
 
-    // Spending by Category Bars
     var byCat = {};
     mExps.forEach(function (e) {
       var amt = Number(e.amt) || 0;
@@ -3271,7 +3945,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }).join("") : '<div class="empty-state"><div class="empty-state-ico">' + ICONS.chart + '</div><span>Is month (' + esc(m) + ') mein koi expense nahi hai.</span></div>';
     }
 
-    // Spending by Payment Mode
     var modeTotals = { UPI: 0, Cash: 0, Card: 0, Bank: 0 };
     var modeCounts = { UPI: 0, Cash: 0, Card: 0, Bank: 0 };
     mExps.forEach(function (e) {
@@ -3301,7 +3974,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }).join("");
     }
 
-    // Donut Chart
     if ($("dashDonutChart")) {
       if (!catKeys.length || monthSpend <= 0) {
         $("dashDonutChart").innerHTML = '<div class="empty-state" style="width:100%;"><div class="empty-state-ico">' + ICONS.donut + '</div><span>Chart dekhne ke liye expense add karein.</span></div>';
@@ -3334,7 +4006,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
 
-    // Last 6 Months Trend Bar Chart
     var months = [];
     var baseDate = new Date(m + "-01T00:00:00");
     if (isNaN(baseDate.getTime())) baseDate = new Date();
@@ -3360,7 +4031,6 @@ document.addEventListener("DOMContentLoaded", function () {
       '</div>';
     }).join("");
 
-    // Trips / Tours Overview
     var allTrips = workspaceData.trips || [];
     var tfFrom = $("dashTripFrom") ? $("dashTripFrom").value : "";
     var tfTo = $("dashTripTo") ? $("dashTripTo").value : "";
@@ -3381,7 +4051,6 @@ document.addEventListener("DOMContentLoaded", function () {
           '<p style="margin:0;">Abhi tak koi trip ya tour add nahi hua hai.</p>' +
           '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">' +
             '<button type="button" class="btn btn-primary btn-sm" id="dashEmptyNewTripBtn">+ Create First Trip</button>' +
-            
           '</div>' +
         '</div>';
     } else if (!filteredTrips.length) {
@@ -3427,7 +4096,6 @@ document.addEventListener("DOMContentLoaded", function () {
     renderDashboard();
   });
 
-  // ===== Smart Dashboard Click-Through Helpers =====
   function getMonthBounds(ym) {
     var parts = (ym || monthStr()).split("-");
     var y = parseInt(parts[0], 10);
@@ -3521,42 +4189,7 @@ document.addEventListener("DOMContentLoaded", function () {
       switchTab("trips");
       return;
     }
-    if (e.target.id === "dashLoadSampleTripBtn") {
-      loadSampleTripData();
-    }
   });
-
-  function loadSamplePersonalExpenses() { return; // disabled
-
-    if (isReadOnly()) return;
-    var m = $("monthPicker").value || monthStr();
-    var stamp = Date.now();
-    var samples = [
-      { id: "e_" + stamp + "_1", date: m + "-05", cat: "Groceries/Ration", desc: "Monthly ration (Sample)", amt: 2850 },
-      { id: "e_" + stamp + "_2", date: m + "-08", cat: "Bills & Recharge", desc: "Electricity & mobile (Sample)", amt: 2179 },
-      { id: "e_" + stamp + "_3", date: m + "-12", cat: "Food & Tea", desc: "Office tea & lunch (Sample)", amt: 700 },
-      { id: "e_" + stamp + "_4", date: m + "-15", cat: "Transport", desc: "Auto & bus (Sample)", amt: 420 }
-    ];
-    workspaceData.expenses = workspaceData.expenses.concat(samples);
-    saveWorkspace();
-    renderAll();
-    showToast("4 sample expenses added for " + m + "!");
-  }
-
-  function loadSampleTripData() { return; // disabled
-
-    if (isReadOnly()) return;
-    var sample = defaultWorkspace(true).trips[0];
-    if (!sample) return;
-    sample.id = "trip_" + Date.now();
-    workspaceData.trips.push(sample);
-    activeTripId = sample.id;
-    saveWorkspace();
-    renderAll();
-    showToast("Sample Digha trip loaded!");
-  }
-
-  
 
   // ===== Expense Heads (Categories) & Filters =====
   function getExpenseHeads() {
@@ -3959,7 +4592,6 @@ document.addEventListener("DOMContentLoaded", function () {
       '</span>';
     }).join("") : '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-muted);font-size:12px;">' +
       '<span>Add travelers below to calculate splits.</span>' +
-      
       '</div>';
 
     var memOpts = trip.members.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join("");
@@ -3976,8 +4608,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<td><span class="badge badge-info">' + esc(x.paidBy) + '</span></td>' +
         '<td><strong>' + fmt(x.amt) + '</strong></td>' +
         (isReadOnly() ? '' : '<td style="white-space:nowrap;"><button type="button" class="btn btn-secondary btn-sm edit-texp" data-id="' + esc(x.id) + '" title="Edit" style="margin-right:4px;">✎</button><button type="button" class="btn btn-danger btn-sm del-texp" data-id="' + esc(x.id) + '">×</button></td>') + '</tr>';
-    }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No trip expenses yet.' +
-       '</td></tr>';
+    }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No trip expenses yet.</td></tr>';
 
     var docList = trip.documents.slice().sort(function (a, b) { return b.uploaded.localeCompare(a.uploaded); });
     $("docTableBody").innerHTML = docList.length ? docList.map(function (d) {
@@ -3993,8 +4624,7 @@ document.addEventListener("DOMContentLoaded", function () {
         '<td><strong>' + fmt(p.amt) + '</strong></td>' +
         '<td>' + esc(p.note || "-") + '</td>' +
         (isReadOnly() ? '' : '<td><button type="button" class="btn btn-danger btn-sm del-tpay" data-id="' + esc(p.id) + '">×</button></td>') + '</tr>';
-    }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No direct transfers recorded.' +
-       '</td></tr>';
+    }).join("") : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">No direct transfers recorded.</td></tr>';
 
     var mCount = trip.members.length;
     var avg = mCount > 0 ? totalExp / mCount : 0;
@@ -4152,7 +4782,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $("btnNewTrip").addEventListener("click", function () { openTripModal(null); });
   $("btnEditTrip").addEventListener("click", function () { openTripModal(getActiveTrip()); });
   $("btnEmptyNewTrip").addEventListener("click", function () { openTripModal(null); });
-  
+
   $("closeTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
   $("cancelTripModal").addEventListener("click", function () { $("tripModal").classList.add("hidden"); });
 
@@ -4195,8 +4825,7 @@ document.addEventListener("DOMContentLoaded", function () {
         retVehicle: $("tmRetVehicle").value.trim(),
         retPnr: $("tmRetPnr").value.trim(),
         retNotes: $("tmRetNotes").value.trim(),
-        members: [], expenses: [], payments: [], documents: [], packingList: [],
-        itinerary: "", itineraryItems: []
+        members: [], expenses: [], payments: [], documents: []
       };
       workspaceData.trips.push(newT);
       activeTripId = newT.id;
@@ -4246,17 +4875,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   $("tripMemberChips").addEventListener("click", function (e) {
-    if (e.target.id === "btnLoadSampleMembers" && !isReadOnly()) {
-      var trip = getActiveTrip();
-      if (!trip) return;
-      ["Dipak", "Rahul", "Amit"].forEach(function (nm) {
-        if (!trip.members.some(function (m) { return m.toLowerCase() === nm.toLowerCase(); })) trip.members.push(nm);
-      });
-      saveWorkspace();
-      renderTrips();
-      showToast("Sample members added!");
-      return;
-    }
     if (e.target.classList.contains("del-member") && !isReadOnly()) {
       var trip = getActiveTrip();
       var nm = e.target.dataset.name;
@@ -4300,23 +4918,6 @@ document.addEventListener("DOMContentLoaded", function () {
       openEditExpense("trip", e.target.dataset.id);
       return;
     }
-    if (e.target.id === "btnLoadSampleTripExps" && !isReadOnly()) {
-      var trip = getActiveTrip();
-      if (!trip) return;
-      if (!trip.members.length) { showToast("Pehle travelers add karo (ya Load Sample Members dabao)!", "info"); return; }
-      var m1 = trip.members[0];
-      var m2 = trip.members[1] || m1;
-      var d = todayStr();
-      var stamp = Date.now();
-      trip.expenses.push(
-        { id: "te_" + stamp + "_1", date: d, cat: "Ticket / Travel", desc: "Train Ticket (Sample)", amt: 1500, paidBy: m1 },
-        { id: "te_" + stamp + "_2", date: d, cat: "Food & Tea", desc: "Lunch & Tea (Sample)", amt: 600, paidBy: m2 }
-      );
-      saveWorkspace();
-      renderAll();
-      showToast("Sample trip expenses added!");
-      return;
-    }
     if (e.target.classList.contains("del-texp") && !isReadOnly()) {
       var trip = getActiveTrip();
       var id = e.target.dataset.id;
@@ -4358,16 +4959,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   $("tripPayBody").addEventListener("click", function (e) {
-    if (e.target.id === "btnLoadSampleTripPays" && !isReadOnly()) {
-      var trip = getActiveTrip();
-      if (!trip) return;
-      if (trip.members.length < 2) { showToast("Transfer ke liye kam se kam 2 travelers add karo!", "info"); return; }
-      trip.payments.push({ id: "tp_" + Date.now(), date: todayStr(), from: trip.members[1], to: trip.members[0], amt: 500, note: "UPI advance (Sample)" });
-      saveWorkspace();
-      renderTrips();
-      showToast("Sample transfer added!");
-      return;
-    }
     if (e.target.classList.contains("del-tpay") && !isReadOnly()) {
       var trip = getActiveTrip();
       var id = e.target.dataset.id;
@@ -5345,7 +5936,6 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast("About / Contact details saved!");
   });
 
-  // ===== Single Clean refreshProfile() (duplicate removed) =====
   function refreshProfile() {
     if (!currentUser) return;
     if ($("profileName")) $("profileName").value = currentUser.name || "";
@@ -5461,7 +6051,6 @@ document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll("section").forEach(function (sec) { sec.classList.remove("print-target"); });
     }, 500);
   });
-
 
   // ===== Receipts / Money Inflow =====
   function getReceiptHeads() {
@@ -5652,301 +6241,332 @@ document.addEventListener("DOMContentLoaded", function () {
   $("recFilterMode")?.addEventListener("change", renderReceipts);
   $("recSearch")?.addEventListener("input", renderReceipts);
 
-  // ===== Trip Itinerary Builder (All Trips) =====
-  function ensureTripItinerary(trip) {
-    if (!trip) return;
-    if (!Array.isArray(trip.itineraryItems)) trip.itineraryItems = [];
-    if (typeof trip.itinerary !== "string") trip.itinerary = "";
-  }
-  function formatItineraryText(trip) {
-    ensureTripItinerary(trip);
-    var items = trip.itineraryItems;
-    if (!items.length) return trip.itinerary || "";
-    var grouped = {};
-    items.forEach(function (it) {
-      var d = (it.day || "Day 1").trim();
-      if (!grouped[d]) grouped[d] = [];
-      grouped[d].push(it);
-    });
-    return Object.keys(grouped).map(function (day) {
-      var lines = grouped[day].map(function (it) {
-        var timePart = it.time ? "[" + it.time + "] " : "";
-        var costPart = Number(it.cost) > 0 ? " (" + fmt(it.cost) + ")" : "";
-        var actPart = it.activity ? " — " + it.activity : "";
-        return "  • " + timePart + (it.place || "Stop") + actPart + costPart;
-      });
-      return day + ":\n" + lines.join("\n");
-    }).join("\n\n");
-  }
-  function renderItineraryBuilder() {
-    var trip = getActiveTrip();
-    if (!trip) return;
-    ensureTripItinerary(trip);
-    if ($("itinModalTitle")) $("itinModalTitle").textContent = trip.name + " — Itinerary Builder";
-    if ($("itinModalSub")) $("itinModalSub").textContent = (trip.from || "?") + " ↔ " + (trip.to || "?");
-    var items = trip.itineraryItems;
-    var daysSet = {}, totalEst = 0;
-    items.forEach(function (it) {
-      daysSet[(it.day || "Day 1").trim().toLowerCase()] = true;
-      totalEst += Number(it.cost) || 0;
-    });
-    if ($("tripItineraryBadge")) {
-      $("tripItineraryBadge").textContent =
-        Object.keys(daysSet).length + " day(s) • " + items.length + " stop(s)" +
-        (totalEst > 0 ? " • " + fmt(totalEst) : "");
+
+  // ===== Neon Dashboard Extra Widgets =====
+  function renderNeonExtras() {
+    var recentEl = $("dashRecentTxList");
+    if (recentEl) {
+      var recent = (workspaceData.expenses || []).slice()
+        .sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); })
+        .slice(0, 4);
+      recentEl.innerHTML = recent.length ? recent.map(function (e) {
+        return '<div class="recent-tx-row">' +
+          '<span style="color:var(--text-muted);font-size:11px;">' + esc((e.date || "").slice(5)) + '</span>' +
+          '<strong>' + esc(e.desc || e.cat || "Expense") + '</strong>' +
+          '<span class="badge badge-info">' + esc(e.mode || "UPI") + '</span>' +
+          '<strong style="color:#38bdf8;">' + fmt(e.amt) + '</strong>' +
+        '</div>';
+      }).join("") : '<div style="color:var(--text-muted);font-size:12px;text-align:center;padding:12px;">No transactions yet.</div>';
     }
-    var box = $("itinItemsList");
-    if (!box) return;
-    box.innerHTML = items.length ? items.map(function (it) {
-      return '<div class="transport-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
-        '<div>' +
-          '<span class="badge badge-primary" style="margin-right:6px;">' + esc(it.day || "Day 1") + '</span>' +
-          (it.time ? '<span class="badge badge-info" style="margin-right:6px;">' + esc(it.time) + '</span>' : '') +
-          '<strong>' + esc(it.place || "Stop") + '</strong>' +
-          (Number(it.cost) > 0 ? ' <span class="badge badge-success">' + fmt(it.cost) + '</span>' : '') +
-          (it.activity ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + esc(it.activity) + '</div>' : '') +
-        '</div>' +
-        (isReadOnly() ? '' : '<button type="button" class="btn btn-danger btn-sm del-itin-item" data-id="' + esc(it.id) + '">×</button>') +
-      '</div>';
-    }).join("") : '<div class="empty-state"><span>Abhi koi stop add nahi hua. Upar se Day-wise itinerary banayein.</span></div>';
+    var ringEl = $("dashHealthRing");
+    if (ringEl) {
+      var m = $("monthPicker").value || monthStr();
+      var mSpend = (workspaceData.expenses || [])
+        .filter(function (e) { return (e.date || "").slice(0, 7) === m; })
+        .reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
+      var budget = Number(workspaceData.budget) || 20000;
+      var usedRatio = budget > 0 ? Math.min(1, mSpend / budget) : 0;
+      var score = Math.max(15, Math.min(99, Math.round((1 - usedRatio * 0.6) * 100)));
+      var r = 36, c = 2 * Math.PI * r;
+      var dash = (score / 100) * c;
+      ringEl.innerHTML =
+        '<svg width="88" height="88" viewBox="0 0 88 88">' +
+          '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="8"></circle>' +
+          '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 44 44)"></circle>' +
+        '</svg>' +
+        '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;">' + score + '%</div>';
+      if ($("dashHealthHeadline")) $("dashHealthHeadline").textContent = score >= 70 ? "You're on track!" : (score >= 45 ? "Watch spending" : "High spend alert");
+      if ($("dashHealthSub")) $("dashHealthSub").textContent = "This month: " + fmt(mSpend) + " / " + fmt(budget);
+    }
   }
-  function openItineraryModal() {
-    var trip = getActiveTrip();
-    if (!trip) { showToast("Pehle koi trip select ya create karein!", "info"); return; }
-    ensureTripItinerary(trip);
-    renderItineraryBuilder();
-    $("itineraryModal").classList.remove("hidden");
-  }
-  $("btnOpenItineraryBuilder")?.addEventListener("click", openItineraryModal);
-  $("btnOpenItineraryBuilderSec")?.addEventListener("click", openItineraryModal);
-  $("closeItinModal")?.addEventListener("click", function () { $("itineraryModal").classList.add("hidden"); });
-  $("closeItinModalBtn")?.addEventListener("click", function () { $("itineraryModal").classList.add("hidden"); });
-  $("itineraryModal")?.addEventListener("click", function (e) {
-    if (e.target === $("itineraryModal")) $("itineraryModal").classList.add("hidden");
+  $("dashViewAllTxBtn")?.addEventListener("click", function () { switchTab("expenses"); });
+  $("qtAddExp")?.addEventListener("click", function () { switchTab("expenses"); setTimeout(function () { if ($("expDesc")) $("expDesc").focus(); }, 60); });
+  $("qtAddUdhar")?.addEventListener("click", function () { switchTab("udhar"); setTimeout(function () { if ($("uPerson")) $("uPerson").focus(); }, 60); });
+  $("qtNewTrip")?.addEventListener("click", function () { switchTab("trips"); openTripModal(null); });
+  $("qtCalc")?.addEventListener("click", function () { $("btnOpenSplitCalc")?.click(); });
+  $("qtBackup")?.addEventListener("click", function () { $("btnExportJson")?.click(); });
+  $("qtPrint")?.addEventListener("click", function () {
+    var pb = document.querySelector('.print-report-btn[data-scope="dashboard"]');
+    if (pb) pb.click();
   });
-  $("itinItemForm")?.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var trip = getActiveTrip();
-    if (!trip || isReadOnly()) return;
-    ensureTripItinerary(trip);
-    trip.itineraryItems.push({
-      id: "itin_" + Date.now(),
-      day: $("itinDay").value.trim() || "Day 1",
-      time: $("itinTime").value.trim(),
-      place: $("itinPlace").value.trim(),
-      activity: $("itinActivity").value.trim(),
-      cost: Number($("itinCost").value) || 0
-    });
-    trip.itinerary = formatItineraryText(trip);
-    $("itinPlace").value = "";
-    $("itinActivity").value = "";
-    $("itinCost").value = "";
-    saveWorkspace();
-    renderItineraryBuilder();
-    renderTrips();
-    showToast("Itinerary stop added!", "success");
-  });
-  $("itinItemsList")?.addEventListener("click", function (e) {
-    var btn = e.target.closest(".del-itin-item");
-    if (!btn || isReadOnly()) return;
-    var trip = getActiveTrip();
-    if (!trip) return;
-    ensureTripItinerary(trip);
-    trip.itineraryItems = trip.itineraryItems.filter(function (x) { return x.id !== btn.dataset.id; });
-    trip.itinerary = formatItineraryText(trip);
-    saveWorkspace();
-    renderItineraryBuilder();
-    renderTrips();
-    showToast("Stop removed!");
-  });
-  $("btnSyncItinToNotes")?.addEventListener("click", function () {
-    var trip = getActiveTrip();
-    if (!trip || isReadOnly()) return;
-    ensureTripItinerary(trip);
-    trip.itinerary = formatItineraryText(trip);
-    $("tripItineraryInput").value = trip.itinerary;
-    saveWorkspace();
-    showToast("Notes box updated!", "success");
-  });
-  var _origRenderTrips = renderTrips;
-  renderTrips = function () {
-    _origRenderTrips();
-    renderItineraryBuilder();
+
+
+  // ===== Added Pro Upgrades JS (Non-destructive) =====
+  // Budget meter update inside renderNeonExtras
+  var origRenderNeonExtras = renderNeonExtras;
+  renderNeonExtras = function () {
+    origRenderNeonExtras();
+    var m = $("monthPicker") ? ($("monthPicker").value || monthStr()) : monthStr();
+    var mSpend = (workspaceData.expenses || [])
+      .filter(function (e) { return (e.date || "").slice(0, 7) === m; })
+      .reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
+    var budget = Number(workspaceData.budget) || 20000;
+    var pct = budget > 0 ? Math.round((mSpend / budget) * 100) : 0;
+    var fill = $("dashBudgetBarFill");
+    if (fill) {
+      fill.style.width = Math.min(100, pct) + "%";
+      fill.className = "budget-meter-fill" + (pct >= 100 ? " over" : (pct >= 75 ? " warn" : ""));
+    }
+    if ($("dashBudgetPctLabel")) {
+      $("dashBudgetPctLabel").textContent = pct >= 100 ? (pct + "% used (Over Budget!)") : (pct + "% of budget used");
+    }
   };
 
-  // ===== Upgrades: Itinerary Edit/Reorder, WA Copy, Budget Bar, Quick Templates, Offline Queue =====
-  function renderTripBudgetBar() {
-    var trip = getActiveTrip();
-    if (!trip || !$("tripBudgetLabel") || !$("tripBudgetFill")) return;
-    var budget = Number(trip.budget) || 0;
-    var spend = (trip.expenses || []).reduce(function (s, x) { return s + (Number(x.amt) || 0); }, 0);
-    if ($("tripBudgetInput") && document.activeElement !== $("tripBudgetInput")) {
-      $("tripBudgetInput").value = budget > 0 ? budget : "";
-    }
-    if (budget <= 0) {
-      $("tripBudgetLabel").textContent = "Trip Budget: Not Set (Spent: " + fmt(spend) + ")";
-      $("tripBudgetFill").style.width = "0%";
-      return;
-    }
-    var pct = Math.min(100, Math.round((spend / budget) * 100));
-    var over = spend > budget;
-    $("tripBudgetLabel").textContent =
-      "Budget: " + fmt(budget) + " • Spent: " + fmt(spend) + " (" + pct + "%)" + (over ? " — Over Budget!" : "");
-    $("tripBudgetFill").style.width = pct + "%";
-    $("tripBudgetFill").style.background = over ? "var(--danger)" : (pct >= 80 ? "var(--warning)" : "var(--success)");
-  }
-
-  $("btnSaveTripBudget")?.addEventListener("click", function () {
-    var trip = getActiveTrip();
-    if (!trip || isReadOnly()) return;
-    trip.budget = Math.max(0, Number($("tripBudgetInput").value) || 0);
-    saveWorkspace();
-    renderTripBudgetBar();
-    showToast("Trip budget saved!", "success");
-  });
-
-  $("btnCopyItinWhatsapp")?.addEventListener("click", function () {
-    var trip = getActiveTrip();
-    if (!trip) { showToast("No active trip selected!", "info"); return; }
-    ensureTripItinerary(trip);
-    var txt = formatItineraryText(trip) || (trip.itinerary || "No itinerary added yet.");
-    var payload = "*" + trip.name + " — Itinerary*\n" + (trip.from || "?") + " ↔ " + (trip.to || "?") + "\n----------------------\n" + txt;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(payload).then(function () { showToast("Itinerary copied for WhatsApp!", "success"); }).catch(function () { fallbackCopyText(payload); });
-    } else {
-      fallbackCopyText(payload);
-    }
-  });
-
-  // Enhance itinerary list with Move Up / Move Down / Edit buttons
-  var _origRenderItin = renderItineraryBuilder;
-  renderItineraryBuilder = function () {
-    _origRenderItin();
-    var trip = getActiveTrip();
-    if (!trip) return;
-    ensureTripItinerary(trip);
-    var items = trip.itineraryItems;
-    var box = $("itinItemsList");
-    if (!box || !items.length) return;
-    var ro = isReadOnly();
-    box.innerHTML = items.map(function (it, idx) {
-      return '<div class="transport-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
-        '<div>' +
-          '<span class="badge badge-primary" style="margin-right:6px;">' + esc(it.day || "Day 1") + '</span>' +
-          (it.time ? '<span class="badge badge-info" style="margin-right:6px;">' + esc(it.time) + '</span>' : '') +
-          '<strong>' + esc(it.place || "Stop") + '</strong>' +
-          (Number(it.cost) > 0 ? ' <span class="badge badge-success">' + fmt(it.cost) + '</span>' : '') +
-          (it.activity ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + esc(it.activity) + '</div>' : '') +
-        '</div>' +
-        (ro ? '' : '<div style="display:flex;gap:4px;flex-shrink:0;">' +
-          (idx > 0 ? '<button type="button" class="btn btn-secondary btn-sm move-itin-up" data-id="' + esc(it.id) + '" title="Move Up">↑</button>' : '') +
-          (idx < items.length - 1 ? '<button type="button" class="btn btn-secondary btn-sm move-itin-down" data-id="' + esc(it.id) + '" title="Move Down">↓</button>' : '') +
-          '<button type="button" class="btn btn-secondary btn-sm edit-itin-item" data-id="' + esc(it.id) + '" title="Edit">✎</button>' +
-          '<button type="button" class="btn btn-danger btn-sm del-itin-item" data-id="' + esc(it.id) + '">×</button>' +
-        '</div>') +
-      '</div>';
-    }).join("");
-  };
-
-  $("itinItemsList")?.addEventListener("click", function (e) {
-    var trip = getActiveTrip();
-    if (!trip || isReadOnly()) return;
-    ensureTripItinerary(trip);
-    var upBtn = e.target.closest(".move-itin-up");
-    var dnBtn = e.target.closest(".move-itin-down");
-    var edBtn = e.target.closest(".edit-itin-item");
-    if (upBtn || dnBtn) {
-      var id = (upBtn || dnBtn).dataset.id;
-      var idx = trip.itineraryItems.findIndex(function (x) { return x.id === id; });
-      var swapIdx = upBtn ? idx - 1 : idx + 1;
-      if (idx !== -1 && swapIdx >= 0 && swapIdx < trip.itineraryItems.length) {
-        var tmp = trip.itineraryItems[idx];
-        trip.itineraryItems[idx] = trip.itineraryItems[swapIdx];
-        trip.itineraryItems[swapIdx] = tmp;
-        trip.itinerary = formatItineraryText(trip);
-        saveWorkspace();
-        renderItineraryBuilder();
-        renderTrips();
-      }
-      return;
-    }
-    if (edBtn) {
-      var item = trip.itineraryItems.find(function (x) { return x.id === edBtn.dataset.id; });
-      if (!item) return;
-      $("eisId").value = item.id;
-      $("eisDay").value = item.day || "Day 1";
-      $("eisTime").value = item.time || "";
-      $("eisCost").value = item.cost || 0;
-      $("eisPlace").value = item.place || "";
-      $("eisActivity").value = item.activity || "";
-      $("editItinStopModal").classList.remove("hidden");
-    }
-  });
-
-  function closeEditItinStopModal() { $("editItinStopModal")?.classList.add("hidden"); }
-  $("closeEditItinModal")?.addEventListener("click", closeEditItinStopModal);
-  $("cancelEditItinModal")?.addEventListener("click", closeEditItinStopModal);
-  $("editItinStopForm")?.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var trip = getActiveTrip();
-    if (!trip || isReadOnly()) return;
-    ensureTripItinerary(trip);
-    var id = $("eisId").value;
-    var item = trip.itineraryItems.find(function (x) { return x.id === id; });
-    if (item) {
-      item.day = $("eisDay").value.trim() || "Day 1";
-      item.time = $("eisTime").value.trim();
-      item.cost = Number($("eisCost").value) || 0;
-      item.place = $("eisPlace").value.trim();
-      item.activity = $("eisActivity").value.trim();
-      trip.itinerary = formatItineraryText(trip);
+  $("btnSetMonthlyBudget")?.addEventListener("click", function () {
+    if (isReadOnly()) return;
+    var cur = Number(workspaceData.budget) || 20000;
+    var inp = window.prompt("Monthly Budget Amount (₹):", String(cur));
+    if (inp === null) return;
+    var val = Number(inp);
+    if (!isNaN(val) && val > 0) {
+      workspaceData.budget = val;
       saveWorkspace();
-      renderItineraryBuilder();
-      renderTrips();
-      showToast("Itinerary stop updated!", "success");
+      renderNeonExtras();
+      showToast("Monthly budget updated to " + fmt(val) + "!", "success");
     }
-    closeEditItinStopModal();
   });
 
-  var _origRenderTripsBudget = renderTrips;
-  renderTrips = function () {
-    _origRenderTripsBudget();
-    renderTripBudgetBar();
-  };
+  // Receipts CSV Export
+  $("btnExportReceiptsCsv")?.addEventListener("click", function () {
+    var rows = [["Date", "Head", "Mode", "Received From", "Note", "Amount"]];
+    (workspaceData.receipts || []).forEach(function (r) {
+      rows.push([
+        r.date || "",
+        r.head || "",
+        r.mode || "Bank",
+        '"' + String(r.from || "").replace(/"/g, '""') + '"',
+        '"' + String(r.note || "").replace(/"/g, '""') + '"',
+        Number(r.amt) || 0
+      ]);
+    });
+    var blob = new Blob([rows.map(function (r) { return r.join(","); }).join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "settle_now_receipts.csv";
+    a.click();
+    showToast("Receipts CSV exported!", "success");
+  });
 
-  // Quick Recurring Expense Templates
-  document.querySelectorAll(".exp-tpl-btn").forEach(function (btn) {
+  // Trip Packing Templates
+  var PACK_TEMPLATES = {
+    train: ["ID Proof & Train Ticket", "Power Bank & Charger", "Water Bottle & Snacks", "Light Blanket / Bedsheet", "Medicines & Basic Kit"],
+    bus: ["ID Proof & Bus Ticket", "Neck Pillow", "Earphones & Charger", "Water Bottle", "Small Towel / Wipes"],
+    flight: ["ID Proof / Boarding Pass", "Handbag Lock", "Charger & Adapter", "Medicines (Cabin Bag)", "Sunglasses & Cap"]
+  };
+  document.querySelectorAll(".pack-tpl-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      if (isReadOnly()) return;
-      var desc = btn.dataset.desc || "";
-      var cat = btn.dataset.cat || "";
-      var amt = Number(btn.dataset.amt) || 0;
-      if ($("expDesc")) $("expDesc").value = desc;
-      if ($("expAmt") && amt > 0) $("expAmt").value = amt;
-      if (cat && $("expCat")) {
-        var heads = getExpenseHeads();
-        var match = heads.find(function (h) { return h.toLowerCase() === cat.toLowerCase(); });
-        if (!match) {
-          heads.push(cat);
-          renderExpenseHeads();
-          match = cat;
+      var trip = getActiveTrip();
+      if (!trip || isReadOnly()) return;
+      var items = PACK_TEMPLATES[btn.dataset.tpl] || [];
+      if (!Array.isArray(trip.packingList)) trip.packingList = [];
+      var added = 0;
+      items.forEach(function (txt, idx) {
+        if (!trip.packingList.some(function (x) { return x.text.toLowerCase() === txt.toLowerCase(); })) {
+          trip.packingList.push({ id: "pk_" + Date.now() + "_" + idx, text: txt, done: false });
+          added++;
         }
-        $("expCat").value = match;
+      });
+      if (added > 0) {
+        saveWorkspace();
+        renderTrips();
+        showToast(added + " template item(s) added!", "success");
+      } else {
+        showToast("All items already in checklist!", "info");
       }
-      showToast("Template loaded: " + desc, "info");
     });
   });
 
-  // Offline / Online indicator toast & sync-saving pulse
-  window.addEventListener("offline", function () {
-    var b = $("cloudSyncBadge");
-    if (b) { b.textContent = "Offline (Queued)"; b.style.color = "#f59e0b"; b.classList.add("sync-saving"); }
-    showToast("You are offline. Changes are saved locally.", "info");
+  // Mobile Bottom Nav sync
+  var mobNav = $("mobileBottomNav");
+  if (mobNav) {
+    mobNav.addEventListener("click", function (e) {
+      var b = e.target.closest(".mob-nav-btn");
+      if (!b) return;
+      switchTab(b.dataset.tab);
+      mobNav.querySelectorAll(".mob-nav-btn").forEach(function (x) {
+        x.classList.toggle("active", x.dataset.tab === b.dataset.tab);
+      });
+    });
+  }
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (mobNav) {
+        mobNav.querySelectorAll(".mob-nav-btn").forEach(function (x) {
+          x.classList.toggle("active", x.dataset.tab === b.dataset.tab);
+        });
+      }
+    });
   });
-  window.addEventListener("online", function () {
-    var b = $("cloudSyncBadge");
-    if (b) { b.classList.remove("sync-saving"); }
-    showToast("Back online! Cloud sync ready.", "success");
+
+  // Neon Hover Tooltip for dashboard bars/trend/donut
+  var tipEl = $("neonTooltip");
+  document.addEventListener("mousemove", function (e) {
+    if (!tipEl) return;
+    var target = e.target.closest("[data-cat], [data-mode], [data-month]");
+    if (target && target.getAttribute("title")) {
+      tipEl.textContent = target.getAttribute("title");
+      tipEl.classList.remove("hidden");
+      tipEl.style.left = Math.min(window.innerWidth - 190, e.clientX + 12) + "px";
+      tipEl.style.top = (e.clientY - 34) + "px";
+    } else {
+      tipEl.classList.add("hidden");
+    }
+  });
+
+  // Auto-Lock Timer (5 min idle if PIN is set)
+  var idleTimer = null;
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    if (!currentUser || !storeGet("finlab_pin_v3")) return;
+    idleTimer = setTimeout(function () {
+      if (currentUser && !$("appView").classList.contains("hidden") && $("pinLockOverlay").classList.contains("hidden")) {
+        $("pinUnlockInput").value = "";
+        $("pinErrorMsg").classList.add("hidden");
+        $("pinLockOverlay").classList.remove("hidden");
+      }
+    }, 5 * 60 * 1000);
+  }
+  ["click", "keydown", "mousemove", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+
+
+  // ===== UI Upgrades v4 JS (Non-destructive) =====
+  // Collapsible Mini Sidebar
+  var appShell = document.getElementById("appView");
+  var sideBtn = $("btnToggleSidebar");
+  if (storeGet("settle_sidebar_mini_v4") === "1" && appShell) {
+    appShell.classList.add("sidebar-mini");
+  }
+  sideBtn?.addEventListener("click", function () {
+    if (!appShell) return;
+    var isMini = appShell.classList.toggle("sidebar-mini");
+    storeSet("settle_sidebar_mini_v4", isMini ? "1" : "0");
+  });
+
+  // Topbar Quick Search Pill
+  $("topbarSearchPill")?.addEventListener("click", openGlobalSearch);
+
+  // Accent Theme Switcher
+  function applyAccent(acc) {
+    var val = acc || "violet";
+    if (val === "violet") {
+      document.documentElement.removeAttribute("data-accent");
+    } else {
+      document.documentElement.setAttribute("data-accent", val);
+    }
+    document.querySelectorAll(".accent-dot").forEach(function (d) {
+      d.classList.toggle("active", d.dataset.accent === val);
+    });
+    storeSet("settle_accent_v4", val);
+  }
+  applyAccent(storeGet("settle_accent_v4") || "violet");
+  document.querySelectorAll(".accent-dot").forEach(function (dot) {
+    dot.addEventListener("click", function () {
+      applyAccent(dot.dataset.accent);
+      showToast("Accent theme: " + dot.getAttribute("aria-label"), "info");
+    });
+  });
+
+  // Compact / Comfortable Table View Toggle
+  function applyTableDensity(compact) {
+    document.body.classList.toggle("table-compact", compact);
+    var btn = $("btnTableDensity");
+    if (btn) btn.textContent = compact ? "Normal" : "Compact";
+    storeSet("settle_table_compact_v4", compact ? "1" : "0");
+  }
+  applyTableDensity(storeGet("settle_table_compact_v4") === "1");
+  $("btnTableDensity")?.addEventListener("click", function () {
+    applyTableDensity(!document.body.classList.contains("table-compact"));
+  });
+
+
+  // ===== Interactive & Visual Upgrades v6 JS (Non-destructive) =====
+
+  // 1. Login Page Typewriter Effect
+  (function () {
+    var el = document.getElementById("authTypeText");
+    if (!el) return;
+    var phrases = [
+      "Split Trip Bills Effortlessly...",
+      "Track Daily Spend & Budgets...",
+      "Settle Udhar Fast & Clean...",
+      "Offline Safe • Cloud Synced"
+    ];
+    var pIdx = 0, cIdx = 0, deleting = false;
+    function tick() {
+      var word = phrases[pIdx];
+      if (!deleting) {
+        cIdx++;
+        el.textContent = word.slice(0, cIdx);
+        if (cIdx >= word.length) {
+          deleting = true;
+          setTimeout(tick, 1400);
+          return;
+        }
+        setTimeout(tick, 62);
+      } else {
+        cIdx--;
+        el.textContent = word.slice(0, cIdx);
+        if (cIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+          setTimeout(tick, 280);
+          return;
+        }
+        setTimeout(tick, 34);
+      }
+    }
+    setTimeout(tick, 600);
+  })();
+
+  // 2. Spotlight Glow Follow on Cards (cursor-reactive)
+  document.addEventListener("mousemove", function (e) {
+    var card = e.target.closest(".card");
+    if (!card) return;
+    card.classList.add("v6-spotlight");
+    var rect = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+    card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+  }, { passive: true });
+
+  // 3. Live Net Cashflow Pill (Receipts − Personal Expenses)
+  function updateNetCashflowPill() {
+    var pill = document.getElementById("netCashflowPill");
+    if (!pill || !workspaceData) return;
+    var inflow = (workspaceData.receipts || []).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var outflow = (workspaceData.expenses || []).reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
+    var net = inflow - outflow;
+    pill.textContent = "Net: " + (net >= 0 ? "+" : "-") + fmt(Math.abs(net));
+    pill.classList.toggle("neg", net < 0);
+  }
+  var origRenderAllForV6 = renderAll;
+  renderAll = function () {
+    origRenderAllForV6();
+    updateNetCashflowPill();
+  };
+
+  // 4. Subtle Neon Confetti Burst helper
+  function burstNeonConfetti(x, y) {
+    var colors = ["#7c3aed", "#38bdf8", "#34d399", "#fbbf24", "#ec4899"];
+    for (var i = 0; i < 18; i++) {
+      var dot = document.createElement("span");
+      dot.className = "v6-confetti";
+      dot.style.left = x + "px";
+      dot.style.top = y + "px";
+      dot.style.background = colors[i % colors.length];
+      var angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+      var dist = 48 + Math.random() * 68;
+      dot.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      dot.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      dot.style.setProperty("--rot", (Math.random() * 360) + "deg");
+      document.body.appendChild(dot);
+      setTimeout(function (el) { el.remove(); }, 950, dot);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("#btnSetMonthlyBudget, #btnCopyWhatsapp, .udhar-settle-person");
+    if (btn) burstNeonConfetti(e.clientX, e.clientY);
   });
 
   // ===== Boot =====
@@ -5960,9 +6580,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if ($("calendarModal") && !$("calendarModal").classList.contains("hidden")) renderCalendarPopup();
   }
   updateLiveDateTime();
-  setInterval(function () { if (!document.hidden) updateLiveDateTime(); }, 1000);
+  setInterval(updateLiveDateTime, 1000);
 
   loadUsers();
+  initRememberedEmail();
   generateCaptcha();
   var savedId = storeGet(SESSION_KEY);
   if (savedId) {
@@ -5986,16 +6607,15 @@ document.addEventListener("DOMContentLoaded", function () {
       <button type="button" id="closeCloudModal" class="btn btn-secondary btn-sm">✕</button>
     </div>
 
-    <!-- Signed-Out View -->
     <div id="cloudSignedOutView">
       <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
-        Apne Firebase account se sign in karke <strong>Spend Box</strong> ko PC aur mobile dono par real-time live sync karo.
+        Apne Firebase account se sign in karke <strong>Settle Now</strong> ko PC aur mobile dono par real-time live sync karo.
       </p>
       <div id="cloudAuthMsg"></div>
       <form id="cloudAuthForm">
         <div class="form-group">
           <label for="cloudEmail">Email Address</label>
-          <input id="cloudEmail" type="email" class="input" placeholder="e.g., dipak.sutradhar.ac@gmail.com" required autocomplete="email">
+          <input id="cloudEmail" type="email" class="input" placeholder="e.g., dipaksutradhar37@gmail.com" required autocomplete="email">
         </div>
         <div class="form-group">
           <label for="cloudPass">Password</label>
@@ -6008,7 +6628,6 @@ document.addEventListener("DOMContentLoaded", function () {
       </form>
     </div>
 
-    <!-- Signed-In View -->
     <div id="cloudSignedInView" class="hidden">
       <div class="transport-box" style="margin-bottom:14px;">
         <div style="font-size:11px;font-weight:800;color:var(--success);text-transform:uppercase;margin-bottom:4px;">● Live Sync Active</div>
@@ -6040,7 +6659,6 @@ document.addEventListener("DOMContentLoaded", function () {
     setDoc,
     getDoc,
     deleteDoc,
-    deleteField,
     onSnapshot,
     collection,
     getDocs
@@ -6060,7 +6678,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // Sync Status Badge in Topbar (Clickable!)
   const syncBadge = document.createElement("button");
   syncBadge.type = "button";
   syncBadge.id = "cloudSyncBadge";
@@ -6083,14 +6700,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function showCloudMsg(msg, type) {
     cloudAuthMsg.innerHTML = '<div class="alert alert-' + type + '">' + msg + '</div>';
   }
-
-  function openCloudModal() {
-    cloudAuthMsg.innerHTML = "";
-    cloudModal.classList.remove("hidden");
-  }
-  function closeCloud() {
-    cloudModal.classList.add("hidden");
-  }
+  function openCloudModal() { cloudAuthMsg.innerHTML = ""; cloudModal.classList.remove("hidden"); }
+  function closeCloud() { cloudModal.classList.add("hidden"); }
 
   syncBadge.addEventListener("click", openCloudModal);
   closeCloudModal.addEventListener("click", closeCloud);
@@ -6112,24 +6723,11 @@ document.addEventListener("DOMContentLoaded", function () {
     isAdmin: () => auth.currentUser && auth.currentUser.uid === ADMIN_UID,
     async pushWorkspace(data) {
       if (!auth.currentUser || isRemoteUpdate) return;
-      if (window.__sbPushTimer) clearTimeout(window.__sbPushTimer);
-      return new Promise((resolve) => {
-        window.__sbPushTimer = setTimeout(async () => {
-          window.__sbSyncing = true;
-          try {
       try {
         syncBadge.textContent = "Cloud: Saving...";
         syncBadge.style.color = "#0ea5e9";
-        const wsDocRef = doc(db, "workspaces", auth.currentUser.uid);
-        let mergedPayload = data;
-        try {
-          const prevSnap = await getDoc(wsDocRef);
-          if (prevSnap.exists() && window.SpendBoxSafeGuard) {
-            mergedPayload = window.SpendBoxSafeGuard.mergeWorkspaceSafe(data, prevSnap.data());
-          }
-        } catch (_) {}
-        await setDoc(wsDocRef, {
-          ...mergedPayload,
+        await setDoc(doc(db, "workspaces", auth.currentUser.uid), {
+          ...data,
           _updatedAt: new Date().toISOString(),
           _email: auth.currentUser.email || ""
         }, { merge: true });
@@ -6141,12 +6739,7 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Cloud push error:", err);
         syncBadge.textContent = "Cloud: Sync Error";
         syncBadge.style.color = "#ef4444";
-      } finally {
-        window.__sbSyncing = false;
-        resolve();
       }
-        }, 350);
-      });
     },
     async pushGlobalSettings(settings) {
       if (!this.isAdmin()) return;
@@ -6155,14 +6748,9 @@ document.addEventListener("DOMContentLoaded", function () {
         _updatedAt: new Date().toISOString()
       }, { merge: true });
     },
-    async login(email, pass) {
-      return signInWithEmailAndPassword(auth, email, pass);
-    },
-    async register(email, pass) {
-      return createUserWithEmailAndPassword(auth, email, pass);
-    },
+    async login(email, pass) { return signInWithEmailAndPassword(auth, email, pass); },
+    async register(email, pass) { return createUserWithEmailAndPassword(auth, email, pass); },
     async registerWithoutSwitch(email, pass, profile, username) {
-      // Secondary Firebase App instance so creating a new user does NOT log out the Admin!
       const secName = "secReg_" + Date.now();
       const secApp = initializeApp(firebaseConfig, secName);
       const secAuth = getAuth(secApp);
@@ -6195,15 +6783,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         await signOut(secAuth);
         return cred;
-      } catch (e) {
-        throw e;
       } finally {
         try { await deleteApp(secApp); } catch (_) {}
       }
     },
-    async logout() {
-      return signOut(auth);
-    },
+    async logout() { return signOut(auth); },
     async getWorkspaceData(uid) {
       const snap = await getDoc(doc(db, "workspaces", uid));
       return snap.exists() ? snap.data() : null;
@@ -6217,12 +6801,6 @@ document.addEventListener("DOMContentLoaded", function () {
         username: username.trim(),
         _updatedAt: new Date().toISOString()
       }, { merge: true });
-    },
-    async lookupEmailByUsername(username) {
-      if (!username) return null;
-      const key = username.trim().toLowerCase();
-      const snap = await getDoc(doc(db, "usernames", key));
-      return snap.exists() ? (snap.data().email || null) : null;
     },
     async listAllWorkspaces() {
       if (!this.isAdmin()) throw new Error("Admin only");
@@ -6243,7 +6821,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (usernameToRemove) {
         try { await deleteDoc(doc(db, "usernames", String(usernameToRemove).trim().toLowerCase())); } catch (_) {}
       }
-      // Also clean up from appSettings/usersList if present
       try {
         const usersSnap = await getDoc(doc(db, "appSettings", "usersList"));
         if (usersSnap.exists()) {
@@ -6316,18 +6893,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   btnCloudPushNow.addEventListener("click", async () => {
     const localKey = getActiveLocalKey();
-    if (!localKey) { alert("Please sign in first."); return; }
+    if (!localKey) { showToast("Please sign in first.", "info"); return; }
     const raw = localStorage.getItem(localKey);
     if (!raw) return;
     try {
       await window.SpendBoxCloud.pushWorkspace(JSON.parse(raw));
-      alert("Data successfully pushed to Firebase Cloud!");
+      showToast("Data pushed to Firebase Cloud!", "success");
     } catch (e) {
-      alert("Push failed: " + e.message);
+      showToast("Push failed: " + e.message, "error");
     }
   });
 
-  // Auto-sync global users list (Dipak, etc.) so mobile always gets PC users automatically
   const USERS_KEY = "finlab_users_v3";
   let isRemoteUsersUpdate = false;
 
@@ -6341,7 +6917,6 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { console.error("Users sync error:", e); }
   }
 
-  // Listen to remote users list even before workspace update
   let unsubUsers = null;
   function startUsersSync() {
     if (unsubUsers) return;
@@ -6365,14 +6940,12 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   startUsersSync();
 
-  // Auto-sync whenever localStorage workspace OR users list updates
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, val) {
     origSetItem(key, val);
-    if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate && !window.__sbSyncing) {
+    if (key.startsWith("finlab_data_") && auth.currentUser && !isRemoteUpdate) {
       const sess = localStorage.getItem("finlab_session_v3") || "";
       const isAdm = auth.currentUser.uid === ADMIN_UID;
-      // Only push when the active app session matches the Firebase Auth role
       if ((isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) ||
           (!isAdm && sess && sess !== "admin" && sess.toLowerCase() !== "dipak")) {
         try {
@@ -6451,25 +7024,10 @@ document.addEventListener("DOMContentLoaded", function () {
       const localKey = getActiveLocalKey();
       if (!localKey) return;
       const sess = localStorage.getItem("finlab_session_v3") || "";
-      // Strict isolation: NEVER copy Admin cloud data into a non-admin local workspace key
-      if (isAdm && sess !== "admin" && sess.toLowerCase() !== "dipak") {
-        return;
-      }
-      // Strict isolation: NEVER overwrite a different user's local workspace key
-      if (!isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) {
-        return;
-      }
-      if (!snap.exists()) {
-        return;
-      }
-      let cloudData = snap.data();
-      try {
-        const prevLocalRaw = localStorage.getItem(localKey);
-        const prevLocal = prevLocalRaw ? JSON.parse(prevLocalRaw) : null;
-        if (window.SpendBoxSafeGuard) {
-          cloudData = window.SpendBoxSafeGuard.mergeWorkspaceSafe(cloudData, prevLocal);
-        }
-      } catch (_) {}
+      if (isAdm && sess !== "admin" && sess.toLowerCase() !== "dipak") return;
+      if (!isAdm && (sess === "admin" || sess.toLowerCase() === "dipak")) return;
+      if (!snap.exists()) return;
+      const cloudData = snap.data();
       isRemoteUpdate = true;
       origSetItem(localKey, JSON.stringify(cloudData));
       isRemoteUpdate = false;
@@ -6519,7 +7077,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const tbody = document.getElementById("cloudUsersTableBody");
     const badge = document.getElementById("cloudWsCountBadge");
     if (!window.SpendBoxCloud || !window.SpendBoxCloud.isAdmin()) {
-      alert("Sirf Admin account (Dipak) hi sabke workspaces dekh sakta hai.");
+      showToast("Sirf Admin account hi sabke workspaces dekh sakta hai.", "error");
       return;
     }
     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading from Firebase...</td></tr>`;
@@ -6637,8 +7195,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (btn) { btn.disabled = false; btn.textContent = "Verify & Delete"; }
     }
   });
-
-  console.log("Settle Now Firebase Cloud Bridge Ready! Admin UID:", ADMIN_UID);
 </script>
 <!-- Christmas Snowfall Overlay -->
 <canvas id="snowCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:900;"></canvas>
@@ -6649,7 +7205,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var ctx = canvas.getContext("2d");
   var flakes = [];
   var count = window.innerWidth < 768 ? 35 : 70;
-  var snowEnabled = false;
+  var snowEnabled = true;
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -6694,7 +7250,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (f.x > canvas.width) f.x = 0;
       if (f.x < 0) f.x = canvas.width;
     }
-    if (snowEnabled && !document.hidden) requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
   }
 
   var topActions = document.querySelector(".topbar-actions");
@@ -6704,7 +7260,7 @@ document.addEventListener("DOMContentLoaded", function () {
     btn.id = "btnSnowToggle";
     btn.className = "btn btn-secondary btn-sm";
     btn.title = "Toggle Snowfall";
-    btn.textContent = "Snow: OFF";
+    btn.textContent = "Snow: ON";
     btn.addEventListener("click", function () {
       snowEnabled = !snowEnabled;
       btn.textContent = snowEnabled ? "Snow: ON" : "Snow: OFF";
@@ -6714,434 +7270,20 @@ document.addEventListener("DOMContentLoaded", function () {
     topActions.prepend(btn);
   }
 
-  if (snowEnabled) requestAnimationFrame(draw);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && snowEnabled) requestAnimationFrame(draw); });
+  draw();
 })();
 </script>
 
+<!-- Hover Tooltip -->
+<div id="neonTooltip" class="neon-tooltip hidden"></div>
 
-<!-- SPEND_BOX_SAFE_SYNC_GUARD: Anti-overwrite, cloud-first merge, & safety backups -->
-<script>
-(function () {
-  var SNAPSHOT_PREFIX = "spendbox_safe_snap_";
-  var origSetItem = localStorage.setItem.bind(localStorage);
-
-  function hasNonEmptyArrays(obj) {
-    if (!obj || typeof obj !== "object") return false;
-    return ["expenses", "trips", "udhar", "memos", "receipts"].some(function (k) {
-      return Array.isArray(obj[k]) && obj[k].length > 0;
-    });
-  }
-
-  function mergeWorkspaceSafe(incoming, existing) {
-    if (!existing) return incoming;
-    if (!incoming) return existing;
-    var out = Object.assign({}, existing, incoming);
-    var keys = ["expenses", "trips", "udhar", "memos", "receipts", "heads", "receiptHeads"];
-    keys.forEach(function (k) {
-      var incArr = Array.isArray(incoming[k]) ? incoming[k] : [];
-      var exArr = Array.isArray(existing[k]) ? existing[k] : [];
-      if (incArr.length === 0 && exArr.length > 0) {
-        // Never wipe non-empty data with an empty array during sync/reinstall
-        out[k] = exArr;
-      } else if (k === "trips" && incArr.length > 0 && exArr.length > 0) {
-        var byId = {};
-        exArr.forEach(function (t) { if (t && t.id) byId[t.id] = t; });
-        incArr.forEach(function (t) {
-          if (!t || !t.id) return;
-          var prev = byId[t.id];
-          if (prev) {
-            var mergedTrip = Object.assign({}, prev, t);
-            ["members", "expenses", "payments", "documents", "packingList", "itineraryItems"].forEach(function (tk) {
-              if ((!Array.isArray(t[tk]) || t[tk].length === 0) && Array.isArray(prev[tk]) && prev[tk].length > 0) {
-                mergedTrip[tk] = prev[tk];
-              }
-            });
-            byId[t.id] = mergedTrip;
-          } else {
-            byId[t.id] = t;
-          }
-        });
-        out[k] = Object.keys(byId).map(function (id) { return byId[id]; });
-      }
-    });
-    if (incoming.about && existing.about) {
-      out.about = Object.assign({}, existing.about, incoming.about);
-    }
-    return out;
-  }
-
-  window.SpendBoxSafeGuard = {
-    mergeWorkspaceSafe: mergeWorkspaceSafe,
-    hasNonEmptyArrays: hasNonEmptyArrays,
-    saveSnapshot: function (ownerKey, data) {
-      if (!ownerKey || !hasNonEmptyArrays(data)) return;
-      try {
-        origSetItem(SNAPSHOT_PREFIX + ownerKey, JSON.stringify({
-          savedAt: new Date().toISOString(),
-          data: data
-        }));
-      } catch (e) {}
-    },
-    getSnapshot: function (ownerKey) {
-      try {
-        var raw = localStorage.getItem(SNAPSHOT_PREFIX + ownerKey);
-        if (!raw) return null;
-        var parsed = JSON.parse(raw);
-        return parsed && parsed.data ? parsed.data : null;
-      } catch (e) { return null; }
-    },
-    downloadSafetyBackup: function (reason, data) {
-      if (!hasNonEmptyArrays(data)) return;
-      try {
-        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "settle_now_safety_" + (reason || "backup") + "_" + new Date().toISOString().slice(0, 10) + ".json";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-      } catch (e) {}
-    }
-  };
-
-  // Keep a rolling safe snapshot whenever a non-empty workspace is written
-  localStorage.setItem = function (key, val) {
-    if (key && key.indexOf("finlab_data_") === 0) {
-      var owner = key.replace("finlab_data_", "");
-      try {
-        var nextObj = JSON.parse(val);
-        var prevRaw = localStorage.getItem(key);
-        var prevObj = prevRaw ? JSON.parse(prevRaw) : null;
-        if (prevObj && hasNonEmptyArrays(prevObj) && nextObj && !hasNonEmptyArrays(nextObj)) {
-          // Block accidental empty-overwrite; keep existing non-empty data
-          window.SpendBoxSafeGuard.saveSnapshot(owner, prevObj);
-          val = JSON.stringify(mergeWorkspaceSafe(nextObj, prevObj));
-        } else if (nextObj && hasNonEmptyArrays(nextObj)) {
-          window.SpendBoxSafeGuard.saveSnapshot(owner, nextObj);
-        }
-      } catch (e) {}
-    }
-    return origSetItem(key, val);
-  };
-
-  // Auto-download a JSON safety backup before Clear / Reset Data
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("#btnResetData, #btnClearAllPersonalExps, #btnClearTripExps") : null;
-    if (!btn) return;
-    var sess = localStorage.getItem("finlab_session_v3") || "";
-    if (!sess) return;
-    try {
-      var raw = localStorage.getItem("finlab_data_" + sess);
-      if (raw) window.SpendBoxSafeGuard.downloadSafetyBackup("before_clear", JSON.parse(raw));
-    } catch (err) {}
-  }, true);
-})();
-</script>
-
-<!-- Spend Box Update Reminder Popup -->
-<div id="appUpdateModal" class="modal-backdrop hidden" style="z-index:2700;">
-  <div class="modal" style="max-width:410px;text-align:center;">
-    <div class="modal-head" style="justify-content:center;position:relative;">
-      <h3 id="updTitle">Update Available</h3>
-      <button type="button" id="closeUpdModal" class="btn btn-secondary btn-sm" style="position:absolute;right:0;">&#10005;</button>
-    </div>
-    <p id="updMessage" style="font-size:13px;color:var(--text-muted);margin:10px 0 14px;line-height:1.5;">
-      Settle Now ka naya version available hai.
-    </p>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-      <button type="button" id="btnUpdLater" class="btn btn-secondary">Baad Mein</button>
-      <a id="btnUpdDownload" href="https://github.com/Dipak-3059/Spend-Box/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">Download Update</a>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  var CURRENT_APP_VERSION = "1.0.2";
-  var VERSION_URL = "https://dipak-3059.github.io/Spend-Box/version.json";
-  var DISMISS_KEY = "spendbox_upd_dismissed_v1";
-
-  function parseVer(v) {
-    return String(v || "0.0.0").split(".").map(function (n) { return parseInt(n, 10) || 0; });
-  }
-  function isNewer(remote, local) {
-    var r = parseVer(remote), l = parseVer(local);
-    for (var i = 0; i < 3; i++) {
-      if ((r[i] || 0) > (l[i] || 0)) return true;
-      if ((r[i] || 0) < (l[i] || 0)) return false;
-    }
-    return false;
-  }
-
-  function showUpdatePopup(info) {
-    var modal = document.getElementById("appUpdateModal");
-    if (!modal) return;
-    var ver = info.version || "latest";
-    var titleEl = document.getElementById("updTitle");
-    var msgEl = document.getElementById("updMessage");
-    var dlEl = document.getElementById("btnUpdDownload");
-    if (titleEl) titleEl.textContent = "Update Available (v" + ver + ")";
-    if (msgEl) msgEl.textContent = info.notes || ("Naya version v" + ver + " aa gaya hai. Releases se naya EXE/APK download karke install karein.");
-    if (dlEl && info.url) dlEl.href = info.url;
-    modal.classList.remove("hidden");
-  }
-
-  document.getElementById("closeUpdModal")?.addEventListener("click", function () {
-    document.getElementById("appUpdateModal")?.classList.add("hidden");
-  });
-  document.getElementById("btnUpdLater")?.addEventListener("click", function () {
-    document.getElementById("appUpdateModal")?.classList.add("hidden");
-  });
-
-  function checkForAppUpdate() {
-    if (!navigator.onLine) return;
-    fetch(VERSION_URL + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (!data || !data.version) return;
-        if (!isNewer(data.version, CURRENT_APP_VERSION)) return;
-        var dismissed = "";
-        try { dismissed = sessionStorage.getItem(DISMISS_KEY) || ""; } catch (e) {}
-        if (dismissed === data.version) return;
-        try { sessionStorage.setItem(DISMISS_KEY, data.version); } catch (e) {}
-        showUpdatePopup(data);
-      })
-      .catch(function () {});
-  }
-
-  setTimeout(checkForAppUpdate, 2000);
-})();
-</script>
-
-<!-- SPEND_BOX_AUTH_UPGRADE -->
-<script>
-(function () {
-  var REM_KEY = "spendbox_rem_email_v1";
-  var loginId = document.getElementById("loginId");
-  var remBox = document.getElementById("authRememberEmail");
-  var signInForm = document.getElementById("signInForm");
-  var btnAuthTheme = document.getElementById("btnAuthTheme");
-var regPass = document.getElementById("regPass");
-  var meterFill = document.getElementById("regPassMeterFill");
-  var meterText = document.getElementById("regPassStrengthText");
-
-  try {
-    var savedEmail = localStorage.getItem(REM_KEY);
-    if (savedEmail && loginId && !loginId.value) loginId.value = savedEmail;
-  } catch (e) {}
-
-  if (signInForm) {
-    signInForm.addEventListener("submit", function () {
-      try {
-        if (remBox && remBox.checked && loginId && loginId.value.trim()) {
-          localStorage.setItem(REM_KEY, loginId.value.trim().toLowerCase());
-        } else {
-          localStorage.removeItem(REM_KEY);
-        }
-      } catch (e) {}
-    });
-  }
-
-  if (btnAuthTheme) {
-    btnAuthTheme.addEventListener("click", function () {
-      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      var next = isDark ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("finlab_theme_v3", next); } catch (e) {}
-    });
-  }
-);
-  }
-
-  if (regPass && meterFill && meterText) {
-    regPass.addEventListener("input", function () {
-      var v = regPass.value || "";
-      var score = 0;
-      if (v.length >= 6) score += 1;
-      if (v.length >= 10) score += 1;
-      if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score += 1;
-      if (/[^A-Za-z0-9]/.test(v)) score += 1;
-      var pct = [0, 28, 55, 80, 100][score];
-      var color = ["#e2e8f0", "#ef4444", "#f59e0b", "#0ea5e9", "#10b981"][score];
-      var label = ["Enter password", "Weak", "Fair", "Good", "Strong"][score];
-      meterFill.style.width = pct + "%";
-      meterFill.style.background = color;
-      meterText.textContent = "Strength: " + label;
-    });
-  }
-})();
-</script>
-
-
-<!-- SPEND_BOX_CREATIVE_BG -->
-<canvas id="bgFXCanvas" aria-hidden="true"></canvas>
-<script>
-(function () {
-  var c = document.getElementById("bgFXCanvas");
-  if (!c) return;
-  var ctx = c.getContext("2d");
-  var w = 0, h = 0, t = 0;
-  var nodes = [];
-  var count = window.innerWidth < 768 ? 16 : 30;
-
-  function resize() {
-    w = c.width = window.innerWidth;
-    h = c.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  for (var i = 0; i < count; i++) {
-    nodes.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: 1.5 + Math.random() * 2.2
-    });
-  }
-
-  function frame() {
-    t += 0.008;
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle aurora ribbons
-    var g1 = ctx.createRadialGradient(
-      w * (0.2 + 0.08 * Math.sin(t)),
-      h * (0.2 + 0.06 * Math.cos(t * 0.8)),
-      20,
-      w * 0.25,
-      h * 0.25,
-      Math.max(w, h) * 0.45
-    );
-    g1.addColorStop(0, isDark ? "rgba(99,102,241,0.16)" : "rgba(79,70,229,0.10)");
-    g1.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g1;
-    ctx.fillRect(0, 0, w, h);
-
-    var g2 = ctx.createRadialGradient(
-      w * (0.82 + 0.07 * Math.cos(t * 0.7)),
-      h * (0.78 + 0.07 * Math.sin(t * 0.9)),
-      20,
-      w * 0.8,
-      h * 0.8,
-      Math.max(w, h) * 0.42
-    );
-    g2.addColorStop(0, isDark ? "rgba(16,185,129,0.13)" : "rgba(14,165,233,0.10)");
-    g2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g2;
-    ctx.fillRect(0, 0, w, h);
-
-    // Constellation mesh
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0 || n.x > w) n.vx *= -1;
-      if (n.y < 0 || n.y > h) n.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fillStyle = isDark ? "rgba(165,180,252,0.36)" : "rgba(79,70,229,0.24)";
-      ctx.fill();
-
-      for (var j = i + 1; j < nodes.length; j++) {
-        var m = nodes[j];
-        var dx = n.x - m.x, dy = n.y - m.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 135) {
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(m.x, m.y);
-          var alpha = (1 - dist / 135) * (isDark ? 0.14 : 0.09);
-          ctx.strokeStyle = isDark ? "rgba(129,140,248," + alpha + ")" : "rgba(79,70,229," + alpha + ")";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    }
-
-    if (!document.hidden && !document.body.classList.contains("auth-mode")) {
-      setTimeout(function () { requestAnimationFrame(frame); }, 42);
-    }
-  }
-  setTimeout(function () { requestAnimationFrame(frame); }, 120);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) requestAnimationFrame(frame);
-  });
-})();
-</script>
-
-
-<!-- SPEND_BOX_V1_0_3_POLISH -->
-<script>
-(function () {
-  // Online/Offline pill in auth screen
-  var authCard = document.querySelector("#authView .auth-card");
-  if (authCard && !document.getElementById("authNetBadge")) {
-    var pills = authCard.querySelector(".auth-pills");
-    if (pills) {
-      var netSpan = document.createElement("span");
-      netSpan.id = "authNetBadge";
-      netSpan.className = "auth-pill";
-      function refreshNet() {
-        netSpan.textContent = navigator.onLine ? "Cloud Ready" : "Offline Mode";
-      }
-      refreshNet();
-      window.addEventListener("online", refreshNet);
-      window.addEventListener("offline", refreshNet);
-      pills.appendChild(netSpan);
-    }
-  }
-
-  // Expose helper to save a quick JSON backup before importing a new JSON file
-  var importInput = document.getElementById("importFileInput");
-  if (importInput && !importInput.dataset.guardBound) {
-    importInput.dataset.guardBound = "1";
-    importInput.addEventListener("change", function () {
-      var sess = localStorage.getItem("finlab_session_v3") || "";
-      if (!sess || !window.SpendBoxSafeGuard) return;
-      try {
-        var raw = localStorage.getItem("finlab_data_" + sess);
-        if (raw) window.SpendBoxSafeGuard.downloadSafetyBackup("before_import", JSON.parse(raw));
-      } catch (e) {}
-    }, true);
-  }
-})();
-</script>
-
-
-<!-- SPEND_BOX_SPLIT_CONTACT_SYNC -->
-<script>
-(function () {
-  try {
-    var raw = localStorage.getItem("finlab_data_Dipak") || localStorage.getItem("finlab_data_admin");
-    if (!raw) return;
-    var parsed = JSON.parse(raw);
-    var ab = parsed && parsed.about ? parsed.about : null;
-    if (!ab) return;
-    if (ab.name && document.getElementById("splitOwnerName")) document.getElementById("splitOwnerName").textContent = ab.name;
-  } catch (e) {}
-})();
-</script>
-
-
-<!-- SPEND_BOX_AUTH_BODY_MODE -->
-<script>
-(function () {
-  function syncAuthBodyMode() {
-    var authView = document.getElementById("authView");
-    var isAuthVisible = authView && !authView.classList.contains("hidden");
-    document.body.classList.toggle("auth-mode", !!isAuthVisible);
-  }
-  syncAuthBodyMode();
-  var authView = document.getElementById("authView");
-  if (authView && typeof MutationObserver !== "undefined") {
-    new MutationObserver(syncAuthBodyMode).observe(authView, { attributes: true, attributeFilter: ["class"] });
-  }
-})();
-</script>
-
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+  <button type="button" class="mob-nav-btn active" data-tab="dashboard"><span>🏠</span><span>Home</span></button>
+  <button type="button" class="mob-nav-btn" data-tab="expenses"><span>💸</span><span>Spend</span></button>
+  <button type="button" class="mob-nav-btn" data-tab="trips"><span>✈️</span><span>Trips</span></button>
+  <button type="button" class="mob-nav-btn" data-tab="udhar"><span>🤝</span><span>Udhar</span></button>
+  <button type="button" class="mob-nav-btn" data-tab="receipts"><span>💰</span><span>Inflow</span></button>
+</nav>
 </body>
 </html>
