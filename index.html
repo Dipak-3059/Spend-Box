@@ -7288,16 +7288,17 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     const wsRef = doc(db, "workspaces", user.uid);
-    unsubWorkspace = onSnapshot(wsRef, (snap) => {
-      const sess = localStorage.getItem("finlab_session_v3") || "";
-      if (!sess) return;
+    async function applyCloudPayload(cloudData) {
+      if (!cloudData || typeof cloudData !== "object") return;
+      const sess = localStorage.getItem("finlab_session_v3") || (isAdm ? "Dipak" : "");
       const ownerId = isAdm ? "Dipak" : sess;
+      if (!ownerId) return;
       const localKey = "finlab_data_" + ownerId;
-      if (!snap.exists()) return;
-      const cloudData = snap.data() || {};
       let localObj = null;
       try { localObj = JSON.parse(localStorage.getItem(localKey) || "null"); } catch (_) {}
-
+      if (!localObj && isAdm) {
+        try { localObj = JSON.parse(localStorage.getItem("finlab_data_admin") || "null"); } catch (_) {}
+      }
       const hasLocalData = localObj && (
         (Array.isArray(localObj.expenses) && localObj.expenses.length > 0) ||
         (Array.isArray(localObj.trips) && localObj.trips.length > 0) ||
@@ -7312,51 +7313,33 @@ document.addEventListener("DOMContentLoaded", function () {
         (Array.isArray(cloudData.memos) && cloudData.memos.length > 0) ||
         (Array.isArray(cloudData.receipts) && cloudData.receipts.length > 0)
       );
-
       if (hasLocalData && !hasCloudData) {
         window.SpendBoxCloud.pushWorkspace(localObj);
         syncBadge.textContent = isAdm ? "Cloud: Admin Protected ✓" : "Cloud: Protected ✓";
         return;
       }
-      if (!hasLocalData && hasCloudData && isAdm) {
-        // Force immediate hydration on fresh APK/WebView install
-        isRemoteUpdate = true;
-        origSetItem("finlab_data_Dipak", JSON.stringify(cloudData));
-        origSetItem("finlab_data_admin", JSON.stringify(cloudData));
-        origSetItem("finlab_session_v3", "Dipak");
-        isRemoteUpdate = false;
-        if (typeof window.refreshSpendBoxWorkspace === "function") {
-          window.refreshSpendBoxWorkspace();
-        }
-        syncBadge.textContent = "Cloud: Admin Synced ✓";
-        return;
-      }
-
       const merged = Object.assign({}, localObj || {}, cloudData);
-      if (hasLocalData && (!Array.isArray(merged.expenses) || !merged.expenses.length) && localObj.expenses.length) {
-        merged.expenses = localObj.expenses;
-      }
-      if (hasLocalData && (!Array.isArray(merged.trips) || !merged.trips.length) && localObj.trips.length) {
-        merged.trips = localObj.trips;
-      }
-      if (hasLocalData && (!Array.isArray(merged.udhar) || !merged.udhar.length) && localObj.udhar.length) {
-        merged.udhar = localObj.udhar;
-      }
-      if (hasLocalData && (!Array.isArray(merged.memos) || !merged.memos.length) && localObj.memos.length) {
-        merged.memos = localObj.memos;
-      }
-      if (hasLocalData && (!Array.isArray(merged.receipts) || !merged.receipts.length) && localObj.receipts.length) {
-        merged.receipts = localObj.receipts;
-      }
-
+      ["expenses", "trips", "udhar", "memos", "receipts"].forEach((k) => {
+        if (hasLocalData && (!Array.isArray(merged[k]) || !merged[k].length) && Array.isArray(localObj[k]) && localObj[k].length) {
+          merged[k] = localObj[k];
+        }
+      });
       isRemoteUpdate = true;
       origSetItem(localKey, JSON.stringify(merged));
-      if (isAdm) origSetItem("finlab_data_admin", JSON.stringify(merged));
+      if (isAdm) {
+        origSetItem("finlab_data_admin", JSON.stringify(merged));
+        if (!localStorage.getItem("finlab_session_v3")) origSetItem("finlab_session_v3", "Dipak");
+      }
       isRemoteUpdate = false;
       if (typeof window.refreshSpendBoxWorkspace === "function") {
         window.refreshSpendBoxWorkspace();
       }
       syncBadge.textContent = isAdm ? "Cloud: Admin Synced ✓" : "Cloud: Synced ✓";
+    }
+    getDoc(wsRef).then((s) => { if (s.exists()) applyCloudPayload(s.data()); }).catch(() => {});
+    unsubWorkspace = onSnapshot(wsRef, (snap) => {
+      if (!snap.exists()) return;
+      applyCloudPayload(snap.data() || {});
     });
   });
 
