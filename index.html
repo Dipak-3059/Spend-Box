@@ -2002,7 +2002,50 @@
     display: block;
   }
 
+
+  /* ===== Bank Cards & Photo Icons (v7.4) ===== */
+  .bank-card-item {
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    border: 1.5px solid var(--border);
+  }
+  .bank-card-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: 0 8px 22px rgba(99,102,241,0.18);
+  }
+  .bank-card-item.active {
+    border-color: var(--primary) !important;
+    background: linear-gradient(135deg, rgba(99,102,241,0.16), var(--surface-alt)) !important;
+    box-shadow: 0 0 0 2px rgba(99,102,241,0.28), 0 10px 24px rgba(99,102,241,0.22);
+  }
+  .bank-icon-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .bank-icon-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    flex-shrink: 0;
+  }
+
 </style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body>
 
@@ -2195,6 +2238,7 @@
       <button type="button" class="nav-btn" data-tab="trips"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><span>Trip Planner</span></button>
       <button type="button" class="nav-btn" data-tab="udhar"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span><span>Udhar / Lent &amp; Borrowed</span></button>
       <button type="button" class="nav-btn" data-tab="memo"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span><span>Memorandum</span> <span id="memoPendingBadge" class="badge badge-warning hidden" style="margin-left:auto;font-size:10px;">0</span></button>
+      <button type="button" class="nav-btn" data-tab="banks"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span><span>Bank Accounts</span> <span id="bankCountBadge" class="badge badge-info hidden" style="margin-left:auto;font-size:10px;">0</span></button>
       <button type="button" class="nav-btn" data-tab="receipts"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M12 7v10"/><path d="m9 10 3-3 3 3"/></svg></span><span>Receipts / Inflow</span> <span id="receiptCountBadge" class="badge badge-success hidden" style="margin-left:auto;font-size:10px;">0</span></button>
       <button type="button" class="nav-btn" data-tab="profile"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></button>
       <button type="button" id="navUsers" class="nav-btn" data-tab="users"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Manage Users</span></button>
@@ -2445,6 +2489,7 @@
               </select>
               <input id="expDesc" type="text" class="input" placeholder="Description" required>
               <input id="expAmt" type="number" step="0.01" min="0.01" class="input" placeholder="Amount (₹)" required>
+              <select id="expBankAccount" class="select" title="Select Bank Account for Direct Deduction"><option value="">No Bank (Cash / Manual)</option></select>
               <label class="btn btn-secondary" style="white-space:nowrap;cursor:pointer;" title="Attach Receipt / Photo">
                 Photo
                 <input id="expPhotoInput" type="file" accept="image/*" class="hidden">
@@ -2883,6 +2928,128 @@
         </div>
       </section>
 
+      <!-- TAB: BANK ACCOUNTS & STATEMENT IMPORT -->
+      <section id="sec-banks" class="hidden">
+        <div class="grid-4" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+          <div class="card kpi-accent-indigo" style="margin:0;">
+            <div class="stat-label" id="bankKpiBalLabel">Total Bank Balance</div>
+            <div id="bankTotalBal" class="stat-value">₹0</div>
+            <div id="bankAccountsSub" class="stat-sub">0 account(s)</div>
+          </div>
+          <div class="card kpi-accent-amber" style="margin:0;">
+            <div class="stat-label">Total Bank Debits</div>
+            <div id="bankTotalDebit" class="stat-value">₹0</div>
+            <div class="stat-sub">Direct pay &amp; withdrawals</div>
+          </div>
+          <div class="card kpi-accent-emerald" style="margin:0;">
+            <div class="stat-label">Total Bank Credits</div>
+            <div id="bankTotalCredit" class="stat-value">₹0</div>
+            <div class="stat-sub">Deposits &amp; inflows</div>
+          </div>
+        </div>
+
+        <!-- TOP: SEPARATE BANK ACCOUNT CARDS / TABS -->
+        <div class="card" style="border:1.5px solid rgba(99,102,241,0.55);background:linear-gradient(135deg,rgba(99,102,241,0.08),var(--surface) 55%);">
+          <div class="card-title">
+            <span>My Bank Accounts (Click any bank to view its transactions)</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="btnShowAllBanks" class="btn btn-secondary btn-sm">All Banks</button>
+              <span class="badge badge-primary">Multi-Bank Ledger</span>
+            </div>
+          </div>
+          <div id="bankAccountsGrid" class="grid-2" style="margin-bottom:14px;"></div>
+
+          <form id="bankAccountForm" class="edit-only" style="border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">+ Add New Bank Account (with Icon / Photo)</div>
+            <div class="form-row" style="margin-bottom:0;">
+              <input id="baName" type="text" class="input" placeholder="Bank Name (e.g., SBI, HDFC, Axis)" required>
+              <input id="baHolder" type="text" class="input" placeholder="Account Holder (e.g., Dipak)">
+              <input id="baLast4" type="text" class="input" maxlength="18" placeholder="Acc No. / Last 4 (e.g., 4821)">
+              <input id="baBal" type="number" step="0.01" class="input" placeholder="Opening Balance (₹)" required>
+              <label class="btn btn-secondary" style="white-space:nowrap;cursor:pointer;" title="Upload Bank Icon / Photo">
+                Bank Icon
+                <input id="baPhotoInput" type="file" accept="image/*" class="hidden">
+              </label>
+              <button type="submit" class="btn btn-primary">+ Add Bank</button>
+            </div>
+            <div id="baPhotoPreviewWrap" class="hidden" style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+              <img id="baPhotoPreviewImg" alt="Bank Icon" class="bank-icon-img">
+              <span style="font-size:12px;color:var(--text-muted);">Bank icon ready</span>
+              <button type="button" id="btnClearBaPhoto" class="btn btn-danger btn-sm">Remove</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- DIRECT BANK STATEMENT IMPORT (PDF / EXCEL / CSV / JSON) -->
+        <div class="card edit-only" style="border:1.5px solid rgba(14,165,233,0.55);background:linear-gradient(135deg,rgba(14,165,233,0.08),var(--surface) 55%);">
+          <div class="card-title">
+            <span>Direct Bank Statement Import (PDF / Excel / CSV / JSON)</span>
+            <span class="badge badge-info">Auto-Parse &amp; Deduct</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin:0;">
+              <label for="stmtBankSelect">Target Bank Account</label>
+              <select id="stmtBankSelect" class="select"></select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="stmtFileInput">Statement File (.pdf, .xlsx, .xls, .csv, .json)</label>
+              <input id="stmtFileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.tsv,.txt,.json" class="input">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="stmtSyncExpensesCheck" style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 0;">
+                <input id="stmtSyncExpensesCheck" type="checkbox"> Also add Debits to Personal Expenses
+              </label>
+            </div>
+          </div>
+          <div id="stmtStatusNote" style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+            Supports Excel (.xlsx/.xls), text-based PDF statements, CSV/TSV &amp; JSON. Always preview before importing.
+          </div>
+          <div id="stmtPreviewWrap" class="hidden" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span id="stmtPreviewBadge" class="badge badge-warning">0 rows parsed</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="btnCancelStmtImport" class="btn btn-secondary btn-sm">Clear Preview</button>
+                <button type="button" id="btnConfirmStmtImport" class="btn btn-primary btn-sm">Import Statement &amp; Update Balance</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+                <tbody id="stmtPreviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SELECTED BANK / ALL BANKS TRANSACTION LEDGER -->
+        <div class="card">
+          <div class="card-title">
+            <span id="bankTxHeading">Bank Statement &amp; Direct Pay History</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="bankFilterAcc" class="select" style="width:auto;padding:5px 9px;font-size:12px;">
+                <option value="">All Banks</option>
+              </select>
+              <select id="bankFilterType" class="select" style="width:auto;padding:5px 9px;font-size:12px;">
+                <option value="">All Entries</option>
+                <option value="debit">Debit (Paid)</option>
+                <option value="credit">Credit (Received)</option>
+              </select>
+              <input id="bankTxSearch" type="text" class="input" placeholder="Search narration..." style="width:160px;padding:5px 9px;font-size:12px;">
+              <button type="button" id="btnExportBankExcel" class="btn btn-secondary btn-sm">Export Excel</button>
+              <button type="button" id="btnExportBankPdf" class="btn btn-primary btn-sm">Export PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Bank Account</th><th>Type</th><th>Description</th><th>Amount</th><th class="edit-only">Action</th></tr>
+              </thead>
+              <tbody id="bankTxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: RECEIPTS / MONEY INFLOW -->
       <section id="sec-receipts" class="hidden">
         <div class="grid-4" style="grid-template-columns:repeat(4,minmax(0,1fr));">
@@ -2926,6 +3093,7 @@
                 <option value="UPI">UPI</option>
                 <option value="Card">Card</option>
               </select>
+              <select id="recBankAccount" class="select" title="Select Bank Account for Direct Credit"><option value="">No Bank (Cash / Manual)</option></select>
               <input id="recFrom" type="text" class="input" placeholder="Received From (Kisse aaya)" required>
               <input id="recAmt" type="number" step="0.01" min="0.01" class="input" placeholder="Amount (₹)" required>
             </div>
@@ -3783,7 +3951,9 @@ document.addEventListener("DOMContentLoaded", function () {
            (Array.isArray(obj.trips) && obj.trips.length > 0) ||
            (Array.isArray(obj.udhar) && obj.udhar.length > 0) ||
            (Array.isArray(obj.memos) && obj.memos.length > 0) ||
-           (Array.isArray(obj.receipts) && obj.receipts.length > 0);
+           (Array.isArray(obj.receipts) && obj.receipts.length > 0) ||
+           (Array.isArray(obj.bankAccounts) && obj.bankAccounts.length > 0) ||
+           (Array.isArray(obj.bankTransactions) && obj.bankTransactions.length > 0);
   }
   function loadWorkspace() {
     var ownerId = getWorkspaceOwnerId();
@@ -3814,6 +3984,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!Array.isArray(workspaceData.heads)) workspaceData.heads = [];
     if (!Array.isArray(workspaceData.receipts)) workspaceData.receipts = [];
     if (!Array.isArray(workspaceData.receiptHeads)) workspaceData.receiptHeads = ["Salary", "Refund", "Gift / Inflow"];
+    if (!Array.isArray(workspaceData.bankAccounts)) workspaceData.bankAccounts = [];
+    if (!Array.isArray(workspaceData.bankTransactions)) workspaceData.bankTransactions = [];
     workspaceData.trips.forEach(function (t) {
       if (t.goMode === undefined && t.mode !== undefined) t.goMode = t.mode;
       if (t.goVehicle === undefined && t.vehicle !== undefined) t.goVehicle = t.vehicle;
@@ -4101,6 +4273,7 @@ document.addEventListener("DOMContentLoaded", function () {
     trips: ["Group Trips", "Itineraries, shared expenses & instant settlements"],
     udhar: ["Udhar / Lent & Borrowed", "Track money lent or borrowed with due dates & status"],
     memo: ["Memorandum (Quick Notes)", "Jot down quick rough entries now & move to main entry later"],
+    banks: ["Bank Accounts & Statements", "Manage multiple bank accounts, direct deductions & statement imports"],
     receipts: ["Receipts / Money Inflow", "Track salary, cash, bank transfers & who paid you"],
     users: ["Manage Users", "Create Viewer (Read-Only), Guest, or Admin accounts"],
     profile: ["My Profile", "Update your name and profile photo"],
@@ -4110,7 +4283,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".nav-btn[data-tab]").forEach(function (b) {
       b.classList.toggle("active", b.dataset.tab === tab);
     });
-    ["dashboard", "expenses", "trips", "udhar", "memo", "receipts", "users", "profile", "about"].forEach(function (t) {
+    ["dashboard", "expenses", "trips", "udhar", "memo", "banks", "receipts", "users", "profile", "about"].forEach(function (t) {
       var sec = $("sec-" + t);
       if (t === tab) {
         sec.classList.remove("hidden");
@@ -4158,6 +4331,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderTrips();
     renderUdhar();
     renderMemos();
+    renderBankAccounts();
     renderReceipts();
     renderAbout();
     updateBackupBadge();
@@ -4741,15 +4915,25 @@ document.addEventListener("DOMContentLoaded", function () {
   $("expenseForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (isReadOnly()) return;
+    var expId = "e_" + Date.now();
+    var expAmtVal = Number($("expAmt").value);
+    var expDescVal = $("expDesc").value.trim();
+    var expDateVal = $("expDate").value;
+    var expModeVal = $("expMode").value || "UPI";
+    var linkedBankId = $("expBankAccount") ? ($("expBankAccount").value || "") : "";
     workspaceData.expenses.push({
-      id: "e_" + Date.now(),
-      date: $("expDate").value,
+      id: expId,
+      date: expDateVal,
       cat: $("expCat").value,
-      mode: $("expMode").value || "UPI",
-      desc: $("expDesc").value.trim(),
-      amt: Number($("expAmt").value),
+      mode: expModeVal,
+      desc: expDescVal,
+      amt: expAmtVal,
+      bankAccountId: linkedBankId,
       photo: pendingExpPhoto || ""
     });
+    if (linkedBankId && typeof applyBankDebitForExpense === "function") {
+      applyBankDebitForExpense(linkedBankId, expAmtVal, expDescVal + " (" + expModeVal + ")", expDateVal, expId);
+    }
     saveWorkspace();
     $("expDesc").value = "";
     $("expAmt").value = "";
@@ -4774,6 +4958,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var item = workspaceData.expenses.find(function (x) { return x.id === id; });
       var label = item ? ('"' + item.desc + '" (' + fmt(item.amt) + ')') : "this expense";
       showConfirm("Delete Expense?", "Kya aap " + label + " ko delete karna chahte hain?", "Yes, Delete", function () {
+        if (item && item.bankAccountId && typeof refundBankDebitForExpense === "function") {
+          refundBankDebitForExpense(item.bankAccountId, Number(item.amt) || 0, id);
+        }
         workspaceData.expenses = workspaceData.expenses.filter(function (x) { return x.id !== id; });
         saveWorkspace();
         renderAll();
@@ -6465,20 +6652,43 @@ document.addEventListener("DOMContentLoaded", function () {
     e.preventDefault();
     if (isReadOnly()) return;
     if (!Array.isArray(workspaceData.receipts)) workspaceData.receipts = [];
+    var recId = "rec_" + Date.now();
+    var recDateVal = $("recDate").value || todayStr();
+    var recModeVal = $("recMode").value || "Bank";
+    var recFromVal = $("recFrom").value.trim();
+    var recAmtVal = Number($("recAmt").value);
+    var linkedBankId = $("recBankAccount") ? ($("recBankAccount").value || "") : "";
     workspaceData.receipts.push({
-      id: "rec_" + Date.now(),
-      date: $("recDate").value || todayStr(),
+      id: recId,
+      date: recDateVal,
       head: $("recHead").value || "Inflow",
-      mode: $("recMode").value || "Bank",
-      from: $("recFrom").value.trim(),
+      mode: recModeVal,
+      from: recFromVal,
       note: $("recNote").value.trim(),
-      amt: Number($("recAmt").value)
+      amt: recAmtVal,
+      bankAccountId: linkedBankId
     });
+    if (linkedBankId && typeof findBankById === "function") {
+      var bank = findBankById(linkedBankId);
+      if (bank) {
+        bank.balance = (Number(bank.balance) || 0) + recAmtVal;
+        getBankTransactions().push({
+          id: "btx_rec_" + Date.now(),
+          bankId: bank.id,
+          type: "credit",
+          date: recDateVal,
+          desc: "Receipt from " + recFromVal + " (" + recModeVal + ")",
+          amt: recAmtVal,
+          source: "receipt",
+          receiptId: recId
+        });
+      }
+    }
     $("recFrom").value = "";
     $("recNote").value = "";
     $("recAmt").value = "";
     saveWorkspace();
-    renderReceipts();
+    renderAll();
     showToast("Receipt saved!", "success");
   });
 
@@ -6488,9 +6698,15 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!dbBtn) return;
     var id = dbBtn.dataset.id;
     showConfirm("Delete Receipt?", "Kya aap yeh receipt delete karna chahte hain?", "Yes, Delete", function () {
+      var rItem = (workspaceData.receipts || []).find(function (x) { return x.id === id; });
+      if (rItem && rItem.bankAccountId && typeof findBankById === "function") {
+        var b = findBankById(rItem.bankAccountId);
+        if (b) b.balance = (Number(b.balance) || 0) - (Number(rItem.amt) || 0);
+        workspaceData.bankTransactions = getBankTransactions().filter(function (t) { return t.receiptId !== id; });
+      }
       workspaceData.receipts = (workspaceData.receipts || []).filter(function (x) { return x.id !== id; });
       saveWorkspace();
-      renderReceipts();
+      renderAll();
       showToast("Receipt deleted!");
     });
   });
@@ -6835,6 +7051,611 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("#btnSetMonthlyBudget, #btnCopyWhatsapp, .udhar-settle-person");
     if (btn) burstNeonConfetti(e.clientX, e.clientY);
+  });
+
+
+  // ===== Bank Accounts, Photo Icons, Specific View & PDF/Excel Import (v7.4) =====
+  var pendingStmtRows = [];
+  var pendingBankPhoto = "";
+  var selectedBankId = "";
+
+  function getBankAccounts() {
+    if (!Array.isArray(workspaceData.bankAccounts)) workspaceData.bankAccounts = [];
+    return workspaceData.bankAccounts;
+  }
+  function getBankTransactions() {
+    if (!Array.isArray(workspaceData.bankTransactions)) workspaceData.bankTransactions = [];
+    return workspaceData.bankTransactions;
+  }
+  function findBankById(id) {
+    return getBankAccounts().find(function (b) { return b.id === id; }) || null;
+  }
+  function bankIconMarkup(b) {
+    if (b && b.photo) {
+      return '<img class="bank-icon-img" src="' + b.photo + '" alt="' + esc(b.name) + '">';
+    }
+    var letter = (b && b.name ? b.name : "B").trim().charAt(0).toUpperCase();
+    return '<span class="bank-icon-fallback">' + esc(letter) + '</span>';
+  }
+
+  function populateBankDropdowns() {
+    var banks = getBankAccounts();
+    var recSel = $("recBankAccount");
+    if (recSel) {
+      var prevRec = recSel.value;
+      recSel.innerHTML = '<option value="">No Bank (Cash / Manual)</option>' + banks.map(function (b) {
+        return '<option value="' + esc(b.id) + '">' + esc(b.name) + (b.last4 ? ' (••' + esc(b.last4.slice(-4)) + ')' : '') + ' — ' + fmt(b.balance) + '</option>';
+      }).join("");
+      if (prevRec && banks.some(function (b) { return b.id === prevRec; })) recSel.value = prevRec;
+    }
+    var expSel = $("expBankAccount");
+    if (expSel) {
+      var prevExp = expSel.value;
+      expSel.innerHTML = '<option value="">No Bank (Cash / Manual)</option>' + banks.map(function (b) {
+        return '<option value="' + esc(b.id) + '">' + esc(b.name) + (b.last4 ? ' (••' + esc(b.last4.slice(-4)) + ')' : '') + ' — ' + fmt(b.balance) + '</option>';
+      }).join("");
+      if (prevExp && banks.some(function (b) { return b.id === prevExp; })) expSel.value = prevExp;
+    }
+    var stmtSel = $("stmtBankSelect");
+    if (stmtSel) {
+      var prevStmt = stmtSel.value || selectedBankId;
+      stmtSel.innerHTML = banks.length
+        ? banks.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.name) + (b.last4 ? ' (••' + esc(b.last4.slice(-4)) + ')' : '') + '</option>'; }).join("")
+        : '<option value="">-- Add a Bank Account First --</option>';
+      if (prevStmt && banks.some(function (b) { return b.id === prevStmt; })) stmtSel.value = prevStmt;
+    }
+    var filterSel = $("bankFilterAcc");
+    if (filterSel) {
+      var targetF = selectedBankId || filterSel.value;
+      filterSel.innerHTML = '<option value="">All Banks</option>' + banks.map(function (b) {
+        return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>';
+      }).join("");
+      if (targetF && banks.some(function (b) { return b.id === targetF; })) filterSel.value = targetF;
+      else filterSel.value = "";
+    }
+  }
+
+  window.applyBankDebitForExpense = function (bankId, amt, desc, date, expenseId) {
+    var bank = findBankById(bankId);
+    if (!bank) return;
+    var val = Number(amt) || 0;
+    bank.balance = (Number(bank.balance) || 0) - val;
+    getBankTransactions().push({
+      id: "btx_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      bankId: bank.id,
+      type: "debit",
+      date: date || todayStr(),
+      desc: desc || "Personal Expense",
+      amt: val,
+      source: "expense",
+      expenseId: expenseId || ""
+    });
+  };
+
+  window.refundBankDebitForExpense = function (bankId, amt, expenseId) {
+    var bank = findBankById(bankId);
+    if (bank) bank.balance = (Number(bank.balance) || 0) + (Number(amt) || 0);
+    if (expenseId) {
+      workspaceData.bankTransactions = getBankTransactions().filter(function (t) { return t.expenseId !== expenseId; });
+    }
+  };
+
+  function renderBankAccounts() {
+    populateBankDropdowns();
+    var banks = getBankAccounts();
+    var txs = getBankTransactions();
+    if (selectedBankId && !findBankById(selectedBankId)) selectedBankId = "";
+    var activeBank = selectedBankId ? findBankById(selectedBankId) : null;
+    var kpiTxs = activeBank ? txs.filter(function (t) { return t.bankId === activeBank.id; }) : txs;
+
+    var totalBal = activeBank
+      ? (Number(activeBank.balance) || 0)
+      : banks.reduce(function (s, b) { return s + (Number(b.balance) || 0); }, 0);
+    var totalDebit = kpiTxs.filter(function (t) { return t.type === "debit"; }).reduce(function (s, t) { return s + (Number(t.amt) || 0); }, 0);
+    var totalCredit = kpiTxs.filter(function (t) { return t.type === "credit"; }).reduce(function (s, t) { return s + (Number(t.amt) || 0); }, 0);
+
+    if ($("bankKpiBalLabel")) $("bankKpiBalLabel").textContent = activeBank ? (activeBank.name + " Balance") : "Total Bank Balance";
+    if ($("bankTotalBal")) $("bankTotalBal").textContent = fmt(totalBal);
+    if ($("bankAccountsSub")) $("bankAccountsSub").textContent = activeBank
+      ? (kpiTxs.length + " transaction(s)")
+      : (banks.length + " account(s)");
+    if ($("bankTotalDebit")) $("bankTotalDebit").textContent = fmt(totalDebit);
+    if ($("bankTotalCredit")) $("bankTotalCredit").textContent = fmt(totalCredit);
+    if ($("bankTxHeading")) $("bankTxHeading").textContent = activeBank
+      ? (activeBank.name + " — Transactions & Statement History")
+      : "Bank Statement & Direct Pay History (All Banks)";
+    if ($("bankCountBadge")) {
+      $("bankCountBadge").textContent = banks.length;
+      $("bankCountBadge").classList.toggle("hidden", banks.length === 0);
+    }
+
+    if ($("bankAccountsGrid")) {
+      $("bankAccountsGrid").innerHTML = banks.length ? banks.map(function (b) {
+        var isActive = selectedBankId === b.id;
+        var bTxCount = txs.filter(function (t) { return t.bankId === b.id; }).length;
+        return '<div class="transport-box bank-card-item' + (isActive ? ' active' : '') + '" data-bank-id="' + esc(b.id) + '" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
+          '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+            bankIconMarkup(b) +
+            '<div style="min-width:0;">' +
+              '<strong style="font-size:15px;">' + esc(b.name) + '</strong>' +
+              (b.last4 ? ' <span class="badge badge-info">••' + esc(b.last4.slice(-4)) + '</span>' : '') +
+              '<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">' + esc(b.holder || "Primary Account") + ' • ' + bTxCount + ' tx</div>' +
+              '<div style="font-size:18px;font-weight:800;color:var(--success);margin-top:4px;">' + fmt(b.balance) + '</div>' +
+            '</div>' +
+          '</div>' +
+          (isReadOnly() ? '' : '<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">' +
+            '<label class="btn btn-secondary btn-sm bank-photo-lbl" style="cursor:pointer;margin:0;text-align:center;" title="Change Bank Icon">Icon<input type="file" accept="image/*" class="hidden bank-photo-change" data-id="' + esc(b.id) + '"></label>' +
+            '<button type="button" class="btn btn-secondary btn-sm bank-adjust-btn" data-id="' + esc(b.id) + '">Adjust</button>' +
+            '<button type="button" class="btn btn-danger btn-sm bank-del-btn" data-id="' + esc(b.id) + '">Delete</button>' +
+          '</div>') +
+        '</div>';
+      }).join("") : '<div class="empty-state" style="grid-column:1 / -1;"><span>Abhi koi bank account add nahi hua hai. Neeche form se apna pehla bank add karein.</span></div>';
+    }
+
+    var fAcc = $("bankFilterAcc") ? $("bankFilterAcc").value : selectedBankId;
+    var fType = $("bankFilterType") ? $("bankFilterType").value : "";
+    var q = ($("bankTxSearch") ? $("bankTxSearch").value : "").trim().toLowerCase();
+    var filtered = txs.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    if (fAcc) filtered = filtered.filter(function (t) { return t.bankId === fAcc; });
+    if (fType) filtered = filtered.filter(function (t) { return t.type === fType; });
+    if (q) filtered = filtered.filter(function (t) { return ((t.desc || "") + " " + (t.date || "")).toLowerCase().includes(q); });
+
+    if ($("bankTxTableBody")) {
+      $("bankTxTableBody").innerHTML = filtered.length ? filtered.map(function (t) {
+        var b = findBankById(t.bankId);
+        var isDeb = t.type === "debit";
+        return '<tr>' +
+          '<td>' + esc(t.date || "-") + '</td>' +
+          '<td><span class="badge badge-primary">' + esc(b ? b.name : "Bank") + '</span></td>' +
+          '<td><span class="badge ' + (isDeb ? 'badge-danger' : 'badge-success') + '">' + (isDeb ? 'Debit' : 'Credit') + '</span></td>' +
+          '<td>' + esc(t.desc || "-") + '</td>' +
+          '<td><strong style="color:' + (isDeb ? 'var(--danger)' : 'var(--success)') + ';">' + (isDeb ? '- ' : '+ ') + fmt(t.amt) + '</strong></td>' +
+          (isReadOnly() ? '' : '<td><button type="button" class="btn btn-danger btn-sm bank-tx-del" data-id="' + esc(t.id) + '">×</button></td>') +
+        '</tr>';
+      }).join("") : '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;">No bank transactions yet.</td></tr>';
+    }
+  }
+
+  // Bank Photo upload for new bank
+  $("baPhotoInput")?.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    readPhoto(f, function (dataUrl) {
+      if (!dataUrl) return;
+      pendingBankPhoto = dataUrl;
+      if ($("baPhotoPreviewImg")) $("baPhotoPreviewImg").src = dataUrl;
+      if ($("baPhotoPreviewWrap")) $("baPhotoPreviewWrap").classList.remove("hidden");
+    });
+  });
+  $("btnClearBaPhoto")?.addEventListener("click", function () {
+    pendingBankPhoto = "";
+    if ($("baPhotoInput")) $("baPhotoInput").value = "";
+    if ($("baPhotoPreviewWrap")) $("baPhotoPreviewWrap").classList.add("hidden");
+  });
+
+  $("btnShowAllBanks")?.addEventListener("click", function () {
+    selectedBankId = "";
+    if ($("bankFilterAcc")) $("bankFilterAcc").value = "";
+    renderBankAccounts();
+  });
+
+  $("bankAccountForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    var name = $("baName").value.trim();
+    var bal = Number($("baBal").value);
+    if (!name || isNaN(bal)) return;
+    var newId = "bank_" + Date.now();
+    getBankAccounts().push({
+      id: newId,
+      name: name,
+      holder: $("baHolder").value.trim(),
+      last4: $("baLast4").value.trim(),
+      balance: bal,
+      photo: pendingBankPhoto || ""
+    });
+    selectedBankId = newId;
+    pendingBankPhoto = "";
+    if ($("baPhotoInput")) $("baPhotoInput").value = "";
+    if ($("baPhotoPreviewWrap")) $("baPhotoPreviewWrap").classList.add("hidden");
+    $("bankAccountForm").reset();
+    saveWorkspace();
+    renderBankAccounts();
+    showToast("Bank account added!", "success");
+  });
+
+  $("bankAccountsGrid")?.addEventListener("change", function (e) {
+    if (e.target.classList.contains("bank-photo-change")) {
+      if (isReadOnly()) return;
+      var bid = e.target.dataset.id;
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      readPhoto(f, function (dataUrl) {
+        if (!dataUrl) return;
+        var b = findBankById(bid);
+        if (!b) return;
+        b.photo = dataUrl;
+        saveWorkspace();
+        renderBankAccounts();
+        showToast("Bank icon updated!", "success");
+      });
+    }
+  });
+
+  $("bankAccountsGrid")?.addEventListener("click", function (e) {
+    if (e.target.closest(".bank-photo-lbl") || e.target.classList.contains("bank-photo-change")) return;
+    var adjBtn = e.target.closest(".bank-adjust-btn");
+    if (adjBtn && !isReadOnly()) {
+      var b = findBankById(adjBtn.dataset.id);
+      if (!b) return;
+      var inp = window.prompt("New balance for " + b.name + " (₹):", String(Number(b.balance) || 0));
+      if (inp === null) return;
+      var val = Number(inp);
+      if (isNaN(val)) { showToast("Invalid amount!", "error"); return; }
+      b.balance = val;
+      saveWorkspace();
+      renderBankAccounts();
+      showToast("Bank balance updated!", "success");
+      return;
+    }
+    var delBtn = e.target.closest(".bank-del-btn");
+    if (delBtn && !isReadOnly()) {
+      var id = delBtn.dataset.id;
+      showConfirm("Delete Bank Account?", "Kya aap is bank account ko delete karna chahte hain?", "Yes, Delete", function () {
+        workspaceData.bankAccounts = getBankAccounts().filter(function (x) { return x.id !== id; });
+        if (selectedBankId === id) selectedBankId = "";
+        saveWorkspace();
+        renderBankAccounts();
+        showToast("Bank account deleted!");
+      });
+      return;
+    }
+    var card = e.target.closest(".bank-card-item");
+    if (card) {
+      selectedBankId = card.dataset.bankId || "";
+      if ($("bankFilterAcc")) $("bankFilterAcc").value = selectedBankId;
+      if ($("stmtBankSelect") && selectedBankId) $("stmtBankSelect").value = selectedBankId;
+      renderBankAccounts();
+      var txCard = $("bankTxTableBody") && $("bankTxTableBody").closest(".card");
+      if (txCard && txCard.scrollIntoView) txCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  $("bankTxTableBody")?.addEventListener("click", function (e) {
+    if (isReadOnly()) return;
+    var btn = e.target.closest(".bank-tx-del");
+    if (!btn) return;
+    var id = btn.dataset.id;
+    workspaceData.bankTransactions = getBankTransactions().filter(function (x) { return x.id !== id; });
+    saveWorkspace();
+    renderBankAccounts();
+    showToast("Entry removed!");
+  });
+
+  $("bankFilterAcc")?.addEventListener("change", function () {
+    selectedBankId = this.value || "";
+    renderBankAccounts();
+  });
+  $("bankFilterType")?.addEventListener("change", renderBankAccounts);
+  $("bankTxSearch")?.addEventListener("input", renderBankAccounts);
+
+  function getFilteredBankStatementRows() {
+    var fAcc = $("bankFilterAcc") ? $("bankFilterAcc").value : selectedBankId;
+    var fType = $("bankFilterType") ? $("bankFilterType").value : "";
+    var q = ($("bankTxSearch") ? $("bankTxSearch").value : "").trim().toLowerCase();
+    var bank = fAcc ? findBankById(fAcc) : null;
+    var txs = getBankTransactions().slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    if (fAcc) txs = txs.filter(function (t) { return t.bankId === fAcc; });
+    if (fType) txs = txs.filter(function (t) { return t.type === fType; });
+    if (q) txs = txs.filter(function (t) { return ((t.desc || "") + " " + (t.date || "")).toLowerCase().includes(q); });
+    return { bank: bank, fAcc: fAcc, rows: txs };
+  }
+
+  function exportBankStatementExcel() {
+    var info = getFilteredBankStatementRows();
+    var bank = info.bank;
+    var rows = info.rows;
+    var bankTitle = bank ? bank.name : "All Bank Accounts";
+    var accSuffix = bank && bank.last4 ? ("••" + String(bank.last4).slice(-4)) : "";
+    var totalDr = rows.filter(function (r) { return r.type === "debit"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var totalCr = rows.filter(function (r) { return r.type === "credit"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var closingBal = bank ? (Number(bank.balance) || 0) : (totalCr - totalDr);
+    var safeSlug = bankTitle.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "bank_statement";
+
+    if (typeof XLSX !== "undefined") {
+      var aoa = [
+        [bankTitle + (accSuffix ? " (" + accSuffix + ")" : "") + " — Account Statement"],
+        ["Account Holder", (bank && bank.holder) || (currentUser && currentUser.name) || "User"],
+        ["Generated On", todayStr()],
+        ["Closing Balance", closingBal],
+        ["Total Debits", totalDr],
+        ["Total Credits", totalCr],
+        [],
+        ["Date", "Bank Account", "Type", "Description", "Debit (₹)", "Credit (₹)"]
+      ];
+      rows.forEach(function (r) {
+        var b = findBankById(r.bankId);
+        var amt = Number(r.amt) || 0;
+        aoa.push([
+          r.date || "-",
+          b ? b.name : bankTitle,
+          (r.type || "debit").toUpperCase(),
+          r.desc || "-",
+          r.type === "debit" ? amt : 0,
+          r.type === "credit" ? amt : 0
+        ]);
+      });
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Statement");
+      XLSX.writeFile(wb, safeSlug + "_statement_" + todayStr() + ".xlsx");
+      showToast(bankTitle + " statement exported to Excel!", "success");
+      return;
+    }
+
+    // Fallback CSV if XLSX CDN is offline
+    var csvRows = [
+      ['"' + bankTitle + ' — Account Statement"'],
+      ['"Generated On"', '"' + todayStr() + '"'],
+      ['"Closing Balance"', closingBal],
+      ['"Date"', '"Bank Account"', '"Type"', '"Description"', '"Debit"', '"Credit"']
+    ];
+    rows.forEach(function (r) {
+      var b = findBankById(r.bankId);
+      var amt = Number(r.amt) || 0;
+      csvRows.push([r.date || "-", '"' + (b ? b.name : bankTitle) + '"', (r.type || "debit").toUpperCase(), '"' + String(r.desc || "").replace(/"/g, '""') + '"', r.type === "debit" ? amt : 0, r.type === "credit" ? amt : 0]);
+    });
+    var blob = new Blob([csvRows.map(function (r) { return r.join(","); }).join("\n")], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = safeSlug + "_statement_" + todayStr() + ".csv";
+    a.click();
+    showToast(bankTitle + " statement exported!", "success");
+  }
+
+  function exportBankStatementPdf() {
+    var info = getFilteredBankStatementRows();
+    var bank = info.bank;
+    var rows = info.rows;
+    var bankTitle = bank ? bank.name : "All Bank Accounts";
+    var accSuffix = bank && bank.last4 ? (" ••" + esc(String(bank.last4).slice(-4))) : "";
+    var holder = (bank && bank.holder) || (currentUser && currentUser.name) || "User";
+    var totalDr = rows.filter(function (r) { return r.type === "debit"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var totalCr = rows.filter(function (r) { return r.type === "credit"; }).reduce(function (s, r) { return s + (Number(r.amt) || 0); }, 0);
+    var closingBal = bank ? (Number(bank.balance) || 0) : (totalCr - totalDr);
+
+    var trHtml = rows.length ? rows.map(function (r) {
+      var b = findBankById(r.bankId);
+      var isDeb = r.type === "debit";
+      return "<tr>" +
+        "<td>" + esc(r.date || "-") + "</td>" +
+        "<td>" + esc(b ? b.name : bankTitle) + "</td>" +
+        "<td>" + (isDeb ? "DEBIT" : "CREDIT") + "</td>" +
+        "<td>" + esc(r.desc || "-") + "</td>" +
+        "<td style=\"text-align:right;color:#b91c1c;\">" + (isDeb ? fmt(r.amt) : "-") + "</td>" +
+        "<td style=\"text-align:right;color:#047857;\">" + (!isDeb ? fmt(r.amt) : "-") + "</td>" +
+        "</tr>";
+    }).join("") : "<tr><td colspan=\"6\" style=\"text-align:center;color:#64748b;\">No transactions in this filter.</td></tr>";
+
+    var win = window.open("", "_blank");
+    if (!win) { showToast("Popup blocked — allow popups for PDF export.", "error"); return; }
+    win.document.write(
+      "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(bankTitle) + " Statement</title>" +
+      "<style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;} .hdr{border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px;} h1{font-size:22px;margin:0 0 4px;} .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:#334155;margin-top:8px;} table{width:100%;border-collapse:collapse;font-size:12px;} th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;} th{background:#f1f5f9;} .sum{margin-top:14px;display:flex;gap:20px;font-size:13px;font-weight:700;}</style></head><body>" +
+      "<div class=\"hdr\"><h1>" + esc(bankTitle) + accSuffix + " — Account Statement</h1><div>Account Holder: <strong>" + esc(holder) + "</strong> • Generated: " + esc(todayStr()) + "</div>" +
+      "<div class=\"meta\"><span>Opening/Current Balance: <strong>" + fmt(closingBal) + "</strong></span><span>Total Debits: <strong>" + fmt(totalDr) + "</strong></span><span>Total Credits: <strong>" + fmt(totalCr) + "</strong></span></div></div>" +
+      "<table><thead><tr><th>Date</th><th>Bank</th><th>Type</th><th>Description</th><th style=\"text-align:right;\">Debit</th><th style=\"text-align:right;\">Credit</th></tr></thead><tbody>" + trHtml + "</tbody></table>" +
+      "<div class=\"sum\"><span>Entries: " + rows.length + "</span><span>Closing Balance: " + fmt(closingBal) + "</span></div>" +
+      "<script>window.onload=function(){window.print();};<\/script></body></html>"
+    );
+    win.document.close();
+  }
+
+  $("btnExportBankExcel")?.addEventListener("click", exportBankStatementExcel);
+  $("btnExportBankPdf")?.addEventListener("click", exportBankStatementPdf);
+
+  // ===== Statement Parsers: Excel (.xlsx/.xls), PDF (.pdf), CSV/TSV & JSON =====
+  function parseCsvLine(line, sep) {
+    var out = [], cur = "", inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === sep && !inQ) { out.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  function parseNum(v) {
+    if (v === undefined || v === null) return 0;
+    var n = parseFloat(String(v).replace(/[₹,\s]/g, ""));
+    return isNaN(n) ? 0 : n;
+  }
+  function normalizeDateStr(s) {
+    var txt = String(s || "").trim();
+    if (!txt) return todayStr();
+    // Match YYYY-MM-DD
+    var m1 = txt.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (m1) return m1[1] + "-" + String(m1[2]).padStart(2, "0") + "-" + String(m1[3]).padStart(2, "0");
+    // Match DD-MM-YYYY or DD/MM/YYYY
+    var m2 = txt.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
+    if (m2) {
+      var yr = m2[3].length === 2 ? ("20" + m2[3]) : m2[3];
+      return yr + "-" + String(m2[2]).padStart(2, "0") + "-" + String(m2[1]).padStart(2, "0");
+    }
+    return txt.slice(0, 10);
+  }
+  function parseTabularRows(matrix) {
+    var rows = [];
+    if (!Array.isArray(matrix) || !matrix.length) return rows;
+    var headerIdx = -1;
+    for (var h = 0; h < Math.min(15, matrix.length); h++) {
+      var joined = (matrix[h] || []).map(function (c) { return String(c || "").toLowerCase(); }).join(" ");
+      if (/date|txn|narration|desc|particular|debit|credit|withdrawal|deposit|amount/.test(joined)) {
+        headerIdx = h;
+        break;
+      }
+    }
+    var headers = headerIdx >= 0 ? (matrix[headerIdx] || []).map(function (c) { return String(c || "").toLowerCase(); }) : [];
+    var startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
+    var iDate = headers.findIndex(function (h) { return /date/.test(h); });
+    var iDesc = headers.findIndex(function (h) { return /desc|narration|particular|remarks|details/.test(h); });
+    var iDr = headers.findIndex(function (h) { return /debit|withdrawal|dr/.test(h); });
+    var iCr = headers.findIndex(function (h) { return /credit|deposit|cr/.test(h); });
+    var iAmt = headers.findIndex(function (h) { return /amount|amt/.test(h); });
+    for (var i = startIdx; i < matrix.length; i++) {
+      var cols = matrix[i] || [];
+      if (!cols.length) continue;
+      var dStr = normalizeDateStr(iDate >= 0 ? cols[iDate] : cols[0]);
+      var descStr = String((iDesc >= 0 ? cols[iDesc] : (cols[1] || "Statement Entry")) || "").trim();
+      var dr = iDr >= 0 ? parseNum(cols[iDr]) : 0;
+      var cr = iCr >= 0 ? parseNum(cols[iCr]) : 0;
+      var amt = 0, type = "debit";
+      if (dr > 0) { amt = dr; type = "debit"; }
+      else if (cr > 0) { amt = cr; type = "credit"; }
+      else if (iAmt >= 0) {
+        var rawAmt = parseNum(cols[iAmt]);
+        type = rawAmt < 0 ? "debit" : "credit";
+        amt = Math.abs(rawAmt);
+      }
+      if (amt > 0 && descStr) rows.push({ date: dStr, desc: descStr, type: type, amt: amt });
+    }
+    return rows;
+  }
+  function parsePdfTextToRows(text) {
+    var rows = [];
+    var lines = String(text || "").split(/\r?\n/);
+    var dateRe = /(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}|\d{4}[-\/]\d{1,2}[-\/]\d{1,2})/;
+    var amtRe = /([+-]?\d{1,3}(?:,\d{2,3})*\.\d{2}|[+-]?\d+\.\d{2})/g;
+    lines.forEach(function (line) {
+      var clean = line.replace(/\s+/g, " ").trim();
+      if (!clean || !dateRe.test(clean)) return;
+      var dm = clean.match(dateRe);
+      var amts = clean.match(amtRe);
+      if (!dm || !amts || !amts.length) return;
+      var dStr = normalizeDateStr(dm[1]);
+      var val = Math.abs(parseNum(amts[0]));
+      if (val <= 0) return;
+      var lower = clean.toLowerCase();
+      var type = (/(cr|credit|deposit|received|refund|salary)/.test(lower)) ? "credit" : "debit";
+      var desc = clean.replace(dm[1], "").replace(amtRe, "").replace(/(dr|cr|debit|credit)/gi, "").trim() || "PDF Statement Entry";
+      rows.push({ date: dStr, desc: desc.slice(0, 100), type: type, amt: val });
+    });
+    return rows;
+  }
+  function showStatementPreview(rows, note) {
+    pendingStmtRows = rows || [];
+    if ($("stmtStatusNote") && note) $("stmtStatusNote").textContent = note;
+    if ($("stmtPreviewBadge")) $("stmtPreviewBadge").textContent = pendingStmtRows.length + " row(s) ready";
+    if ($("stmtPreviewBody")) {
+      $("stmtPreviewBody").innerHTML = pendingStmtRows.length ? pendingStmtRows.map(function (r) {
+        return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.desc) + '</td><td><span class="badge ' + (r.type === "debit" ? "badge-danger" : "badge-success") + '">' + esc(r.type.toUpperCase()) + '</span></td><td><strong>' + fmt(r.amt) + '</strong></td></tr>';
+      }).join("") : '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No valid rows found.</td></tr>';
+    }
+    if ($("stmtPreviewWrap")) $("stmtPreviewWrap").classList.remove("hidden");
+  }
+
+  $("stmtFileInput")?.addEventListener("change", async function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var name = file.name.toLowerCase();
+    try {
+      // 1. EXCEL (.xlsx / .xls)
+      if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+        if (typeof XLSX === "undefined") {
+          showToast("Excel parser load nahi hua (internet check karo ya CSV use karo).", "error");
+          return;
+        }
+        var buf = await file.arrayBuffer();
+        var wb = XLSX.read(buf, { type: "array" });
+        var sheet = wb.Sheets[wb.SheetNames[0]];
+        var matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+        var exRows = parseTabularRows(matrix);
+        showStatementPreview(exRows, "Parsed " + exRows.length + " row(s) from Excel (" + file.name + ").");
+        return;
+      }
+      // 2. PDF (.pdf)
+      if (name.endsWith(".pdf")) {
+        if (typeof pdfjsLib === "undefined") {
+          showToast("PDF parser load nahi hua (internet check karo ya Excel/CSV use karo).", "error");
+          return;
+        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        var pBuf = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({ data: pBuf }).promise;
+        var fullText = "";
+        for (var p = 1; p <= pdf.numPages; p++) {
+          var page = await pdf.getPage(p);
+          var tc = await page.getTextContent();
+          var pageStr = tc.items.map(function (it) { return it.str; }).join(" ");
+          fullText += pageStr + "\n";
+        }
+        var pdfRows = parsePdfTextToRows(fullText);
+        showStatementPreview(pdfRows, "Parsed " + pdfRows.length + " row(s) from PDF (" + pdf.numPages + " page(s)). Review carefully before importing.");
+        return;
+      }
+      // 3. JSON / CSV / TSV / TXT
+      var raw = (await file.text()).trim();
+      if (name.endsWith(".json") || raw.startsWith("[")) {
+        var arr = JSON.parse(raw);
+        var jRows = Array.isArray(arr) ? arr.map(function (r) {
+          var amt = parseNum(r.amount || r.amt || r.debit || r.withdrawal || r.credit || r.deposit || 0);
+          var type = (r.type || "").toLowerCase();
+          if (!type) type = parseNum(r.credit || r.deposit) > 0 ? "credit" : "debit";
+          return { date: normalizeDateStr(r.date), desc: String(r.desc || r.description || r.narration || "Statement Entry"), type: type, amt: Math.abs(amt) };
+        }).filter(function (x) { return x.amt > 0; }) : [];
+        showStatementPreview(jRows, "Parsed " + jRows.length + " row(s) from JSON.");
+      } else {
+        var lines = raw.split(/\r?\n/).filter(function (l) { return l.trim(); });
+        var sep = lines[0] && lines[0].indexOf("\t") !== -1 ? "\t" : ",";
+        var matrixCsv = lines.map(function (l) { return parseCsvLine(l, sep); });
+        var cRows = parseTabularRows(matrixCsv);
+        showStatementPreview(cRows, "Parsed " + cRows.length + " row(s) from CSV/TSV.");
+      }
+    } catch (err) {
+      showToast("Statement parse error: " + (err && err.message ? err.message : err), "error");
+    }
+  });
+
+  $("btnCancelStmtImport")?.addEventListener("click", function () {
+    pendingStmtRows = [];
+    if ($("stmtFileInput")) $("stmtFileInput").value = "";
+    if ($("stmtPreviewWrap")) $("stmtPreviewWrap").classList.add("hidden");
+  });
+
+  $("btnConfirmStmtImport")?.addEventListener("click", function () {
+    if (isReadOnly() || !pendingStmtRows.length) return;
+    var bankId = $("stmtBankSelect") ? $("stmtBankSelect").value : "";
+    var bank = findBankById(bankId);
+    if (!bank) { showToast("Pehle target bank account select karo!", "error"); return; }
+    var syncExp = !!($("stmtSyncExpensesCheck") && $("stmtSyncExpensesCheck").checked);
+    var txs = getBankTransactions();
+    var added = 0;
+    pendingStmtRows.forEach(function (r, idx) {
+      var dup = txs.some(function (t) {
+        return t.bankId === bank.id && t.date === r.date && t.type === r.type && Number(t.amt) === Number(r.amt) && (t.desc || "") === r.desc;
+      });
+      if (dup) return;
+      var txId = "btx_stmt_" + Date.now() + "_" + idx;
+      txs.push({ id: txId, bankId: bank.id, type: r.type, date: r.date, desc: r.desc, amt: r.amt, source: "statement" });
+      if (r.type === "debit") {
+        bank.balance = (Number(bank.balance) || 0) - r.amt;
+        if (syncExp) {
+          var heads = getExpenseHeads();
+          var cat = heads[0] || "Bank Statement";
+          workspaceData.expenses.push({ id: "e_stmt_" + Date.now() + "_" + idx, date: r.date, cat: cat, mode: "Bank", desc: r.desc, amt: r.amt, bankAccountId: bank.id });
+        }
+      } else {
+        bank.balance = (Number(bank.balance) || 0) + r.amt;
+      }
+      added++;
+    });
+    pendingStmtRows = [];
+    if ($("stmtFileInput")) $("stmtFileInput").value = "";
+    if ($("stmtPreviewWrap")) $("stmtPreviewWrap").classList.add("hidden");
+    saveWorkspace();
+    renderAll();
+    showToast(added + " statement entry(s) imported!", "success");
   });
 
   // ===== Boot =====
@@ -7311,7 +8132,9 @@ document.addEventListener("DOMContentLoaded", function () {
         (Array.isArray(cloudData.trips) && cloudData.trips.length > 0) ||
         (Array.isArray(cloudData.udhar) && cloudData.udhar.length > 0) ||
         (Array.isArray(cloudData.memos) && cloudData.memos.length > 0) ||
-        (Array.isArray(cloudData.receipts) && cloudData.receipts.length > 0)
+        (Array.isArray(cloudData.receipts) && cloudData.receipts.length > 0) ||
+        (Array.isArray(cloudData.bankAccounts) && cloudData.bankAccounts.length > 0) ||
+        (Array.isArray(cloudData.bankTransactions) && cloudData.bankTransactions.length > 0)
       );
       if (hasLocalData && !hasCloudData) {
         window.SpendBoxCloud.pushWorkspace(localObj);
