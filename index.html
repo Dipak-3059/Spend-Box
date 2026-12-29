@@ -828,7 +828,6 @@
   .search-hit { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%; color: var(--text); }
   .search-hit:hover { border-color: var(--primary); }
   @media print {
-    #snowCanvas { display: none !important; }
     body { background: #ffffff !important; color: #0f172a !important; font-size: 12px; }
     .sidebar, .topbar-actions, .edit-only, .modal-backdrop, .toast, .trip-selector .btn, .no-print { display: none !important; }
     .app-shell { display: block !important; }
@@ -2042,6 +2041,59 @@
     flex-shrink: 0;
   }
 
+
+/* ===== Sidebar Dropdown Accordion (Notes -> Memorandum) ===== */
+.nav-group-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.nav-group-btn:hover {
+  background: rgba(99, 102, 241, 0.10);
+  border-color: rgba(99, 102, 241, 0.25);
+  color: var(--text);
+}
+.nav-group-btn .nav-caret {
+  margin-left: auto;
+  font-size: 11px;
+  transition: transform 0.22s ease;
+}
+.nav-group.open .nav-group-btn .nav-caret {
+  transform: rotate(180deg);
+}
+.nav-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+  border-left: 1.5px solid rgba(99, 102, 241, 0.28);
+  margin-left: 16px;
+  padding-left: 10px;
+}
+.nav-group.open .nav-submenu {
+  display: flex;
+}
+.app-shell.sidebar-mini .nav-submenu {
+  padding-left: 0;
+  margin-left: 0;
+  border-left: none;
+}
+.app-shell.sidebar-mini .nav-group-btn > span:not(.nav-ico) {
+  display: none !important;
+}
+
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -2234,15 +2286,66 @@
     <div class="sidebar-nav">
       <div class="nav-label">Workspace</div>
       <button type="button" class="nav-btn active" data-tab="dashboard"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span><span>Dashboard</span></button>
-      <button type="button" class="nav-btn" data-tab="expenses"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span>Personal Expenses</span></button>
+
+      <!-- Finance Dropdown -->
+      <div class="nav-group open" id="navGroupFinance">
+        <button type="button" class="nav-group-btn" data-group-toggle="navGroupFinance">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
+          <span>Finance</span>
+          <span class="nav-caret">▼</span>
+        </button>
+        <div class="nav-submenu">
+          <button type="button" class="nav-btn" data-tab="expenses"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span>Personal Expenses</span></button>
+          <button type="button" class="nav-btn" data-tab="banks"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span><span>Bank Accounts</span> <span id="bankCountBadge" class="badge badge-info hidden" style="margin-left:auto;font-size:10px;">0</span></button>
+          <button type="button" class="nav-btn" data-tab="receipts"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M12 7v10"/><path d="m9 10 3-3 3 3"/></svg></span><span>Receipts / Inflow</span> <span id="receiptCountBadge" class="badge badge-success hidden" style="margin-left:auto;font-size:10px;">0</span></button>
+          <button type="button" class="nav-btn" data-tab="udhar"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span><span>Udhar</span></button>
+        </div>
+      </div>
+
+      <!-- Trip Planner -->
       <button type="button" class="nav-btn" data-tab="trips"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span><span>Trip Planner</span></button>
-      <button type="button" class="nav-btn" data-tab="udhar"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span><span>Udhar / Lent &amp; Borrowed</span></button>
-      <button type="button" class="nav-btn" data-tab="memo"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span><span>Memorandum</span> <span id="memoPendingBadge" class="badge badge-warning hidden" style="margin-left:auto;font-size:10px;">0</span></button>
-      <button type="button" class="nav-btn" data-tab="banks"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span><span>Bank Accounts</span> <span id="bankCountBadge" class="badge badge-info hidden" style="margin-left:auto;font-size:10px;">0</span></button>
-      <button type="button" class="nav-btn" data-tab="receipts"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M12 7v10"/><path d="m9 10 3-3 3 3"/></svg></span><span>Receipts / Inflow</span> <span id="receiptCountBadge" class="badge badge-success hidden" style="margin-left:auto;font-size:10px;">0</span></button>
-      <button type="button" class="nav-btn" data-tab="profile"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></button>
-      <button type="button" id="navUsers" class="nav-btn" data-tab="users"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Manage Users</span></button>
-      <button type="button" class="nav-btn" data-tab="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span>About / Contact</span></button>
+
+      <!-- Notes Dropdown (Memorandum) -->
+      <div class="nav-group open" id="navGroupNotes">
+        <button type="button" class="nav-group-btn" data-group-toggle="navGroupNotes">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span>
+          <span>Notes</span>
+          <span class="nav-caret">▼</span>
+        </button>
+        <div class="nav-submenu">
+          <button type="button" class="nav-btn" data-tab="memo"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg></span><span>Memorandum</span> <span id="memoPendingBadge" class="badge badge-warning hidden" style="margin-left:auto;font-size:10px;">0</span></button>
+        </div>
+      </div>
+
+      <!-- Admin & Account Dropdown -->
+      <div class="nav-group open" id="navGroupAdmin">
+        <button type="button" class="nav-group-btn" data-group-toggle="navGroupAdmin">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <span>Admin &amp; Account</span>
+          <span class="nav-caret">▼</span>
+        </button>
+        <div class="nav-submenu">
+          <button type="button" class="nav-btn" data-tab="profile"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></button>
+          <button type="button" id="navUsers" class="nav-btn" data-tab="users"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Manage Users</span></button>
+          <button type="button" class="nav-btn" data-tab="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span>About / Contact</span></button>
+        </div>
+      </div>
+
+      <!-- Tools Dropdown -->
+      <div class="nav-group open" id="navGroupTools">
+        <button type="button" class="nav-group-btn" data-group-toggle="navGroupTools">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <span>Tools</span>
+          <span class="nav-caret">▼</span>
+        </button>
+        <div class="nav-submenu">
+          <button type="button" id="btnOpenGlobalSearch" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Global Search</span> <span class="badge badge-primary" style="margin-left:auto;font-size:10px;">Ctrl+K</span></button>
+          <button type="button" id="btnOpenSplitCalc" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="1"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="1"/></svg></span><span>Quick Split Calc</span></button>
+          <button type="button" id="btnOpenEmiCalc" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span><span>EMI / Loan Calc</span></button>
+          <button type="button" id="btnOpenCalendar" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span><span>Upcoming Calendar</span></button>
+          <button type="button" id="btnQuickLock" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>Quick Lock (PIN)</span></button>
+        </div>
+      </div>
 
       <div class="nav-label">Data &amp; Backup</div>
       <button type="button" id="btnExportJson" class="nav-btn" style="white-space:nowrap;"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></span><span>Export JSON</span> <span id="backupDueBadge" class="badge badge-danger hidden" style="margin-left:auto;">Due</span></button>
@@ -2250,13 +2353,7 @@
       <input type="file" id="importFileInput" accept=".json" class="hidden">
       <button type="button" id="btnResetData" class="nav-btn danger edit-only"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></span><span>Clear / Reset Data</span></button>
 
-      <div class="nav-label">Tools</div>
-      <button type="button" id="btnOpenGlobalSearch" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Global Search</span> <span class="badge badge-primary" style="margin-left:auto;font-size:10px;">Ctrl+K</span></button>
-      <button type="button" id="btnOpenSplitCalc" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="1"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="1"/></svg></span><span>Quick Split Calc</span></button>
-      <button type="button" id="btnOpenEmiCalc" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span><span>EMI / Loan Calc</span></button>
-      <button type="button" id="btnOpenCalendar" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span><span>Upcoming Calendar</span></button>
-      <button type="button" id="btnQuickLock" class="nav-btn"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>Quick Lock (PIN)</span></button>
-    </div>
+      </div>
 
     <div class="sidebar-foot">
       <div>
@@ -2285,10 +2382,8 @@
           <button type="button" class="accent-dot" data-accent="ocean" style="background:#0ea5e9;" aria-label="Ocean Blue"></button>
           <button type="button" class="accent-dot" data-accent="rose" style="background:#ec4899;" aria-label="Sunset Rose"></button>
         </div>
-        <button type="button" id="btnTableDensity" class="btn btn-secondary btn-sm" title="Toggle Table Row Spacing">Compact</button>
         <div id="netCashflowPill" class="net-cashflow-pill" title="Total Receipts − Total Personal Expenses">Net: ₹0</div>
         <div id="liveDateTime" class="badge badge-info" style="padding:7px 12px;font-size:12px;font-weight:700;border:1px solid var(--border);border-radius:8px;white-space:nowrap;"></div>
-        <input type="month" id="monthPicker" class="input" style="width:auto;padding:6px 10px;">
         <button type="button" id="btnTheme" class="btn btn-secondary icon-btn" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
           <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg id="iconMoon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -3444,6 +3539,41 @@
   </div>
 </div>
 
+<!-- MODAL: EDIT BANK ACCOUNT -->
+<div id="editBankModal" class="modal-backdrop hidden" style="z-index:2460;">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h3>Edit Bank Account</h3>
+      <button type="button" id="closeEbModal" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <form id="ebForm">
+      <input type="hidden" id="ebId">
+      <div class="form-group">
+        <label for="ebName">Bank Name</label>
+        <input id="ebName" type="text" class="input" required>
+      </div>
+      <div class="form-group">
+        <label for="ebHolder">Account Holder</label>
+        <input id="ebHolder" type="text" class="input">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ebLast4">Acc No. / Last 4</label>
+          <input id="ebLast4" type="text" class="input" maxlength="18">
+        </div>
+        <div class="form-group">
+          <label for="ebBal">Current Balance (₹)</label>
+          <input id="ebBal" type="number" step="0.01" class="input" required>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" id="cancelEbModal" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Bank</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- MODAL: EDIT RECEIPT HEAD -->
 <div id="editReceiptHeadModal" class="modal-backdrop hidden" style="z-index:2450;">
   <div class="modal" style="max-width:380px;">
@@ -3645,7 +3775,7 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
     </div>
     <h3 style="margin-bottom:4px;">Vault Locked</h3>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Enter your 4-digit PIN to unlock (Default: 1234)</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Enter your PIN to unlock</p>
     <form id="pinUnlockForm">
       <input id="pinUnlockInput" type="password" maxlength="8" class="input" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:12px;" required>
       <div id="pinErrorMsg" style="color:var(--danger);font-size:12px;margin-bottom:8px;" class="hidden">Wrong PIN! Try again.</div>
@@ -3737,7 +3867,11 @@ document.addEventListener("DOMContentLoaded", function () {
   function $(id) { return document.getElementById(id); }
   function fmt(n) {
     var num = Number(n) || 0;
-    return "₹" + Math.round(num).toLocaleString("en-IN");
+    var hasDecimals = Math.abs(num - Math.round(num)) > 0.0001;
+    return "₹" + num.toLocaleString("en-IN", {
+      minimumFractionDigits: hasDecimals ? 2 : 0,
+      maximumFractionDigits: 2
+    });
   }
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
@@ -3926,7 +4060,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function saveUsers() { storeSet(USERS_KEY, JSON.stringify(users)); }
   window.refreshSpendBoxUsers = function () {
-    loadUsers();
+    storeSet("finlab_pin_hash_v1", "");
+  storeSet("settle_pin_fail_v1", "");
+  loadUsers();
     if (currentUser && currentUser.role === "admin") renderUsers();
     if (typeof renderNeonExtras === "function") renderNeonExtras();
   };
@@ -4240,13 +4376,18 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".edit-only").forEach(function (el) {
       el.classList.toggle("hidden", isReadOnly());
     });
-    $("monthPicker").value = monthStr();
+    if ($("monthPicker")) $("monthPicker").value = monthStr();
     $("expDate").value = todayStr();
     $("tExpDate").value = todayStr();
     $("tPayDate").value = todayStr();
     $("uDate").value = todayStr();
     if ($("recDate")) $("recDate").value = todayStr();
     switchTab("dashboard");
+    var lockEl = $("pinLockOverlay");
+    if (lockEl) lockEl.classList.add("hidden");
+    if (typeof migrateLegacyPinForCurrentUser === "function") {
+      migrateLegacyPinForCurrentUser();
+    }
   }
 
   $("btnLogout").addEventListener("click", async function () {
@@ -4303,7 +4444,7 @@ document.addEventListener("DOMContentLoaded", function () {
     b.addEventListener("click", function () { switchTab(b.dataset.tab); });
   });
 
-  $("monthPicker").addEventListener("change", renderAll);
+  if ($("monthPicker")) $("monthPicker").addEventListener("change", renderAll);
   function applyTheme(mode) {
     var isDark = mode === "dark";
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
@@ -4339,7 +4480,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function renderDashboard() {
-    var m = $("monthPicker").value || monthStr();
+    var m = ($("monthPicker") && $("monthPicker").value) || monthStr();
     var mExps = workspaceData.expenses.filter(function (e) { return (e.date || "").slice(0, 7) === m; });
     var hr = new Date().getHours();
     var greet = hr < 12 ? "Good Morning" : (hr < 17 ? "Good Afternoon" : "Good Evening");
@@ -4550,8 +4691,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function goToExpensesFiltered(opts) {
     opts = opts || {};
-    var targetMonth = opts.month || $("monthPicker").value || monthStr();
-    if (opts.month) $("monthPicker").value = opts.month;
+    var targetMonth = opts.month || ($("monthPicker") && $("monthPicker").value) || monthStr();
+    if (opts.month && $("monthPicker")) $("monthPicker").value = opts.month;
     var bounds = getMonthBounds(targetMonth);
     $("expFilterFrom").value = opts.allTime ? "" : bounds.from;
     $("expFilterTo").value = opts.allTime ? "" : bounds.to;
@@ -6744,7 +6885,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     var ringEl = $("dashHealthRing");
     if (ringEl) {
-      var m = $("monthPicker").value || monthStr();
+      var m = ($("monthPicker") && $("monthPicker").value) || monthStr();
       var mSpend = (workspaceData.expenses || [])
         .filter(function (e) { return (e.date || "").slice(0, 7) === m; })
         .reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
@@ -6901,7 +7042,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var idleTimer = null;
   function resetIdleTimer() {
     clearTimeout(idleTimer);
-    if (!currentUser || !storeGet("finlab_pin_v3")) return;
+    if (!currentUser || !getScopedPinKey || !storeGet(getScopedPinKey())) return;
     idleTimer = setTimeout(function () {
       if (currentUser && !$("appView").classList.contains("hidden") && $("pinLockOverlay").classList.contains("hidden")) {
         $("pinUnlockInput").value = "";
@@ -7155,7 +7296,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var totalCredit = kpiTxs.filter(function (t) { return t.type === "credit"; }).reduce(function (s, t) { return s + (Number(t.amt) || 0); }, 0);
 
     if ($("bankKpiBalLabel")) $("bankKpiBalLabel").textContent = activeBank ? (activeBank.name + " Balance") : "Total Bank Balance";
-    if ($("bankTotalBal")) $("bankTotalBal").textContent = fmt(totalBal);
+    if ($("bankTotalBal")) {
+      $("bankTotalBal").textContent = fmt(totalBal);
+      $("bankTotalBal").style.opacity = "1";
+    }
     if ($("bankAccountsSub")) $("bankAccountsSub").textContent = activeBank
       ? (kpiTxs.length + " transaction(s)")
       : (banks.length + " account(s)");
@@ -7185,6 +7329,7 @@ document.addEventListener("DOMContentLoaded", function () {
           '</div>' +
           (isReadOnly() ? '' : '<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">' +
             '<label class="btn btn-secondary btn-sm bank-photo-lbl" style="cursor:pointer;margin:0;text-align:center;" title="Change Bank Icon">Icon<input type="file" accept="image/*" class="hidden bank-photo-change" data-id="' + esc(b.id) + '"></label>' +
+            '<button type="button" class="btn btn-secondary btn-sm bank-edit-btn" data-id="' + esc(b.id) + '">Edit</button>' +
             '<button type="button" class="btn btn-secondary btn-sm bank-adjust-btn" data-id="' + esc(b.id) + '">Adjust</button>' +
             '<button type="button" class="btn btn-danger btn-sm bank-del-btn" data-id="' + esc(b.id) + '">Delete</button>' +
           '</div>') +
@@ -7284,6 +7429,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $("bankAccountsGrid")?.addEventListener("click", function (e) {
     if (e.target.closest(".bank-photo-lbl") || e.target.classList.contains("bank-photo-change")) return;
+    var editBtn = e.target.closest(".bank-edit-btn");
+    if (editBtn && !isReadOnly()) {
+      var eb = findBankById(editBtn.dataset.id);
+      if (!eb) return;
+      $("ebId").value = eb.id;
+      $("ebName").value = eb.name || "";
+      $("ebHolder").value = eb.holder || "";
+      $("ebLast4").value = eb.last4 || "";
+      $("ebBal").value = Number(eb.balance) || 0;
+      $("editBankModal").classList.remove("hidden");
+      return;
+    }
     var adjBtn = e.target.closest(".bank-adjust-btn");
     if (adjBtn && !isReadOnly()) {
       var b = findBankById(adjBtn.dataset.id);
@@ -7321,7 +7478,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  $("bankTxTableBody")?.addEventListener("click", function (e) {
+  function closeEditBankModal() {
+    $("editBankModal")?.classList.add("hidden");
+  }
+  $("closeEbModal")?.addEventListener("click", closeEditBankModal);
+  $("cancelEbModal")?.addEventListener("click", closeEditBankModal);
+  $("editBankModal")?.addEventListener("click", function (e) { if (e.target === $("editBankModal")) closeEditBankModal(); });
+  $("ebForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    var b = findBankById($("ebId").value);
+    if (!b) return;
+    var newName = $("ebName").value.trim();
+    var newBal = Number($("ebBal").value);
+    if (!newName || isNaN(newBal)) { showToast("Invalid bank details!", "error"); return; }
+    b.name = newName;
+    b.holder = $("ebHolder").value.trim();
+    b.last4 = $("ebLast4").value.trim();
+    b.balance = newBal;
+    saveWorkspace();
+    renderAll();
+    closeEditBankModal();
+    showToast("Bank account updated!", "success");
+  });
+
+    $("bankTxTableBody")?.addEventListener("click", function (e) {
     if (isReadOnly()) return;
     var btn = e.target.closest(".bank-tx-del");
     if (!btn) return;
@@ -7656,6 +7837,188 @@ document.addEventListener("DOMContentLoaded", function () {
     saveWorkspace();
     renderAll();
     showToast(added + " statement entry(s) imported!", "success");
+  });
+
+
+  // ===== Security Hardening v7.5 (Non-destructive) =====
+  var AUTH_FAIL_KEY = "settle_auth_fail_v1";
+  var PIN_FAIL_KEY = "settle_pin_fail_v1";
+
+  function getLockoutState(key) {
+    try {
+      var obj = JSON.parse(storeGet(key) || "null") || { count: 0, until: 0 };
+      return obj;
+    } catch (e) { return { count: 0, until: 0 }; }
+  }
+  function setLockoutState(key, count, cooldownMs) {
+    storeSet(key, JSON.stringify({ count: count, until: Date.now() + cooldownMs }));
+  }
+  function clearLockoutState(key) {
+    storeSet(key, JSON.stringify({ count: 0, until: 0 }));
+  }
+
+  async function sha256Hex(text) {
+    var msg = String(text || "");
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      var buf = new TextEncoder().encode(msg);
+      var digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    var h = 2166136261;
+    for (var i = 0; i < msg.length; i++) {
+      h ^= msg.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function getScopedPinKey() {
+    var owner = (currentUser && typeof getWorkspaceOwnerId === "function") ? getWorkspaceOwnerId() : (storeGet(SESSION_KEY) || "default");
+    return "finlab_pin_hash_v1_" + owner;
+  }
+
+  // Upgrade legacy plain PIN once to hashed scoped PIN only if currentUser exists and no scoped hash yet
+  async function migrateLegacyPinForCurrentUser() {
+    if (!currentUser) return;
+    var key = getScopedPinKey();
+    var legacy = storeGet("finlab_pin_v3");
+    if (legacy && !storeGet(key)) {
+      var h = await sha256Hex("settle_pin:" + legacy);
+      storeSet(key, h);
+    }
+  }
+
+  // Inject a safe "Clear PIN & Unlock (Current Account)" helper inside pinLockOverlay if not present
+  (function ensureLockResetBtn() {
+    var ov = $("pinLockOverlay");
+    var form = $("pinUnlockForm");
+    if (!ov || !form || $("btnResetScopedPin")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btnResetScopedPin";
+    btn.className = "btn btn-secondary btn-sm btn-block";
+    btn.style.marginTop = "8px";
+    btn.textContent = "Reset PIN for This Account";
+    btn.addEventListener("click", function () {
+      var key = getScopedPinKey();
+      storeSet(key, "");
+      storeSet("finlab_pin_v3", "");
+      clearLockoutState(PIN_FAIL_KEY);
+      ov.classList.add("hidden");
+      showToast("PIN reset for this account. Set a new one in My Profile.", "info");
+    });
+    form.appendChild(btn);
+  })();
+
+  // Override pinManageForm submit with salted SHA-256 & current PIN check
+  var origPinForm = $("pinManageForm");
+  if (origPinForm) {
+    origPinForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var key = getScopedPinKey();
+      var savedHash = storeGet(key);
+      var oldPin = ($("oldPinInput").value || "").trim();
+      var newPin = ($("newPinInput").value || "").trim();
+      var confirmPin = ($("confirmPinInput").value || "").trim();
+
+      if (savedHash) {
+        var oldHash = await sha256Hex("settle_pin:" + oldPin);
+        if (oldHash !== savedHash) {
+          showToast("Current PIN galat hai!", "error");
+          return;
+        }
+      }
+      if (newPin.length < 4) {
+        showToast("PIN kam se kam 4 digits ka hona chahiye!", "info");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast("New PIN aur Confirm PIN match nahi kar rahe!", "error");
+        return;
+      }
+      var newHash = await sha256Hex("settle_pin:" + newPin);
+      storeSet(key, newHash);
+      storeSet("finlab_pin_v3", "");
+      $("pinManageForm").reset();
+      updatePinCardUI();
+      showToast(savedHash ? "Quick Lock PIN changed (SHA-256)!" : "Quick Lock PIN created (SHA-256)!", "success");
+    }, true);
+  }
+
+  // Override pinUnlockForm with brute-force cooldown
+  var origUnlockForm = $("pinUnlockForm");
+  if (origUnlockForm) {
+    origUnlockForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var st = getLockoutState(PIN_FAIL_KEY);
+      if (st.until && Date.now() < st.until) {
+        var rem = Math.ceil((st.until - Date.now()) / 1000);
+        $("pinErrorMsg").textContent = "Too many attempts! Wait " + rem + "s.";
+        $("pinErrorMsg").classList.remove("hidden");
+        return;
+      }
+      var savedHash = storeGet(getScopedPinKey()) || "";
+      var enteredHash = await sha256Hex("settle_pin:" + ($("pinUnlockInput").value || "").trim());
+      if (savedHash && enteredHash === savedHash) {
+        clearLockoutState(PIN_FAIL_KEY);
+        $("pinLockOverlay").classList.add("hidden");
+        showToast("Vault unlocked!", "success");
+      } else {
+        var nextCount = (st.count || 0) + 1;
+        var cd = nextCount >= 3 ? Math.min(300000, nextCount * 15000) : 0;
+        setLockoutState(PIN_FAIL_KEY, nextCount, cd);
+        $("pinErrorMsg").textContent = cd ? ("Wrong PIN! Locked for " + Math.ceil(cd / 1000) + "s.") : "Wrong PIN! Try again.";
+        $("pinErrorMsg").classList.remove("hidden");
+        $("pinUnlockInput").value = "";
+      }
+    }, true);
+  }
+
+  // Update pin card status to read hashed PIN
+  var origUpdatePinCardUI = updatePinCardUI;
+  updatePinCardUI = function () {
+    var hasPin = !!storeGet(getScopedPinKey());
+    if ($("pinCardTitle")) $("pinCardTitle").textContent = hasPin ? "Change Quick Lock PIN" : "Create Quick Lock PIN";
+    if ($("pinStatusBadge")) {
+      $("pinStatusBadge").textContent = hasPin ? "PIN Active" : "Not Set";
+      $("pinStatusBadge").className = "badge " + (hasPin ? "badge-success" : "badge-warning");
+    }
+    if ($("oldPinWrap")) $("oldPinWrap").classList.toggle("hidden", !hasPin);
+    if ($("oldPinInput")) $("oldPinInput").required = hasPin;
+    if ($("pinManageSubmitBtn")) $("pinManageSubmitBtn").textContent = hasPin ? "Change PIN" : "Create PIN";
+  };
+
+  // Brute-force cooldown on failed Sign In
+  $("signInForm")?.addEventListener("submit", function (e) {
+    var st = getLockoutState(AUTH_FAIL_KEY);
+    if (st.until && Date.now() < st.until) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var rem = Math.ceil((st.until - Date.now()) / 1000);
+      showAuthMsg("Too many failed attempts! Try again in " + rem + "s.", "error");
+    }
+  }, true);
+
+  // Auto-lock when tab/app is hidden if PIN is active
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && currentUser && !$("appView").classList.contains("hidden")) {
+      if (storeGet(getScopedPinKey())) {
+        $("pinUnlockInput").value = "";
+        $("pinErrorMsg").classList.add("hidden");
+        $("pinLockOverlay").classList.remove("hidden");
+      }
+    }
+  });
+
+
+  // Sidebar Dropdown Toggle
+  document.querySelectorAll("[data-group-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var grp = document.getElementById(btn.dataset.groupToggle);
+      if (grp) grp.classList.toggle("open");
+    });
   });
 
   // ===== Boot =====
@@ -8323,83 +8686,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (btn) { btn.disabled = false; btn.textContent = "Verify & Delete"; }
     }
   });
-</script>
-<!-- Christmas Snowfall Overlay -->
-<canvas id="snowCanvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:900;"></canvas>
-<script>
-(function () {
-  var canvas = document.getElementById("snowCanvas");
-  if (!canvas) return;
-  var ctx = canvas.getContext("2d");
-  var flakes = [];
-  var count = window.innerWidth < 768 ? 35 : 70;
-  var snowEnabled = true;
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  for (var i = 0; i < count; i++) {
-    flakes.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 1.2 + Math.random() * 2.4,
-      speedY: 0.45 + Math.random() * 0.9,
-      drift: (Math.random() - 0.5) * 0.5,
-      alpha: 0.25 + Math.random() * 0.5
-    });
-  }
-
-  function draw() {
-    if (!snowEnabled) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = isDark
-        ? "rgba(255,255,255," + f.alpha + ")"
-        : "rgba(148,163,184," + (f.alpha * 0.75) + ")";
-      ctx.fill();
-
-      f.y += f.speedY;
-      f.x += f.drift + Math.sin(f.y * 0.01) * 0.25;
-      if (f.y > canvas.height) {
-        f.y = -5;
-        f.x = Math.random() * canvas.width;
-      }
-      if (f.x > canvas.width) f.x = 0;
-      if (f.x < 0) f.x = canvas.width;
-    }
-    requestAnimationFrame(draw);
-  }
-
-  var topActions = document.querySelector(".topbar-actions");
-  if (topActions && !document.getElementById("btnSnowToggle")) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btnSnowToggle";
-    btn.className = "btn btn-secondary btn-sm";
-    btn.title = "Toggle Snowfall";
-    btn.textContent = "Snow: ON";
-    btn.addEventListener("click", function () {
-      snowEnabled = !snowEnabled;
-      btn.textContent = snowEnabled ? "Snow: ON" : "Snow: OFF";
-      if (snowEnabled) requestAnimationFrame(draw);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
-    });
-    topActions.prepend(btn);
-  }
-
-  draw();
-})();
 </script>
 
 <!-- Hover Tooltip -->
